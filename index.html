@@ -1332,7 +1332,7 @@
       + '</div>'
       + '<div class="geo-target">'
       + '<div class="gt-top">🏢 ' + esc(g.office.label) + '</div>'
-      + '<span class="gt-sub"><code>' + g.office.lat.toFixed(4) + ', ' + g.office.lng.toFixed(4) + '</code> · 허용 반경 ' + g.office.radius + 'm<br>시안용 가상 좌표이며 실제 회사 위치와 무관합니다.</span>'
+      + '<span class="gt-sub"><code>' + g.office.lat.toFixed(4) + ', ' + g.office.lng.toFixed(4) + '</code> · 허용 반경 ' + g.office.radius + 'm<br>' + (g.office.custom ? '내가 지정한 테스트 기준점입니다 · 새로고침하면 기본 가상 좌표로 돌아갑니다.' : '시안용 가상 좌표이며 실제 회사 위치와 무관합니다.') + '</span>'
       + '</div>'
       + '<div class="geo-read"><span>내 위치 ↔ 기준점</span>'
       + (g.last && g.last.distance != null
