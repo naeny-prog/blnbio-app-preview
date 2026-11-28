@@ -2351,7 +2351,7 @@ svg{display:block}
 (function () {
   'use strict';
   var U = APP.util;
-
+  function el(id) { return document.getElementById(id); }
   var TITLES = {
     home: { title: '홈', sub: '오늘 처리할 업무 → 우선 업무 → 운영 현황 → 근무 → 점검 순서' },
     approvals: { title: '결재함', sub: '매입·입금 결재 요청과 승인 상태' },
