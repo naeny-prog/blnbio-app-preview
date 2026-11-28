@@ -330,7 +330,7 @@
   .geo-btns{display:flex;flex-direction:column;gap:7px;margin-top:11px}
   .geo-btns .btn.wide{padding:11px 12px}
   .geo-sim{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .geo-sim .btn{padding:10px 7px;font-size:11.5px;line-height:1.35;border-radius:11px}
+  .geo-sim .btn{padding:10px 7px;font-size:11px;line-height:1.35;border-radius:11px;word-break:keep-all}
   .geo-sim .btn.in{background:var(--ok-bg);color:#0B7A4C}
   .geo-sim .btn.out{background:var(--danger-bg);color:#B62B2B}
   .btn.field{background:var(--info-bg);color:var(--info)}
@@ -837,7 +837,7 @@
 
   function infoLabel(info) {
     if (!info) { return ''; }
-    if (info.method === 'field') { return '외근·직출' + (info.reason ? ' · ' + info.reason : ''); }
+    if (info.method === 'field') { return '🚚 ' + (info.reason || '외근/직출'); }
     return 'GPS ' + fmtDist(info.distance);
   }
 
@@ -1047,7 +1047,7 @@
       tone: 'info',
       text: '외근·직출로 출근을 기록했습니다 · ' + full + (d != null ? ' · 기준점에서 약 ' + fmtDist(d) : ' · 위치 미기록')
     };
-    geoRecord({ at: rec.in, label: '외근·직출 · ' + reason, dist: d, ok: true });
+    geoRecord({ at: rec.in, label: '🚚 ' + full, dist: d, ok: true });
     fieldLoc = null;
     closeModal();
     render();
@@ -1310,7 +1310,7 @@
       var hr = g.history[h];
       hist += '<div class="gh-row">'
         + '<span class="gh-lab">' + esc(hr.label) + '</span>'
-        + '<span class="gh-meta">' + (hr.dist != null ? fmtDist(hr.dist) : '-') + ' · ' + esc(hr.at) + '</span>'
+        + '<span class="gh-meta">' + (hr.dist != null ? fmtDist(hr.dist) + ' · ' : '') + esc(hr.at) + '</span>'
         + '<span class="tag ' + (hr.ok ? 'ok' : 'bad') + '">' + (hr.ok ? '통과' : '차단') + '</span>'
         + '</div>';
     }
@@ -1335,9 +1335,9 @@
       + '<span class="gt-sub"><code>' + g.office.lat.toFixed(4) + ', ' + g.office.lng.toFixed(4) + '</code> · 허용 반경 ' + g.office.radius + 'm<br>시안용 가상 좌표이며 실제 회사 위치와 무관합니다.</span>'
       + '</div>'
       + '<div class="geo-read"><span>내 위치 ↔ 기준점</span>'
-      + (g.last
-        ? '<b class="' + (g.last.distance != null && g.last.distance > g.office.radius ? 'far' : '') + '">' + fmtDist(g.last.distance) + '</b>'
-        : '<b class="none">확인 전</b>')
+      + (g.last && g.last.distance != null
+        ? '<b class="' + (g.last.distance > g.office.radius ? 'far' : '') + '">' + fmtDist(g.last.distance) + '</b>'
+        : '<b class="none">' + (g.last ? '위치 미기록' : '확인 전') + '</b>')
       + '</div>'
       + (g.last
         ? '<div class="geo-last">마지막 확인 ' + esc(g.last.at) + ' · ' + (g.last.method === 'field' ? '외근(위치 기록)' : (g.last.method === 'sim' ? '시뮬레이션' : 'GPS')) + (g.last.accuracy ? ' · 정확도 ±' + Math.round(g.last.accuracy) + 'm' : '') + '</div>'
