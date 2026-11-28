@@ -316,6 +316,41 @@
   .sbadge.off{background:#F0F1F5;color:#9299AD}
   .att-time{display:block;font-size:9.5px;color:var(--ink3);font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
 
+  /* ---------- GPS 출근 ---------- */
+  .geo-card{border-color:#DDE2FA}
+  .geo-target{background:#F7F8FC;border:1px solid var(--line2);border-radius:12px;padding:10px 11px}
+  .geo-target .gt-top{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1.35}
+  .geo-target .gt-sub{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:4px;line-height:1.5}
+  .geo-target code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;background:#EEF0F7;padding:1px 4px;border-radius:4px;color:var(--ink2)}
+  .geo-read{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:10px;font-size:11.5px;font-weight:700;color:var(--ink2)}
+  .geo-read b{font-size:15px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;color:var(--ok)}
+  .geo-read b.far{color:var(--danger)}
+  .geo-read b.none{font-size:12px;color:var(--ink3);font-weight:700}
+  .geo-last{font-size:10px;color:var(--ink3);font-weight:600;margin-top:3px}
+  .geo-btns{display:flex;flex-direction:column;gap:7px;margin-top:11px}
+  .geo-btns .btn.wide{padding:11px 12px}
+  .geo-sim{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .geo-sim .btn{padding:10px 7px;font-size:11.5px;line-height:1.35;border-radius:11px}
+  .geo-sim .btn.in{background:var(--ok-bg);color:#0B7A4C}
+  .geo-sim .btn.out{background:var(--danger-bg);color:#B62B2B}
+  .btn.field{background:var(--info-bg);color:var(--info)}
+  .geo-msg{display:flex;gap:7px;align-items:flex-start;margin-top:10px;border-radius:11px;padding:9px 10px;font-size:11.5px;font-weight:700;line-height:1.5}
+  .geo-msg.ok{background:var(--ok-bg);color:#0B7A4C}
+  .geo-msg.bad{background:var(--danger-bg);color:#B62B2B}
+  .geo-msg.info{background:var(--info-bg);color:#1F5FBE}
+  .geo-hist{margin-top:11px;padding-top:10px;border-top:1px solid var(--line2)}
+  .geo-hist .gh-title{font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:-.1px;margin-bottom:5px}
+  .gh-row{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;color:var(--ink2);padding:4px 0;min-width:0}
+  .gh-row + .gh-row{border-top:1px dashed var(--line2)}
+  .gh-row .gh-lab{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gh-row .gh-meta{font-size:10px;color:var(--ink3);font-variant-numeric:tabular-nums;flex:0 0 auto}
+  .gh-row .tag{flex:0 0 auto}
+  .tag.bad{color:var(--danger);background:var(--danger-bg)}
+  .my-punch{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--ink2)}
+  .my-punch .mp-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#C4C9D8}
+  .my-punch.on .mp-dot{background:var(--ok);box-shadow:0 0 0 3px rgba(15,169,104,.16)}
+  .my-punch > span:nth-child(2){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
   /* ---------- forms ---------- */
   .form{display:flex;flex-direction:column;gap:10px}
   .field{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -683,8 +718,16 @@
       { id: 's6', name: '박정민', role: '배송', status: '휴가', time: '연차', leave: 4 }
     ],
     records: {
-      ceo: { in: '', out: '' },
-      staff: { in: '', out: '' }
+      ceo: { in: '', out: '', inInfo: null },
+      staff: { in: '', out: '', inInfo: null }
+    },
+    /* GPS 출근 체크 — 시안용. 기준점은 실제 주소·좌표가 아닌 가상의 테스트 좌표입니다. */
+    geo: {
+      office: { label: '가상 사무실 (테스트 기준점)', lat: 37.5665, lng: 126.9780, radius: 150, custom: false },
+      last: null,
+      history: [],
+      busy: false,
+      msg: null
     },
     leaves: [
       { id: 'l1', name: '박정민', type: '연차', from: '11/28', to: '11/28', days: 1, reason: '개인 사정', status: 'approved' },
@@ -766,6 +809,252 @@
   }
 
   /* =========================================================
+     3-1. GPS 출근 체크
+     ========================================================= */
+  var GEO_MSG = {
+    denied: '위치 권한이 꺼져 있어 확인할 수 없어요. 아이폰은 설정 › Safari › 위치에서 허용으로 바꾼 뒤 다시 시도해 주세요. 지금은 아래 시뮬레이션 버튼으로 동작을 확인할 수 있어요.',
+    unavailable: '위치를 확인하지 못했어요. 실내·지하이거나 GPS 신호가 약할 수 있어요. 잠시 후 다시 시도해 주세요.',
+    timeout: '위치 확인 시간이 초과됐어요. 다시 시도해 주세요.',
+    unsupported: '이 브라우저는 위치 확인을 지원하지 않아요. HTTPS 주소(배포 페이지)에서 Safari로 열어 주세요.'
+  };
+
+  /* 두 좌표 사이 거리(m) — Haversine */
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371000;
+    var rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad;
+    var dLng = (lng2 - lng1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+      + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function fmtDist(m) {
+    if (m == null || isNaN(m)) { return '-'; }
+    if (m < 1000) { return Math.round(m) + 'm'; }
+    return (m / 1000).toFixed(1) + ' km';
+  }
+
+  function infoLabel(info) {
+    if (!info) { return ''; }
+    if (info.method === 'field') { return '외근·직출' + (info.reason ? ' · ' + info.reason : ''); }
+    return 'GPS ' + fmtDist(info.distance);
+  }
+
+  function geoRecord(entry) {
+    APP.geo.history.unshift(entry);
+    if (APP.geo.history.length > 4) { APP.geo.history.length = 4; }
+  }
+
+  function syncStaff(time) {
+    if (APP.mode !== 'staff') { return; }
+    for (var i = 0; i < APP.staff.length; i++) {
+      if (APP.staff[i].name === me().name) {
+        APP.staff[i].status = '내근';
+        APP.staff[i].time = time;
+      }
+    }
+  }
+
+  function getPosition(cb) {
+    if (!navigator.geolocation) { cb(null, 'unsupported'); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) { cb(pos.coords, null); },
+      function (err) {
+        var code = err && err.code;
+        if (code === 1) { cb(null, 'denied'); }
+        else if (code === 3) { cb(null, 'timeout'); }
+        else { cb(null, 'unavailable'); }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+    );
+  }
+
+  /* 출근 시도 1건 처리: 반경 안이면 출근 기록, 밖이면 차단 안내 */
+  function geoAttempt(d, opt) {
+    var rec = APP.records[APP.mode];
+    var radius = APP.geo.office.radius;
+    var pass = d != null && d <= radius;
+    APP.geo.last = { distance: d, at: nowHM(), method: opt.method, accuracy: opt.accuracy || null };
+
+    if (pass) {
+      rec.in = nowHM();
+      rec.inInfo = { method: opt.method, distance: d, at: rec.in };
+      syncStaff(rec.in);
+      APP.geo.msg = { tone: 'ok', text: '출근 체크 완료 · 사무실 반경 ' + fmtDist(d) + ' (허용 반경 ' + radius + 'm 이내)' };
+      geoRecord({ at: rec.in, label: (opt.method === 'sim' ? '시뮬레이션 · 반경 내' : 'GPS · 반경 내'), dist: d, ok: true });
+      render();
+      toast('출근 체크 · ' + rec.in + ' (' + fmtDist(d) + ')');
+    } else {
+      APP.geo.msg = { tone: 'bad', text: '사무실 반경 밖이라 출근 체크가 제한됩니다 (현재 거리 약 ' + fmtDist(d) + ')' };
+      geoRecord({ at: nowHM(), label: (opt.method === 'sim' ? '시뮬레이션 · 반경 밖' : 'GPS · 반경 밖'), dist: d, ok: false });
+      render();
+      toast('사무실 반경 밖 · 출근 체크가 제한됩니다');
+    }
+  }
+
+  /* 실제 내 폰 GPS로 출근 체크 */
+  function geoCheckFlow() {
+    var rec = APP.records[APP.mode];
+    if (rec.in) {
+      APP.geo.msg = { tone: 'info', text: '이미 출근 체크되어 있어요 (' + rec.in + (rec.inInfo ? ' · ' + infoLabel(rec.inInfo) : '') + ')' };
+      render();
+      toast('이미 출근 체크했습니다 · ' + rec.in);
+      return;
+    }
+    APP.geo.busy = true;
+    APP.geo.msg = { tone: 'info', text: '현재 위치를 확인하는 중… 위치 권한 창이 뜨면 ‘허용’을 눌러 주세요.' };
+    render();
+
+    getPosition(function (coords, err) {
+      APP.geo.busy = false;
+      if (err) {
+        APP.geo.msg = { tone: 'bad', text: GEO_MSG[err] || GEO_MSG.unavailable };
+        geoRecord({ at: nowHM(), label: '위치 확인 실패 (' + err + ')', dist: null, ok: false });
+        render();
+        return;
+      }
+      var d = haversine(coords.latitude, coords.longitude, APP.geo.office.lat, APP.geo.office.lng);
+      geoAttempt(d, { method: 'gps', lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy });
+    });
+  }
+
+  /* 내 현재 위치를 테스트 사무실(기준점)로 지정 */
+  function setOfficeHere() {
+    APP.geo.busy = true;
+    APP.geo.msg = { tone: 'info', text: '현재 위치를 확인하는 중… 기준점으로 지정할 위치입니다.' };
+    render();
+    getPosition(function (coords, err) {
+      APP.geo.busy = false;
+      if (err) {
+        APP.geo.msg = { tone: 'bad', text: GEO_MSG[err] || GEO_MSG.unavailable };
+        render();
+        return;
+      }
+      APP.geo.office.lat = Number(coords.latitude.toFixed(5));
+      APP.geo.office.lng = Number(coords.longitude.toFixed(5));
+      APP.geo.office.custom = true;
+      APP.geo.office.label = '내 위치로 지정한 테스트 사무실';
+      APP.geo.last = null;
+      APP.geo.msg = { tone: 'info', text: '테스트 기준점을 현재 위치로 지정했습니다 · 지금 위치에서 반경 ' + APP.geo.office.radius + 'm 안이면 출근 체크가 됩니다.' };
+      render();
+      toast('테스트 사무실 기준점을 현재 위치로 지정했어요');
+    });
+  }
+
+  function geoResetOffice() {
+    APP.geo.office.lat = 37.5665;
+    APP.geo.office.lng = 126.9780;
+    APP.geo.office.custom = false;
+    APP.geo.office.label = '가상 사무실 (테스트 기준점)';
+    APP.geo.last = null;
+    APP.geo.msg = { tone: 'info', text: '기준점을 기본 가상 좌표로 되돌렸습니다.' };
+    render();
+    toast('기준점을 기본 가상 좌표로 되돌렸어요');
+  }
+
+  /* 시뮬레이션: 집에서도 반경 내 성공 / 반경 밖 차단을 바로 확인 */
+  function geoSimulate(meters) {
+    var rec = APP.records[APP.mode];
+    if (rec.in && meters <= APP.geo.office.radius) {
+      APP.geo.msg = { tone: 'info', text: '이미 출근 체크되어 있어요 (' + rec.in + '). 반경 밖 차단은 아래 [🏠 반경 밖] 버튼으로 확인해 보세요.' };
+      render();
+      toast('이미 출근 체크했습니다 · ' + rec.in);
+      return;
+    }
+    geoAttempt(Number(meters), { method: 'sim' });
+  }
+
+  /* 외근·직출 체크 (위치 기록) */
+  var fieldLoc = null;
+
+  function openFieldModal() {
+    fieldLoc = null;
+    var reasons = ['배송 출발', '외근', '직출', '기타'];
+    var picks = '';
+    for (var i = 0; i < reasons.length; i++) {
+      picks += '<label><input type="radio" name="fReason" value="' + reasons[i] + '"' + (i === 0 ? ' checked' : '') + '><span class="opt">' + reasons[i] + '</span></label>';
+    }
+    var html = '<div class="sheet-head"><h3>외근·직출 체크</h3><button type="button" class="icon-btn" data-action="close-modal" aria-label="닫기">✕</button></div>'
+      + '<p class="sheet-desc">사무실에 먼저 들르지 않고 배송·외근으로 근무를 시작할 때, 사유와 위치를 남기면 출근으로 기록됩니다.</p>'
+      + '<form class="form" id="fieldForm">'
+      + '<div class="field"><span>사유</span><div class="chk-pick">' + picks + '</div></div>'
+      + '<label class="field"><span>메모 (선택)</span><input type="text" id="fieldMemo" maxlength="50" placeholder="예) 평촌나우병원 납품"></label>'
+      + '<div class="geo-target"><div class="gt-top">📍 <span id="fieldLoc">위치 확인 전</span></div><span class="gt-sub" id="fieldLocSub">위치를 기록하면 테스트 기준점과의 거리도 함께 남습니다.</span></div>'
+      + '<button type="button" class="btn ghost wide" id="fieldLocBtn">현재 위치 기록하기</button>'
+      + '<div class="sheet-actions">'
+      + '<button type="button" class="btn ghost" data-action="close-modal">취소</button>'
+      + '<button type="submit" class="btn primary">출근 기록</button>'
+      + '</div></form>';
+    openModal(html);
+
+    var b = el('fieldLocBtn');
+    if (!b) { return; }
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      b.textContent = '위치 확인 중…';
+      getPosition(function (coords, err) {
+        if (err) {
+          b.disabled = false;
+          b.textContent = '현재 위치 기록하기';
+          var t = el('fieldLoc');
+          if (t) { t.textContent = '위치 확인 실패'; }
+          var s = el('fieldLocSub');
+          if (s) { s.textContent = GEO_MSG[err] || GEO_MSG.unavailable; }
+          return;
+        }
+        var d = haversine(coords.latitude, coords.longitude, APP.geo.office.lat, APP.geo.office.lng);
+        fieldLoc = { lat: coords.latitude, lng: coords.longitude, distance: d, accuracy: coords.accuracy };
+        var t2 = el('fieldLoc');
+        if (t2) { t2.textContent = coords.latitude.toFixed(5) + ', ' + coords.longitude.toFixed(5); }
+        var s2 = el('fieldLocSub');
+        if (s2) {
+          s2.textContent = '테스트 기준점에서 약 ' + fmtDist(d)
+            + (coords.accuracy ? ' · 정확도 ±' + Math.round(coords.accuracy) + 'm' : '')
+            + ' (외근은 반경 제한 없음)';
+        }
+        b.disabled = true;
+        b.textContent = '위치 기록 완료 ✓';
+      });
+    });
+  }
+
+  function addFieldCheck() {
+    var pick = document.querySelector('input[name="fReason"]:checked');
+    var reason = pick ? pick.value : '외근';
+    var memoEl = el('fieldMemo');
+    var memo = memoEl ? memoEl.value.trim() : '';
+    var rec = APP.records[APP.mode];
+
+    if (rec.in) {
+      closeModal();
+      APP.geo.msg = { tone: 'info', text: '이미 출근 체크되어 있어요 (' + rec.in + (rec.inInfo ? ' · ' + infoLabel(rec.inInfo) : '') + ')' };
+      render();
+      toast('이미 출근 체크했습니다 · ' + rec.in);
+      return;
+    }
+
+    var full = reason + (memo ? ' · ' + memo : '');
+    var d = fieldLoc ? fieldLoc.distance : null;
+    rec.in = nowHM();
+    rec.inInfo = {
+      method: 'field', distance: d, reason: full, at: rec.in,
+      lat: fieldLoc ? fieldLoc.lat : null, lng: fieldLoc ? fieldLoc.lng : null
+    };
+    syncStaff(rec.in);
+    APP.geo.last = { distance: d, at: rec.in, method: 'field', accuracy: null };
+    APP.geo.msg = {
+      tone: 'info',
+      text: '외근·직출로 출근을 기록했습니다 · ' + full + (d != null ? ' · 기준점에서 약 ' + fmtDist(d) : ' · 위치 미기록')
+    };
+    geoRecord({ at: rec.in, label: '외근·직출 · ' + reason, dist: d, ok: true });
+    fieldLoc = null;
+    closeModal();
+    render();
+    toast('외근·직출 체크 · ' + rec.in);
+  }
+
+  /* =========================================================
      4. 홈
      ========================================================= */
   function alertItems() {
@@ -815,6 +1104,7 @@
     var s = approvalStats();
     var att = attendStats();
     var cs = checkStats();
+    var rec = APP.records[APP.mode];
     var alerts = alertItems();
     var roleLine = APP.mode === 'ceo' ? '오늘 확인할 일 ' + alerts.length + '건이 있어요.' : '내 점검과 보고를 먼저 확인해 주세요.';
     var hello = APP.mode === 'ceo' ? me().name + ' 대표님, 안녕하세요' : me().name + ' 님, 안녕하세요';
@@ -850,6 +1140,11 @@
     html += '</div><div class="card-foot">'
       + '<span class="live"><i></i>실시간</span>'
       + '<span>내근 ' + (att.present - att.wh - att.del) + ' · 창고 ' + att.wh + ' · 배송 ' + att.del + ' · 휴가 ' + att.off + '</span>'
+      + '</div>'
+      + '<div class="my-punch' + (rec.in ? ' on' : '') + '">'
+      + '<span class="mp-dot"></span>'
+      + '<span>' + (rec.in ? '내 출근 ' + rec.in + (rec.inInfo ? ' · ' + esc(infoLabel(rec.inInfo)) : '') : '내 출근 기록 전 · GPS 출근 체크') + '</span>'
+      + '<button type="button" class="mini-link" style="margin-left:auto;padding:0" data-action="tab" data-tab="attendance">' + (rec.in ? '근태 ›' : '출근 체크 ›') + '</button>'
       + '</div></div>';
 
     /* 결재 현황 */
@@ -1000,13 +1295,65 @@
       + '<div class="clock-top"><span>' + todayLabel() + '</span><span class="who">' + me().name + ' · ' + me().role + '</span></div>'
       + '<div class="clock" id="liveClock">' + nowHMS() + '</div>'
       + '<div class="punch-row">'
-      + '<button type="button" class="btn punch" data-action="checkin"' + (rec.in ? ' disabled' : '') + '>' + (rec.in ? '출근 완료 ✓' : '출근 체크') + '</button>'
+      + '<button type="button" class="btn punch" data-action="checkin"' + (rec.in ? ' disabled' : '') + '>' + (rec.in ? '출근 완료 ✓' : '출근 체크 (GPS)') + '</button>'
       + '<button type="button" class="btn punch out" data-action="checkout"' + (!rec.in || rec.out ? ' disabled' : '') + '>' + (rec.out ? '퇴근 완료 ✓' : '퇴근 체크') + '</button>'
       + '</div>'
       + '<div class="punch-log">'
-      + (rec.in ? '출근 <b>' + rec.in + '</b>' : '아직 출근 기록이 없어요')
+      + (rec.in ? '출근 <b>' + rec.in + '</b>' + (rec.inInfo ? ' <span class="tag ' + (rec.inInfo.method === 'field' ? '' : 'ok') + '">' + esc(infoLabel(rec.inInfo)) + '</span>' : '') : '아직 출근 기록이 없어요')
       + (rec.out ? ' · 퇴근 <b>' + rec.out + '</b>' : (rec.in ? ' · 근무 중' : ''))
       + '</div></div>';
+
+    /* ---- GPS 출근 체크 ---- */
+    var g = APP.geo;
+    var hist = '';
+    for (var h = 0; h < g.history.length; h++) {
+      var hr = g.history[h];
+      hist += '<div class="gh-row">'
+        + '<span class="gh-lab">' + esc(hr.label) + '</span>'
+        + '<span class="gh-meta">' + (hr.dist != null ? fmtDist(hr.dist) : '-') + ' · ' + esc(hr.at) + '</span>'
+        + '<span class="tag ' + (hr.ok ? 'ok' : 'bad') + '">' + (hr.ok ? '통과' : '차단') + '</span>'
+        + '</div>';
+    }
+    if (!hist) {
+      hist = '<div class="gh-row"><span class="dim" style="font-weight:600">아직 출근 시도 기록이 없어요</span></div>';
+    }
+
+    var geoMsg = g.msg || {
+      tone: 'info',
+      text: '출근 버튼을 누르면 현재 위치가 사무실 반경 ' + g.office.radius + 'm 이내인지 확인합니다. 집에서 시험할 때는 아래 시뮬레이션 버튼을 눌러 보세요.'
+    };
+
+    html += '<div class="sec"><h2>GPS 출근 체크</h2><span class="tag ' + (rec.in ? 'ok' : 'warn') + '">' + (rec.in ? '출근 완료' : '미체크') + '</span></div>';
+    html += '<div class="card geo-card">'
+      + '<div class="card-head"><h3>📍 위치 확인 후 출근</h3>'
+      + (g.office.custom
+        ? '<button type="button" class="mini-link" data-action="geo-reset">기준점 초기화</button>'
+        : '<span class="tag">반경 ' + g.office.radius + 'm</span>')
+      + '</div>'
+      + '<div class="geo-target">'
+      + '<div class="gt-top">🏢 ' + esc(g.office.label) + '</div>'
+      + '<span class="gt-sub"><code>' + g.office.lat.toFixed(4) + ', ' + g.office.lng.toFixed(4) + '</code> · 허용 반경 ' + g.office.radius + 'm<br>시안용 가상 좌표이며 실제 회사 위치와 무관합니다.</span>'
+      + '</div>'
+      + '<div class="geo-read"><span>내 위치 ↔ 기준점</span>'
+      + (g.last
+        ? '<b class="' + (g.last.distance != null && g.last.distance > g.office.radius ? 'far' : '') + '">' + fmtDist(g.last.distance) + '</b>'
+        : '<b class="none">확인 전</b>')
+      + '</div>'
+      + (g.last
+        ? '<div class="geo-last">마지막 확인 ' + esc(g.last.at) + ' · ' + (g.last.method === 'field' ? '외근(위치 기록)' : (g.last.method === 'sim' ? '시뮬레이션' : 'GPS')) + (g.last.accuracy ? ' · 정확도 ±' + Math.round(g.last.accuracy) + 'm' : '') + '</div>'
+        : '')
+      + '<div class="geo-btns">'
+      + '<button type="button" class="btn primary wide" data-action="geo-check"' + (rec.in || g.busy ? ' disabled' : '') + '>' + (g.busy ? '⏳ 위치 확인 중…' : '📍 내 현재 위치로 출근 체크') + '</button>'
+      + '<button type="button" class="btn ghost wide" data-action="geo-set-office"' + (g.busy ? ' disabled' : '') + '>📌 내 현재 위치를 테스트 사무실로 지정</button>'
+      + '<div class="geo-sim">'
+      + '<button type="button" class="btn in" data-action="geo-sim" data-dist="42">🏢 사무실 반경 내(42m) 시뮬레이션</button>'
+      + '<button type="button" class="btn out" data-action="geo-sim" data-dist="4200">🏠 반경 밖(4.2km) 시뮬레이션</button>'
+      + '</div>'
+      + '<button type="button" class="btn field wide" data-action="geo-field">🚚 외근/직출 체크 (위치 기록)</button>'
+      + '</div>'
+      + '<div class="geo-msg ' + geoMsg.tone + '"><span>' + (geoMsg.tone === 'ok' ? '✅' : (geoMsg.tone === 'bad' ? '⛔' : 'ℹ️')) + '</span><span>' + esc(geoMsg.text) + '</span></div>'
+      + '<div class="geo-hist"><div class="gh-title">최근 출근 시도 (' + g.history.length + '건)</div>' + hist + '</div>'
+      + '</div>';
 
     html += '<div class="sec"><h2>직원 6명 상태</h2><span class="live"><i></i>실시간</span></div>';
     html += '<div class="card">'
@@ -1576,9 +1923,19 @@
     } else if (action === 'close-modal') {
       closeModal();
     } else if (action === 'checkin') {
-      punch('in');
+      geoCheckFlow();
     } else if (action === 'checkout') {
       punch('out');
+    } else if (action === 'geo-check') {
+      geoCheckFlow();
+    } else if (action === 'geo-set-office') {
+      setOfficeHere();
+    } else if (action === 'geo-sim') {
+      geoSimulate(btn.getAttribute('data-dist'));
+    } else if (action === 'geo-field') {
+      openFieldModal();
+    } else if (action === 'geo-reset') {
+      geoResetOffice();
     } else if (action === 'leave-approve') {
       decideLeave(id, 'approved');
     } else if (action === 'leave-reject') {
@@ -1617,6 +1974,7 @@
     if (f.id === 'approvalForm') { addApproval(); }
     else if (f.id === 'leaveForm') { addLeave(); }
     else if (f.id === 'postForm') { addPost(); }
+    else if (f.id === 'fieldForm') { addFieldCheck(); }
   });
 
   /* =========================================================
@@ -1627,7 +1985,7 @@
     toast('화면을 눌러 실제 동작을 확인해 보세요');
   }, 700);
 
-  window.BLN = { app: APP, render: render, setMode: setMode, setTab: setTab };
+  window.BLN = { app: APP, render: render, setMode: setMode, setTab: setTab, haversine: haversine, fmtDist: fmtDist };
 })();
 </script>
 </body>
