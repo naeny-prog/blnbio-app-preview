@@ -910,7 +910,7 @@ svg{display:block}
   }
   function mdLabel(s) {
     var p = String(s).split('-');
-    return Number(p[1]) + '/' + Number(p[2]);
+    return pad(Number(p[1])) + '/' + pad(Number(p[2]));
   }
   function dayDiff(a, b) { return Math.round((dnum(b) - dnum(a)) / 86400000); }
 
