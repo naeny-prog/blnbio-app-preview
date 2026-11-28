@@ -566,6 +566,7 @@
   .sidebar,.desk-bar{display:none}
   .block{min-width:0}
   .alert-card{padding:4px 13px}
+  .att-cols{display:contents}
 
   @media (min-width:768px){
     body{background:#E9EBF3}
@@ -665,6 +666,12 @@
     .sum-card .big{font-size:26px}
 
     /* 근태·연차 */
+    .att-cols{
+      display:grid;grid-column:1 / -1;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px 20px;align-items:start;
+    }
+    .att-cols > .col{display:flex;flex-direction:column;gap:18px;min-width:0}
     .clock{font-size:44px}
     .att-row{padding:11px 2px}
 
@@ -1502,6 +1509,7 @@
     var att = attendStats();
     var html = '';
 
+    html += '<div class="att-cols"><div class="col">';
     html += '<section class="block"><div class="card clock-card">'
       + '<div class="clock-top"><span>' + todayLabel() + '</span><span class="who">' + me().name + ' · ' + me().role + '</span></div>'
       + '<div class="clock" id="liveClock">' + nowHMS() + '</div>'
@@ -1565,6 +1573,7 @@
       + '<div class="geo-msg ' + geoMsg.tone + '"><span>' + (geoMsg.tone === 'ok' ? '✅' : (geoMsg.tone === 'bad' ? '⛔' : 'ℹ️')) + '</span><span>' + esc(geoMsg.text) + '</span></div>'
       + '<div class="geo-hist"><div class="gh-title">최근 출근 시도 (' + g.history.length + '건)</div>' + hist + '</div>'
       + '</div></section>';
+    html += '</div><div class="col">';
 
     html += '<section class="block"><div class="sec"><h2>직원 6명 상태</h2><span class="live"><i></i>실시간</span></div>';
     html += '<div class="card">'
@@ -1595,6 +1604,7 @@
       + '<label class="field"><span>사유</span><input type="text" id="lReason" placeholder="예) 병원 진료" maxlength="60"></label>'
       + '<button type="submit" class="btn primary wide">연차 신청하기</button>'
       + '</form></section>';
+    html += '</div></div>';
 
     html += '<section class="block span-2"><div class="sec"><h2>신청 내역</h2><span class="tag ' + (leavePendingCount() > 0 ? 'warn' : 'ok') + '">대기 ' + leavePendingCount() + '건</span></div>';
     html += '<div class="card">';
