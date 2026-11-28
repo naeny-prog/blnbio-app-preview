@@ -693,6 +693,25 @@ svg{display:block}
   *{animation:none !important;transition:none !important}
 }
 
+/* ---------- 좁은 화면: 표를 카드형으로 ---------- */
+.subtabs button{white-space:nowrap}
+@media (max-width:700px){
+  .subtabs button{font-size:11.5px;padding:9px 2px;gap:3px}
+  .subtabs .n{display:none}
+  .ptable thead{display:none}
+  .ptable, .ptable tbody{display:block;width:100%}
+  .ptable tbody tr{display:block;padding:11px 0;border-bottom:1px solid var(--line2)}
+  .ptable tbody tr:last-child{border-bottom:0}
+  .ptable td{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right;white-space:normal;font-size:11.5px}
+  .ptable td:before{content:attr(data-label);font-size:10.5px;color:var(--ink3);font-weight:700;flex:0 0 auto}
+  .ptable td:first-child{display:block;text-align:left;font-size:13.5px;padding:0 0 5px;font-weight:800}
+  .ptable td:first-child:before{content:none}
+  .ptable td:empty{display:none}
+  .ptable .tot-row{border-top:1px solid var(--line);background:#FAF9F2;padding:10px 8px;border-radius:10px}
+  .ptable .tot-row td{font-weight:800}
+  .mini-tbl{min-width:520px}
+}
+
 </style>
 </head>
 <body>
@@ -1915,7 +1934,7 @@ svg{display:block}
         html += '<td data-label="상태">' + statusPill(r.status) + '</td>';
         html += '</tr>';
       });
-      html += '<tr class="tot-row"><td>합계 ' + smp() + '</td><td>' + U.man(sum.rev) + '원</td><td>' + U.man(sum.cost) + '원</td><td>' + U.man(sum.profit) + '원</td><td class="rate">' + sum.rate + '%</td><td></td></tr>';
+      html += '<tr class="tot-row"><td>합계 ' + smp() + '</td><td data-label="매출">' + U.man(sum.rev) + '원</td><td data-label="매입원가">' + U.man(sum.cost) + '원</td><td data-label="매출총이익">' + U.man(sum.profit) + '원</td><td data-label="이익률" class="rate">' + sum.rate + '%</td><td></td></tr>';
       html += '</tbody></table></div>';
       html += '<div class="card-foot"><span>행을 누르면 품목별 내역과 상태 변경이 열립니다.</span><span class="smp">샘플</span></div>';
       html += '</div>';
