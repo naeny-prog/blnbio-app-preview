@@ -39,7 +39,7 @@
 html,body{margin:0;padding:0}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
-  background:#E3E1D5;color:var(--ink);
+  background:#E3E1D5;color:var(--ink);word-break:keep-all;overflow-wrap:break-word;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
 button{font-family:inherit}
@@ -50,6 +50,7 @@ svg{display:block}
   display:flex;flex-direction:column;
 }
 .sidebar{display:none}
+.desk-bar{display:none}
 
 /* ---------- header (모바일) ---------- */
 .app-header{
@@ -656,6 +657,9 @@ svg{display:block}
   .hero-sub{font-size:12.5px}
   .hero-stats{margin:0;padding:0;border-top:0;grid-template-columns:repeat(3,auto);gap:26px;flex:0 0 auto}
   .hero-stats b{font-size:18px}
+  .view.two-col .block.span-2 .todo-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .view.two-col .block.span-2 .todo-row{border:1px solid var(--line2);border-radius:12px;background:#FBFAF4;padding:9px 11px}
+  .view.two-col .block.span-2 .todo-row + .todo-row{border-top:1px solid var(--line2)}
   .people{grid-template-columns:repeat(3,1fr);gap:10px 8px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:9px}
   .tile b{font-size:16px}
@@ -1155,7 +1159,7 @@ svg{display:block}
   }
   function isLate(t) { return t.status !== '완료' && dayDiff(t.due, APP.today) > 0; }
   function dueLabel(t) {
-    if (t.status === '완료') return '완료';
+    if (t.status === '완료') return '';
     var d = dayDiff(APP.today, t.due);
     if (d < 0) return '지연 ' + (-d) + '일';
     if (d === 0) return '오늘 마감';
@@ -1306,7 +1310,7 @@ svg{display:block}
     var lateCount = ts.late;
     var reviewCount = ts.review;
     var correctPending = APP.corrections.filter(function (c) { return c.status === '대기'; }).length;
-    var leavePending = APP.leaves.filter(function (l) { return l.status === '대기'; }).length;
+    var leavePending = APP.leaves.filter(function (l) { return l.status === '대기' && (APP.mode !== 'staff' || l.name === '이다은'); }).length;
 
     var todoCount = APP.mode === 'staff'
       ? (ts.open + correctPending)
@@ -1406,7 +1410,7 @@ svg{display:block}
       if (APP.mode === 'ceo') {
         html += '<div class="tile"><span class="lab">자금 잔고 ' + smp() + '</span><b>' + U.wonShort(APP.fin.cash) + '</b><span class="dlt">대표 전용</span></div>';
       } else {
-        html += '<div class="tile locked"><span class="lab">자금 잔고 <span class="lock-tag">🔒 대표 전용</span></span><b>0,000,000</b><span class="dlt">표시 제한</span></div>';
+        html += '<div class="tile locked"><span class="lab">자금 잔고 <span class="lock-tag">🔒 대표 전용</span></span><b>•••,•••만원</b><span class="dlt">표시 제한</span></div>';
       }
       html += '</div>';
       html += '<div class="mini-hosp">';
@@ -1759,7 +1763,7 @@ svg{display:block}
     html += '<label class="field"><span>지시 내용</span><textarea id="ntDesc" placeholder="무엇을, 어디까지, 어떻게 확인할지 적어 주세요."></textarea></label>';
     html += '<div class="field-2">';
     html += '<label class="field"><span>담당자</span><select id="ntAssignee">';
-    people.forEach(function (s) { html += '<option value="' + s.name + '">' + s.name + ' · ' + s.role + '</option>'; });
+    people.forEach(function (s) { html += '<option value="' + s.name + '"' + (s.name === '이다은' ? ' selected' : '') + '>' + s.name + ' · ' + s.role + '</option>'; });
     html += '</select></label>';
     html += '<label class="field"><span>기한</span><input id="ntDue" type="date" value="2026-12-02"></label>';
     html += '</div>';
@@ -2328,7 +2332,7 @@ svg{display:block}
       html += '<tr><td>' + r[0] + '</td>';
       for (var i = 1; i < 5; i++) {
         var v = r[i];
-        html += '<td class="' + (v === 'yes' ? 'yes' : (v === 'no' ? 'no' : 'lim')) + '">' + (v === 'yes' ? '✓' : (v === 'no' ? '—' : v)) + '</td>';
+        html += '<td class="' + (v === 'yes' ? 'yes' : (v === 'no' ? 'no' : 'lim')) + '">' + (v === 'yes' ? '✓' : (v === 'no' ? '—' : '제한')) + '</td>';
       }
       html += '</tr>';
     });
