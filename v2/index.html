@@ -660,6 +660,7 @@ svg{display:block}
   .view.two-col .block.span-2 .todo-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .view.two-col .block.span-2 .todo-row{border:1px solid var(--line2);border-radius:12px;background:#FBFAF4;padding:9px 11px}
   .view.two-col .block.span-2 .todo-row + .todo-row{border-top:1px solid var(--line2)}
+  .view.two-col .block.span-2 .todo-row:last-child:nth-child(odd){grid-column:1 / -1}
   .people{grid-template-columns:repeat(3,1fr);gap:10px 8px}
   .tiles{grid-template-columns:repeat(4,1fr);gap:9px}
   .tile b{font-size:16px}
@@ -1387,6 +1388,7 @@ svg{display:block}
       todoRows.push({ ico: '🏢', cls: 'amber', title: '사내 PC 출근 체크', sub: APP.punch.in ? ('출근 ' + APP.punch.in + ' 기록됨') : '아직 출근 체크 전입니다', cnt: APP.punch.in ? '완료' : '미체크', go: 'attendance' });
     } else {
       todoRows.push({ ico: '🧾', cls: 'amber', title: '결재 대기', sub: '매입 · 입금 결재 요청', cnt: as.pendingCount + '건', go: 'approvals' });
+      todoRows.push({ ico: '🔔', cls: 'red', title: '중요 알림', sub: 'KGSP 2차 검수 미완료 ' + (cs.total - cs.second) + '건 · 미수금 30일 초과 1건', cnt: '2건', go: 'checks' });
       todoRows.push({ ico: '⏰', cls: 'red', title: '지연 업무', sub: '미완료 · 기한 지난 업무', cnt: lateCount + '건', go: 'tasks', filter: 'late' });
       todoRows.push({ ico: '🔍', cls: 'blue', title: '검토 요청 업무', sub: '담당자가 보고를 올린 업무', cnt: reviewCount + '건', go: 'tasks', filter: 'review' });
       todoRows.push({ ico: '🗓️', cls: '', title: '근태 정정 요청', sub: '출퇴근 기록 수정 승인', cnt: correctPending + '건', go: 'attendance' });
