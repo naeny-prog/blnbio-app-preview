@@ -156,8 +156,8 @@ svg{display:block}
 .todo-ico.red{background:var(--danger-bg)} .todo-ico.amber{background:var(--warn-bg)}
 .todo-ico.blue{background:var(--info-bg)} .todo-ico.green{background:var(--ok-bg)}
 .todo-txt{flex:1;min-width:0}
-.todo-txt b{display:block;font-size:12.5px;letter-spacing:-.3px;line-height:1.35;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.todo-txt span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo-txt > b{display:flex;font-size:12.5px;letter-spacing:-.3px;line-height:1.35;align-items:center;gap:5px;flex-wrap:wrap}
+.todo-txt > span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chev{color:#BEC4BC;font-size:14px;font-weight:700;flex:0 0 auto}
 
 /* ---------- 우선 처리 목록 ---------- */
@@ -176,8 +176,8 @@ svg{display:block}
 .pri-kind.ck{background:var(--info-bg);color:var(--info)}
 .pri-kind.lv{background:#F1F0E8;color:var(--ink2)}
 .pri-main{flex:1;min-width:0}
-.pri-main b{display:block;font-size:12.5px;letter-spacing:-.3px;line-height:1.35;font-weight:700}
-.pri-main span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
+.pri-main > b{display:block;font-size:12.5px;letter-spacing:-.3px;line-height:1.35;font-weight:700}
+.pri-main > span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
 .pri-due{flex:0 0 auto;font-size:10px;font-weight:800;color:var(--ink3);margin-top:2px}
 .pri-due.late{color:var(--danger)}
 .pri-due.soon{color:var(--warn)}
@@ -228,7 +228,7 @@ svg{display:block}
 .pst{font-size:10px;font-weight:700;color:var(--ink3)}
 .pst.in{color:var(--brand)} .pst.wh{color:var(--navy)} .pst.del{color:var(--info)} .pst.off{color:#98A199}
 .att-sum{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-.att-sum span{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;background:#F3F2EB;color:var(--ink2)}
+.att-sum > span{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;background:#F3F2EB;color:var(--ink2)}
 .live{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--ok)}
 .live i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 0 3px rgba(15,169,104,.14)}
 
@@ -300,7 +300,7 @@ svg{display:block}
 /* ---------- 업무지시·보고 ---------- */
 .tbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .tbar .sum{display:flex;gap:5px;flex-wrap:wrap}
-.tbar .sum span{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;background:#fff;border:1px solid var(--line2);color:var(--ink2)}
+.tbar .sum > span{font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;background:#fff;border:1px solid var(--line2);color:var(--ink2)}
 .tbar .sum b{color:var(--brand);font-weight:800}
 .task-card{
   display:block;width:100%;text-align:left;background:#fff;border:1px solid rgba(220,219,209,.9);
@@ -488,8 +488,8 @@ svg{display:block}
 .ret-row{display:flex;align-items:flex-start;gap:8px;padding:9px 0}
 .ret-row + .ret-row{border-top:1px solid var(--line2)}
 .ret-main{flex:1;min-width:0}
-.ret-main b{font-size:12px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ret-main span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
+.ret-main > b{font-size:12px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ret-main > span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
 .ret-amt{font-size:12px;font-weight:800;color:var(--danger);text-align:right;flex:0 0 auto}
 .ret-amt small{display:block;font-size:9.5px;color:var(--ink3);font-weight:700;margin-top:2px}
 .calc-box{background:#F7F6EE;border:1px solid var(--line2);border-radius:11px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -524,8 +524,8 @@ svg{display:block}
 .att-row{display:flex;align-items:center;gap:9px;padding:9px 0}
 .att-row + .att-row{border-top:1px solid var(--line2)}
 .att-main{flex:1;min-width:0}
-.att-main b{font-size:12.5px;letter-spacing:-.3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-.att-main span{font-size:10.5px;color:var(--ink3);font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att-main > b{font-size:12.5px;letter-spacing:-.3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.att-main > span{font-size:10.5px;color:var(--ink3);font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .att-right{text-align:right;flex:0 0 auto}
 .sbadge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;display:inline-block}
 .sbadge.in{background:var(--soft);color:var(--brand)}
@@ -536,7 +536,7 @@ svg{display:block}
 .leave-row{display:flex;align-items:flex-start;gap:9px;padding:10px 0}
 .leave-row + .leave-row{border-top:1px solid var(--line2)}
 .leave-main{flex:1;min-width:0}
-.leave-main b{font-size:12.5px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.leave-main > b{font-size:12.5px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .leave-main .lmeta{font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
 .leave-main .to-val{color:var(--ink2);font-weight:800}
 .leave-main .lwhy{font-size:11px;color:var(--ink2);font-weight:500;margin-top:3px}
@@ -1593,7 +1593,7 @@ svg{display:block}
   function smp(t) { return '<span class="smp">' + (t || '샘플') + '</span>'; }
 
   function trackHtml(status, big) {
-    var idx = U.TASK_STATUS.indexOf(status);
+    var idx = status === '완료' ? 4 : U.TASK_STATUS.indexOf(status);
     var html = '<div class="track ' + (big ? 'big' : '') + '">';
     U.TASK_STATUS.forEach(function (s, i) {
       var cls = i < idx ? 'done' : (i === idx ? 'now' : '');
@@ -2426,8 +2426,7 @@ svg{display:block}
       b.classList.toggle('on', b.getAttribute('data-mode') === APP.mode);
     });
     document.querySelectorAll('.sb-item[data-tab]').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-tab') === APP.view ||
-        (APP.view === 'checks' && b.getAttribute('data-tab') === 'tasks'));
+      b.classList.toggle('on', b.getAttribute('data-tab') === APP.view);
     });
     document.querySelectorAll('.tab[data-tab]').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === APP.view ||
