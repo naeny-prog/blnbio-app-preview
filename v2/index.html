@@ -468,8 +468,8 @@ svg{display:block}
 .ptable th .smp{margin-left:2px}
 .ptable td{padding:10px 8px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .ptable td:first-child{text-align:left;font-weight:800;letter-spacing:-.2px;white-space:normal}
-.ptable tbody tr{cursor:pointer}
-.ptable tbody tr:hover{background:#FBFAF4}
+.ptable tbody tr[data-action]{cursor:pointer}
+.ptable tbody tr[data-action]:hover{background:#FBFAF4}
 .ptable tbody tr:last-child td{border-bottom:0}
 .ptable .rate{color:var(--ok)}
 .ptable .rate.low{color:var(--warn)}
@@ -537,6 +537,7 @@ svg{display:block}
 .leave-main{flex:1;min-width:0}
 .leave-main b{font-size:12.5px;letter-spacing:-.3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .leave-main .lmeta{font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:2px}
+.leave-main .to-val{color:var(--ink2);font-weight:800}
 .leave-main .lwhy{font-size:11px;color:var(--ink2);font-weight:500;margin-top:3px}
 .leave-act{display:flex;gap:5px;flex:0 0 auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .leave-act .btn{padding:7px 9px;font-size:11px;border-radius:9px}
@@ -643,7 +644,7 @@ svg{display:block}
   .desk-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
   .desk-right .tag{font-size:10.5px;padding:5px 9px}
   .view{padding:16px 26px 52px}
-  .view.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-items:start}
+  .view.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;align-items:start;max-width:1480px;width:100%}
   .view.two-col .block + .block{margin-top:0}
   .view.two-col .block.span-2{grid-column:1 / -1}
   .view.wide{max-width:1120px;width:100%}
@@ -1097,6 +1098,7 @@ svg{display:block}
   ];
 
   function makePerf() {
+    var SCALE = 10; /* 원가·매출을 월 단위 도매 규모로 보이게 하는 샘플 배수 */
     var out = {};
     for (var i = 0; i < PERF_MONTHS.length; i++) {
       var m = PERF_MONTHS[i];
@@ -1105,7 +1107,7 @@ svg{display:block}
           id: h.id, name: h.name, type: h.type,
           status: i === 0 ? h.status : '확정',
           items: h.items.map(function (it) {
-            return { name: it.name, unit: it.unit, qty: Math.round(it.qty * m.factor), price: it.price, buy: it.buy };
+            return { name: it.name, unit: it.unit, qty: Math.round(it.qty * m.factor * SCALE), price: it.price, buy: it.buy };
           })
         };
       });
@@ -1264,7 +1266,7 @@ svg{display:block}
 
   function priorityItems() {
     var out = [];
-    var ap = APP.approvals.filter(function (a) { return a.status === 'pending'; });
+    var ap = APP.approvals.filter(function (a) { return a.status === 'pending' && (APP.mode !== 'staff' || a.requester === '이다은'); });
     ap.slice(0, 2).forEach(function (a) {
       out.push({
         kind: '결재', cls: 'ap', id: a.id, title: a.vendor + ' ' + a.type + ' 결재',
@@ -1287,7 +1289,7 @@ svg{display:block}
     if (ck && APP.mode !== 'staff') {
       out.push({ kind: '점검', cls: 'ck', id: ck.id, title: ck.title, sub: '담당 ' + ck.who + ' · ' + ck.memo, right: '미완료', tone: 'soon' });
     }
-    var lv = APP.leaves.filter(function (l) { return l.status === '대기'; })[0];
+    var lv = APP.leaves.filter(function (l) { return l.status === '대기' && (APP.mode !== 'staff' || l.name === '이다은'); })[0];
     if (lv) {
       out.push({ kind: '연차', cls: 'lv', id: lv.id, title: lv.name + ' ' + lv.type + ' 신청', sub: lv.from + ' ~ ' + lv.to + ' · ' + lv.days + '일', right: '승인 대기', tone: '' });
     }
@@ -2069,7 +2071,7 @@ svg{display:block}
     var ss = U.staffStats();
     var my = U.me();
     var authOk = APP.pcAuth === 'office';
-    var pendingCorr = APP.corrections.filter(function (c) { return c.status === '대기'; }).length;
+    var pendingCorr = APP.corrections.filter(function (c) { return c.status === '대기' && (APP.mode !== 'staff' || c.name === '이다은'); }).length;
     var html = '';
 
     html += '<div class="att-cols">';
@@ -2133,7 +2135,7 @@ svg{display:block}
     rows.forEach(function (s) {
       var isDelivery = s.role.indexOf('배송') >= 0;
       html += '<div class="att-row"><span class="pav ' + s.cls + '">' + s.name.charAt(0) + '</span>';
-      html += '<span class="att-main"><b>' + s.name + (s.name === '이다은' && APP.mode === 'staff' ? ' (나)' : '') + ' <span class="pst ' + s.cls + '">' + s.role + '</span></b><span>인증 ' + (isDelivery ? '배송 앱 (추후 적용)' : '사내 PC') + ' · 연차 ' + s.leave + '일 ' + smp() + '</span></span>';
+      html += '<span class="att-main"><b>' + s.name + (s.name === '이다은' && APP.mode === 'staff' ? ' (나)' : '') + ' <span class="pst ' + s.cls + '">' + s.role + '</span></b><span>인증 ' + (isDelivery ? '배송 앱 (추후 적용)' : '사내 PC') + ' · 연차 ' + s.leave + '일</span></span>';
       html += '<span class="att-right"><span class="sbadge ' + s.cls + '">' + s.status + '</span><span class="att-time">' + s.time + '</span></span></div>';
     });
     if (APP.mode === 'staff') {
@@ -2154,11 +2156,12 @@ svg{display:block}
     } else {
       html += '<div class="notice" style="margin:0 0 8px">본인 정정 요청을 올리고 처리 상태를 확인할 수 있습니다.</div>';
     }
-    APP.corrections.forEach(function (c) {
+    var corrList = APP.mode === 'staff' ? APP.corrections.filter(function (c) { return c.name === '이다은'; }) : APP.corrections;
+    corrList.forEach(function (c) {
       var st = c.status === '승인' ? 'ok' : (c.status === '반려' ? 'bad' : 'warn');
       html += '<div class="leave-row"><div class="leave-main">';
       html += '<b>' + c.name + ' <span class="tag ' + st + '">' + c.status + '</span></b>';
-      html += '<div class="lmeta">' + c.date + ' · ' + c.from + ' → <b>' + c.to + '</b></div>';
+      html += '<div class="lmeta">' + c.date + ' · ' + c.from + ' → <span class="to-val">' + c.to + '</span></div>';
       html += '<div class="lwhy">' + U.esc(c.reason) + '</div>';
       html += '</div>';
       if (U.canManage() && c.status === '대기') {
@@ -2189,6 +2192,7 @@ svg{display:block}
     html += '</div>';
     html += '<div style="margin-top:10px">';
     APP.leaves.forEach(function (l) {
+      if (APP.mode === 'staff' && l.name !== '이다은') return;
       var st = l.status === '승인' ? 'ok' : (l.status === '반려' ? 'bad' : 'warn');
       html += '<div class="leave-row"><div class="leave-main"><b>' + l.name + ' <span class="tag ' + st + '">' + l.status + '</span></b>';
       html += '<div class="lmeta">' + l.type + ' · ' + l.from + ' ~ ' + l.to + ' · ' + l.days + '일</div>';
@@ -2377,7 +2381,7 @@ svg{display:block}
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toast._tm);
-    toast._tm = setTimeout(function () { t.classList.remove('show'); }, 2400);
+    toast._tm = setTimeout(function () { t.classList.remove('show'); t.textContent = ''; }, 2400);
   }
 
   function renderChrome() {
