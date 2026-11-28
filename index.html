@@ -558,16 +558,198 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important}
   }
+
+  /* =========================================================
+     PC·맥북 반응형 — 768px 이상: 좌측 사이드바 + 넓은 대시보드
+     (767px 이하 모바일 화면은 위의 규칙을 그대로 사용합니다)
+     ========================================================= */
+  .sidebar,.desk-bar{display:none}
+  .block{min-width:0}
+  .alert-card{padding:4px 13px}
+
+  @media (min-width:768px){
+    body{background:#E9EBF3}
+    .shell{
+      max-width:1320px;
+      display:grid;
+      grid-template-columns:236px minmax(0,1fr);
+      box-shadow:0 0 0 1px rgba(20,27,52,.05),0 24px 80px rgba(20,27,52,.12);
+    }
+    .main-col{display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+    .app-header,.tabbar{display:none}
+    .desk-bar{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      padding:22px 26px 0;
+    }
+    .desk-bar h1{margin:0;font-size:22px;letter-spacing:-.8px}
+    .desk-bar .sub{font-size:12px;font-weight:600;color:var(--ink3);margin-top:5px}
+    .desk-right{display:flex;align-items:center;gap:10px}
+    .desk-right .tag{font-size:11px;padding:5px 10px}
+    .view{padding:16px 26px 52px}
+
+    /* ---- 사이드바 ---- */
+    .sidebar{
+      display:flex;flex-direction:column;
+      position:sticky;top:0;align-self:start;
+      height:100vh;height:100dvh;overflow-y:auto;
+      padding:22px 16px 18px;
+      background:linear-gradient(180deg,#1E2557 0%,#161C40 52%,#111631 100%);
+      color:#fff;
+    }
+    .sb-brand{display:flex;align-items:center;gap:10px;padding:0 4px 4px}
+    .sb-brand .brand b{color:#fff;font-size:13.5px}
+    .sb-brand .brand span{color:rgba(255,255,255,.5);font-size:10.5px}
+    .sb-label{font-size:10px;font-weight:800;letter-spacing:.7px;color:rgba(255,255,255,.36);padding:0 10px;margin:20px 0 7px}
+    .sb-nav{display:flex;flex-direction:column;gap:3px}
+    .sb-item{
+      appearance:none;border:0;background:transparent;width:100%;text-align:left;
+      display:flex;align-items:center;gap:11px;cursor:pointer;
+      font-family:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.2px;
+      color:rgba(255,255,255,.72);padding:10px 11px;border-radius:12px;
+      transition:background .16s,color .16s;
+    }
+    .sb-item .ico{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);color:rgba(255,255,255,.82)}
+    .sb-item svg{width:18px;height:18px;display:block}
+    .sb-item:hover{background:rgba(255,255,255,.07);color:#fff}
+    .sb-item.on{background:linear-gradient(135deg,rgba(124,109,255,.34),rgba(124,109,255,.14));color:#fff;box-shadow:inset 0 0 0 1px rgba(155,143,255,.32)}
+    .sb-item.on .ico{background:#6B5CF0;color:#fff;box-shadow:0 4px 12px rgba(91,75,230,.45)}
+    .sb-item .sb-badge{margin-left:auto;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;line-height:1}
+    .sb-item .sb-badge[hidden]{display:none}
+    .sb-sep{height:1px;background:rgba(255,255,255,.1);margin:18px 6px 0}
+    .seg.dark{background:rgba(255,255,255,.1);margin:0 4px}
+    .seg.dark button{flex:1;color:rgba(255,255,255,.7);font-size:11.5px;padding:8px 6px;border-radius:9px}
+    .seg.dark button.on{background:#fff;color:var(--brand2);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+    .sb-foot{margin-top:auto;padding:18px 6px 0;font-size:10.5px;line-height:1.55;color:rgba(255,255,255,.4);font-weight:600}
+    .sb-foot b{display:block;color:rgba(255,255,255,.8);font-size:12px;font-weight:800;margin-bottom:3px;letter-spacing:-.2px}
+
+    /* ---- 모달·토스트 ---- */
+    .modal{align-items:center;padding:20px}
+    .sheet{max-width:560px;border-radius:22px;max-height:86vh;max-height:86dvh;animation:popIn .22s ease}
+    .toast{bottom:32px}
+    .hero-title{font-size:21px}
+  }
+  @keyframes popIn{from{transform:translateY(10px) scale(.985);opacity:.6}}
+
+  @media (min-width:1024px){
+    .shell{grid-template-columns:252px minmax(0,1fr)}
+    .desk-bar{padding:24px 34px 0}
+    .desk-bar h1{font-size:24px}
+    .view{
+      padding:18px 34px 60px;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:18px 20px;align-items:start;
+    }
+    .block.span-2{grid-column:1 / -1}
+    .block > .sec{margin-top:0}
+    .subtabs{margin-bottom:0}
+
+    /* 홈 */
+    .hero{padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:30px}
+    .hero-main{min-width:0}
+    .hero-title{font-size:25px;margin:8px 0 4px}
+    .hero-sub{font-size:13px}
+    .hero-stats{margin:0;padding:0;border-top:0;grid-template-columns:repeat(3,auto);gap:30px;flex:0 0 auto}
+    .hero-stats b{font-size:19px}
+    .hero-stats span{font-size:11px}
+    .people{gap:12px 10px}
+    .fin-grid{grid-template-columns:repeat(4,1fr);gap:10px}
+    .alert-card{padding:10px 12px}
+    .alert-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .alert-row{border:1px solid var(--line2);border-radius:12px;padding:10px 11px;background:#FCFCFE}
+    .alert-row + .alert-row{border-top:1px solid var(--line2)}
+    .alert-row:hover{background:#F7F8FC}
+
+    /* 결재함 */
+    .ap-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+    .ap-grid .ap-card + .ap-card{margin-top:0}
+    .sum-card .big{font-size:26px}
+
+    /* 근태·연차 */
+    .clock{font-size:44px}
+    .att-row{padding:11px 2px}
+
+    /* 점검·보고 */
+    .ck-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;align-items:start}
+    .ck-grid .ck-item{margin-top:0}
+    .ck-body{gap:8px}
+    .board-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+    .board-grid .board-post{margin-top:0}
+  }
 </style>
 </head>
 <body>
+<noscript>
+  <div style="padding:14px;background:#FFF3DF;color:#8A5A00;font-size:13px;line-height:1.5;text-align:center">
+    이 시안은 자바스크립트로 동작합니다. 화면이 그대로 보이면 Safari에서 다시 열어 주세요.
+  </div>
+</noscript>
 <div class="shell">
-  <noscript>
-    <div style="padding:14px;background:#FFF3DF;color:#8A5A00;font-size:13px;line-height:1.5;text-align:center">
-      이 시안은 자바스크립트로 동작합니다. 화면이 그대로 보이면 Safari에서 다시 열어 주세요.
-    </div>
-  </noscript>
 
+  <!-- PC·맥북용 사이드바 (768px 이상에서만 보입니다) -->
+  <aside class="sidebar" aria-label="사이드 메뉴">
+    <div class="sb-brand">
+      <div class="logo">BLN</div>
+      <div class="brand">
+        <b>(주)비엘리엔바이오</b>
+        <span>BLN BIO 사내 시스템</span>
+      </div>
+    </div>
+    <div class="sb-label">메뉴</div>
+    <nav class="sb-nav">
+      <button type="button" class="sb-item" data-action="tab" data-tab="home">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.8 9.6V20h12.4V9.6"/>
+          </svg>
+        </span>
+        홈
+      </button>
+      <button type="button" class="sb-item" data-action="tab" data-tab="approvals">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13h4l1.6 2.4h4.8L16 13h4"/>
+            <path d="M4 13V6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5V13"/>
+            <path d="M4 13v4.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V13"/>
+          </svg>
+        </span>
+        결재함
+        <span class="sb-badge" id="badge-approvals-sb" hidden>0</span>
+      </button>
+      <button type="button" class="sb-item" data-action="tab" data-tab="attendance">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+            <path d="M8 3v4M16 3v4M3.5 10h17"/>
+            <path d="M12 13.4V16l1.8 1.1"/>
+          </svg>
+        </span>
+        근태·연차
+      </button>
+      <button type="button" class="sb-item" data-action="tab" data-tab="report">
+        <span class="ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8.5 4.5H7A2 2 0 0 0 5 6.5v12A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2h-1.5"/>
+            <rect x="8.5" y="3" width="7" height="3.4" rx="1.4"/>
+            <path d="M8.8 11.2l2 2 4.2-4.2"/>
+          </svg>
+        </span>
+        점검·보고
+        <span class="sb-badge" id="badge-check-sb" hidden>0</span>
+      </button>
+    </nav>
+    <div class="sb-sep"></div>
+    <div class="sb-label">화면 모드</div>
+    <div class="seg dark" role="group" aria-label="화면 모드">
+      <button type="button" data-mode="ceo">대표 모드</button>
+      <button type="button" data-mode="staff">직원 모드</button>
+    </div>
+    <div class="sb-foot">
+      <b id="sbWho">한내은 · 대표</b>
+      시안 버전 · 실제 데이터가 아닙니다.
+    </div>
+  </aside>
+
+  <div class="main-col">
   <header class="app-header">
     <div class="hdr-row">
       <div class="logo">BLN</div>
@@ -582,7 +764,20 @@
     </div>
   </header>
 
+  <!-- PC·맥북용 상단 바 (768px 이상에서만 보입니다) -->
+  <div class="desk-bar">
+    <div>
+      <h1 id="deskTitle">홈</h1>
+      <div class="sub" id="deskSub"></div>
+    </div>
+    <div class="desk-right">
+      <span class="live"><i></i>실시간</span>
+      <span class="tag" id="deskMode">한내은 · 대표</span>
+    </div>
+  </div>
+
   <main class="view" id="view"></main>
+  </div><!-- /main-col -->
 
   <nav class="tabbar" aria-label="주요 메뉴">
     <button type="button" class="tab" data-action="tab" data-tab="home">
@@ -672,6 +867,12 @@
   function won(n) { return num(n) + '원'; }
   function manwon(n) { return num(n); }
   function el(id) { return document.getElementById(id); }
+  function setBadge(id, n) {
+    var e = el(id);
+    if (!e) { return; }
+    if (n > 0) { e.hidden = false; e.textContent = n; }
+    else { e.hidden = true; }
+  }
   function esc(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1111,23 +1312,25 @@
     var html = '';
 
     if (APP.mode === 'staff') {
-      html += '<div class="mode-strip"><span>🔒</span><span>직원 모드로 보고 있습니다. 승인·2차 검수·자금 요약은 대표만 사용할 수 있어요.</span></div>';
+      html += '<section class="block span-2"><div class="mode-strip"><span>🔒</span><span>직원 모드로 보고 있습니다. 승인·2차 검수·자금 요약은 대표만 사용할 수 있어요.</span></div></section>';
     } else if (APP.noteOpen) {
-      html += '<div class="demo-note"><span>🧪 이 화면은 시안입니다. 버튼을 눌러 실제로 동작하는지 확인해 보세요. 새로고침하면 입력 내용은 초기화됩니다.</span><button type="button" data-action="dismiss-note" aria-label="안내 닫기">✕</button></div>';
+      html += '<section class="block span-2"><div class="demo-note"><span>🧪 이 화면은 시안입니다. 버튼을 눌러 실제로 동작하는지 확인해 보세요. 새로고침하면 입력 내용은 초기화됩니다.</span><button type="button" data-action="dismiss-note" aria-label="안내 닫기">✕</button></div></section>';
     }
 
-    html += '<div class="hero">'
+    html += '<section class="block span-2"><div class="hero">'
+      + '<div class="hero-main">'
       + '<div class="hero-kicker">' + todayLabel() + '</div>'
       + '<h1 class="hero-title">' + hello + '</h1>'
       + '<p class="hero-sub">' + roleLine + '</p>'
+      + '</div>'
       + '<div class="hero-stats">'
       + '<div><b>' + att.present + '/' + att.total + '</b><span>출근</span></div>'
       + '<div><b>' + s.pendingCount + '건</b><span>결재 대기</span></div>'
       + '<div><b>' + cs.complete + '/' + cs.total + '</b><span>점검 완료</span></div>'
-      + '</div></div>';
+      + '</div></div></section>';
 
     /* 출근 현황 */
-    html += '<div class="sec"><h2>오늘 출근 현황</h2><button type="button" class="mini-link" data-action="tab" data-tab="attendance">전체 보기 ›</button></div>';
+    html += '<section class="block"><div class="sec"><h2>오늘 출근 현황</h2><button type="button" class="mini-link" data-action="tab" data-tab="attendance">전체 보기 ›</button></div>';
     html += '<div class="card"><div class="people">';
     for (var i = 0; i < APP.staff.length; i++) {
       var p = APP.staff[i];
@@ -1146,9 +1349,10 @@
       + '<span>' + (rec.in ? '내 출근 ' + rec.in + (rec.inInfo ? ' · ' + esc(infoLabel(rec.inInfo)) : '') : '내 출근 기록 전 · GPS 출근 체크') + '</span>'
       + '<button type="button" class="mini-link" style="margin-left:auto;padding:0" data-action="tab" data-tab="attendance">' + (rec.in ? '근태 ›' : '출근 체크 ›') + '</button>'
       + '</div></div>';
+    html += '</section>';
 
     /* 결재 현황 */
-    html += '<div class="sec"><h2>오늘 결재</h2><button type="button" class="mini-link" data-action="tab" data-tab="approvals">결재함 ›</button></div>';
+    html += '<section class="block"><div class="sec"><h2>오늘 결재</h2><button type="button" class="mini-link" data-action="tab" data-tab="approvals">결재함 ›</button></div>';
     html += '<div class="card" data-action="tab" data-tab="approvals" role="button" tabindex="0" style="cursor:pointer">'
       + '<div class="stat-2">'
       + '<div><span class="lab">대기</span><b class="amt">' + won(s.pendingAmount) + '</b><span class="sub">' + s.pendingCount + '건 · 회차별 확인</span></div>'
@@ -1157,9 +1361,10 @@
       + '<div class="bar"><i style="width:' + pct(s.approvedAmount, s.totalAmount) + '%"></i></div>'
       + '<div class="bar-cap"><span>전체 요청 ' + won(s.totalAmount) + '</span><span>승인 ' + pct(s.approvedAmount, s.totalAmount) + '%</span></div>'
       + '</div>';
+    html += '</section>';
 
     /* 자금·매출 요약 */
-    html += '<div class="sec"><h2>자금·매출 요약</h2><span class="tag">대표 전용</span></div>';
+    html += '<section class="block span-2"><div class="sec"><h2>자금·매출 요약</h2><span class="tag">대표 전용</span></div>';
     html += '<div class="card">'
       + '<div class="card-head"><h3>📊 ' + (TODAY.getMonth() + 1) + '월 누적</h3>'
       + '<span class="tag ' + (APP.finance.rows > 0 ? 'ok' : '') + '">' + (APP.finance.rows > 0 ? '엑셀 반영 완료' : '스카이젯 연동') + '</span></div>'
@@ -1177,10 +1382,11 @@
         : '')
       + '<div class="sync"><span>최종 반영 ' + esc(APP.finance.synced) + (APP.finance.rows > 0 ? ' · ' + APP.finance.rows + '행' : '') + '</span><span>마진 25.6%</span></div>'
       + '</div>';
+    html += '</section>';
 
     /* 알림 */
-    html += '<div class="sec"><h2>오늘 해야 할 핵심 알림</h2><span class="tag warn">' + alerts.length + '건</span></div>';
-    html += '<div class="card" style="padding:4px 13px"><div class="alert-list">';
+    html += '<section class="block span-2"><div class="sec"><h2>오늘 해야 할 핵심 알림</h2><span class="tag warn">' + alerts.length + '건</span></div>';
+    html += '<div class="card alert-card"><div class="alert-list">';
     for (var k = 0; k < alerts.length; k++) {
       var al = alerts[k];
       html += '<button type="button" class="alert-row" data-action="go" data-tab="' + al.tab + '" data-sub="' + (al.sub2 || '') + '">'
@@ -1193,6 +1399,7 @@
       html += '<div style="padding:16px 0;text-align:center;font-size:12px;color:var(--ink3);font-weight:600">오늘 처리할 알림이 없어요 👍</div>';
     }
     html += '</div></div>';
+    html += '</section>';
 
     el('view').innerHTML = html;
   }
@@ -1206,10 +1413,10 @@
     var html = '';
 
     if (APP.mode === 'staff') {
-      html += '<div class="demo-note" style="background:#FFF6E6;border-color:#F6E2B8;color:#8A5A00"><span>🔒 직원 모드입니다. 결재 요청은 등록할 수 있지만 승인·보류는 대표만 할 수 있어요.</span></div>';
+      html += '<section class="block span-2"><div class="demo-note" style="background:#FFF6E6;border-color:#F6E2B8;color:#8A5A00"><span>🔒 직원 모드입니다. 결재 요청은 등록할 수 있지만 승인·보류는 대표만 할 수 있어요.</span></div></section>';
     }
 
-    html += '<div class="sum-card">'
+    html += '<section class="block span-2"><div class="sum-card">'
       + '<div class="lab">오늘 승인 합계</div>'
       + '<div class="big">' + won(s.approvedAmount) + '</div>'
       + '<div class="sum-line">'
@@ -1220,8 +1427,9 @@
       + '<div class="sum-line" style="margin-top:8px;font-size:10.5px">'
       + '<span>승인 ' + s.approvedCount + '/' + s.totalCount + '건 · 전체 요청 ' + won(s.totalAmount) + '</span>'
       + '</div>'
-      + '</div>';
+      + '</div></section>';
 
+    html += '<section class="block span-2">';
     html += '<div class="sec"><h2>회차별 요청</h2><button type="button" class="mini-link" data-action="open-approval">＋ 새 결재 요청</button></div>';
 
     html += '<div class="chips">';
@@ -1245,6 +1453,7 @@
       html += '<div class="card" style="text-align:center;padding:26px 16px;font-size:12px;color:var(--ink3);font-weight:600">해당 회차에 등록된 요청이 없어요.</div>';
     }
 
+    html += '<div class="ap-grid">';
     for (var k = 0; k < list.length; k++) {
       var it = list[k];
       var isDep = it.type === '입금';
@@ -1277,8 +1486,10 @@
       }
       html += '</div>';
     }
+    html += '</div>';
 
     html += '<div style="margin-top:12px"><button type="button" class="btn primary wide" data-action="open-approval">＋ 새 결재 요청 등록</button></div>';
+    html += '</section>';
 
     el('view').innerHTML = html;
   }
@@ -1291,7 +1502,7 @@
     var att = attendStats();
     var html = '';
 
-    html += '<div class="card clock-card">'
+    html += '<section class="block"><div class="card clock-card">'
       + '<div class="clock-top"><span>' + todayLabel() + '</span><span class="who">' + me().name + ' · ' + me().role + '</span></div>'
       + '<div class="clock" id="liveClock">' + nowHMS() + '</div>'
       + '<div class="punch-row">'
@@ -1301,7 +1512,7 @@
       + '<div class="punch-log">'
       + (rec.in ? '출근 <b>' + rec.in + '</b>' + (rec.inInfo ? ' <span class="tag ' + (rec.inInfo.method === 'field' ? '' : 'ok') + '">' + esc(infoLabel(rec.inInfo)) + '</span>' : '') : '아직 출근 기록이 없어요')
       + (rec.out ? ' · 퇴근 <b>' + rec.out + '</b>' : (rec.in ? ' · 근무 중' : ''))
-      + '</div></div>';
+      + '</div></div></section>';
 
     /* ---- GPS 출근 체크 ---- */
     var g = APP.geo;
@@ -1323,7 +1534,7 @@
       text: '출근 버튼을 누르면 현재 위치가 사무실 반경 ' + g.office.radius + 'm 이내인지 확인합니다. 집에서 시험할 때는 아래 시뮬레이션 버튼을 눌러 보세요.'
     };
 
-    html += '<div class="sec"><h2>GPS 출근 체크</h2><span class="tag ' + (rec.in ? 'ok' : 'warn') + '">' + (rec.in ? '출근 완료' : '미체크') + '</span></div>';
+    html += '<section class="block"><div class="sec"><h2>GPS 출근 체크</h2><span class="tag ' + (rec.in ? 'ok' : 'warn') + '">' + (rec.in ? '출근 완료' : '미체크') + '</span></div>';
     html += '<div class="card geo-card">'
       + '<div class="card-head"><h3>📍 위치 확인 후 출근</h3>'
       + (g.office.custom
@@ -1353,9 +1564,9 @@
       + '</div>'
       + '<div class="geo-msg ' + geoMsg.tone + '"><span>' + (geoMsg.tone === 'ok' ? '✅' : (geoMsg.tone === 'bad' ? '⛔' : 'ℹ️')) + '</span><span>' + esc(geoMsg.text) + '</span></div>'
       + '<div class="geo-hist"><div class="gh-title">최근 출근 시도 (' + g.history.length + '건)</div>' + hist + '</div>'
-      + '</div>';
+      + '</div></section>';
 
-    html += '<div class="sec"><h2>직원 6명 상태</h2><span class="live"><i></i>실시간</span></div>';
+    html += '<section class="block"><div class="sec"><h2>직원 6명 상태</h2><span class="live"><i></i>실시간</span></div>';
     html += '<div class="card">'
       + '<div class="att-sum"><span>내근 ' + (att.present - att.wh - att.del) + '</span><span>창고 ' + att.wh + '</span><span>배송 ' + att.del + '</span><span>휴가 ' + att.off + '</span></div>';
     for (var i = 0; i < APP.staff.length; i++) {
@@ -1367,9 +1578,9 @@
         + '<div class="att-right"><span class="sbadge ' + c + '">' + p.status + '</span><span class="att-time">' + esc(p.time) + '</span></div>'
         + '</div>';
     }
-    html += '</div>';
+    html += '</div></section>';
 
-    html += '<div class="sec"><h2>연차 신청</h2>' + (APP.mode === 'staff' ? '<span class="tag">내 잔여 11.5일</span>' : '<span class="tag">직원 신청분은 대표 승인</span>') + '</div>';
+    html += '<section class="block"><div class="sec"><h2>연차 신청</h2>' + (APP.mode === 'staff' ? '<span class="tag">내 잔여 11.5일</span>' : '<span class="tag">직원 신청분은 대표 승인</span>') + '</div>';
     html += '<form class="card form" id="leaveForm">'
       + '<div class="field"><span>휴가 유형</span><div class="chk-pick">'
       + '<label><input type="radio" name="ltype" value="연차" checked><span class="opt">연차</span></label>'
@@ -1383,9 +1594,9 @@
       + '</div>'
       + '<label class="field"><span>사유</span><input type="text" id="lReason" placeholder="예) 병원 진료" maxlength="60"></label>'
       + '<button type="submit" class="btn primary wide">연차 신청하기</button>'
-      + '</form>';
+      + '</form></section>';
 
-    html += '<div class="sec"><h2>신청 내역</h2><span class="tag ' + (leavePendingCount() > 0 ? 'warn' : 'ok') + '">대기 ' + leavePendingCount() + '건</span></div>';
+    html += '<section class="block span-2"><div class="sec"><h2>신청 내역</h2><span class="tag ' + (leavePendingCount() > 0 ? 'warn' : 'ok') + '">대기 ' + leavePendingCount() + '건</span></div>';
     html += '<div class="card">';
     for (var j = 0; j < APP.leaves.length; j++) {
       var l = APP.leaves[j];
@@ -1410,6 +1621,7 @@
     if (APP.mode === 'staff') {
       html += '<div class="notice">🔒 연차 승인·반려는 대표 모드에서만 처리할 수 있어요.</div>';
     }
+    html += '</section>';
 
     el('view').innerHTML = html;
   }
@@ -1426,10 +1638,10 @@
     var cs = checkStats();
     var html = '';
 
-    html += '<div class="subtabs">'
+    html += '<section class="block span-2"><div class="subtabs">'
       + '<button type="button" class="' + (APP.sub === 'check' ? 'on' : '') + '" data-action="subtab" data-sub="check">일일 점검 <span class="n">' + cs.complete + '/' + cs.total + '</span></button>'
       + '<button type="button" class="' + (APP.sub === 'board' ? 'on' : '') + '" data-action="subtab" data-sub="board">업무 보드 <span class="n">' + APP.board.length + '</span></button>'
-      + '</div>';
+      + '</div></section>';
 
     if (APP.sub === 'check') {
       html += renderChecklist(cs);
@@ -1442,15 +1654,16 @@
 
   function renderChecklist(cs) {
     var html = '';
-    html += '<div class="card">'
+    html += '<section class="block span-2"><div class="card">'
       + '<div class="card-head"><h3>✅ 오늘의 필수 점검</h3><span class="tag ' + (cs.complete === cs.total ? 'ok' : 'warn') + '">' + cs.complete + '/' + cs.total + ' 완료</span></div>'
       + '<div class="prog-row"><span>1차 담당자 점검</span><b>' + cs.firstDone + '/' + cs.total + '</b></div>'
       + '<div class="bar"><i style="width:' + pct(cs.firstDone, cs.total) + '%"></i></div>'
       + '<div class="prog-row second"><span>2차 검수 (팀장)</span><b>' + cs.secondDone + '/' + cs.total + '</b></div>'
       + '<div class="bar"><i class="warn" style="width:' + pct(cs.secondDone, cs.total) + '%"></i></div>'
       + '<div class="notice">🔍 담당자 점검 후 팀장 2차 검수까지 끝나야 ‘완료’로 기록됩니다. 2차 검수는 1차 점검 전에는 체크할 수 없어요.</div>'
-      + '</div>';
+      + '</div></section>';
 
+    html += '<section class="block span-2"><div class="ck-grid">';
     for (var i = 0; i < APP.checklist.length; i++) {
       var c = APP.checklist[i];
       var complete = c.first.done && c.second.done;
@@ -1473,10 +1686,12 @@
         + '</label>'
         + '</div></div>';
     }
+    html += '</div>';
 
     if (APP.mode === 'staff') {
       html += '<div class="notice">🔒 직원 모드에서는 2차 검수를 체크할 수 없습니다. 팀장 계정으로 진행해 주세요.</div>';
     }
+    html += '</section>';
     return html;
   }
 
@@ -1485,15 +1700,16 @@
     var typeOptions = '<option value="보고">보고</option><option value="공지">공지</option>'
       + (APP.mode === 'ceo' ? '<option value="지시">지시</option>' : '<option value="지시" disabled>지시 (대표만)</option>');
 
-    html += '<form class="card form compose" id="postForm">'
+    html += '<section class="block span-2"><form class="card form compose" id="postForm">'
       + '<div class="card-head" style="margin-bottom:2px"><h3>📌 새 글 등록</h3><span class="who-chip">' + me().name + ' · ' + me().role + '</span></div>'
       + '<div class="field"><span>글 유형</span><select id="postType">' + typeOptions + '</select></div>'
       + '<label class="field"><span>내용</span><textarea id="postText" rows="3" maxlength="400" placeholder="업무 지시나 보고 내용을 남겨 주세요. (개인 카톡 대신 이 보드에 남깁니다)" required></textarea></label>'
       + '<button type="submit" class="btn primary wide">보드에 등록</button>'
-      + '</form>';
+      + '</form></section>';
 
-    html += '<div class="sec"><h2>공식 업무 지시 · 보고 보드</h2><span class="tag">' + APP.board.length + '건</span></div>';
+    html += '<section class="block span-2"><div class="sec"><h2>공식 업무 지시 · 보고 보드</h2><span class="tag">' + APP.board.length + '건</span></div>';
 
+    html += '<div class="board-grid">';
     for (var i = 0; i < APP.board.length; i++) {
       var b = APP.board[i];
       var cls = b.type === '지시' ? 'dir' : (b.type === '보고' ? 'rep' : 'noti');
@@ -1510,6 +1726,8 @@
         + '<span class="right">' + (b.type === '지시' ? '대표 지시' : (b.type === '공지' ? '전체 공지' : '업무 보고')) + '</span>'
         + '</div></div>';
     }
+    html += '</div>';
+    html += '</section>';
     return html;
   }
 
@@ -1523,7 +1741,7 @@
       else { modes[i].classList.remove('on'); }
     }
 
-    var tabs = document.querySelectorAll('.tab[data-tab]');
+    var tabs = document.querySelectorAll('.tab[data-tab], .sb-item[data-tab]');
     for (var j = 0; j < tabs.length; j++) {
       if (tabs[j].getAttribute('data-tab') === APP.tab) { tabs[j].classList.add('on'); }
       else { tabs[j].classList.remove('on'); }
@@ -1535,18 +1753,23 @@
     else { renderReport(); }
 
     var s = approvalStats();
-    var b1 = el('badge-approvals');
-    if (b1) {
-      if (s.pendingCount > 0) { b1.hidden = false; b1.textContent = s.pendingCount; }
-      else { b1.hidden = true; }
-    }
+    setBadge('badge-approvals', s.pendingCount);
+    setBadge('badge-approvals-sb', s.pendingCount);
     var cs = checkStats();
     var left = cs.total - cs.firstDone;
-    var b2 = el('badge-check');
-    if (b2) {
-      if (left > 0) { b2.hidden = false; b2.textContent = left; }
-      else { b2.hidden = true; }
-    }
+    setBadge('badge-check', left);
+    setBadge('badge-check-sb', left);
+
+    var TITLES = { home: '홈', approvals: '결재함', attendance: '근태·연차', report: '점검·보고' };
+    var dt = el('deskTitle');
+    if (dt) { dt.textContent = TITLES[APP.tab] || '홈'; }
+    var ds = el('deskSub');
+    if (ds) { ds.textContent = todayLabel() + ' · ' + (APP.mode === 'ceo' ? '대표 모드' : '직원 모드'); }
+    var dmo = el('deskMode');
+    if (dmo) { dmo.textContent = me().name + ' · ' + me().role; }
+    var sbw = el('sbWho');
+    if (sbw) { sbw.textContent = me().name + ' · ' + me().role; }
+
     tickClock();
   }
 
