@@ -3120,7 +3120,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       { name: '팀장', workDays: 20, attendDays: 20, absentDays: 0, leaveUsed: 18, leaveLeft: 0 },
       { name: '대리 A', workDays: 20, attendDays: 20, absentDays: 0, leaveUsed: 16, leaveLeft: 0 },
       { name: '대리 B', workDays: 20, attendDays: 19, absentDays: 1, leaveUsed: 15, leaveLeft: 6 },
-      { name: '창고 담당', workDays: 20, attendDays: 20, absentDays: 0, leaveUsed: 15, leaveLeft: 0 },
+      { name: '창고 담당', workDays: 20, attendDays: 20, absentDays: 0, leaveUsed: 11, leaveLeft: 9 },
       { name: '물류 A', workDays: 20, attendDays: 19, absentDays: 1, leaveUsed: 8, leaveLeft: 7 },
       { name: '물류 B', workDays: 20, attendDays: 18, absentDays: 2, leaveUsed: 12, leaveLeft: 4 }
     ];
@@ -3314,6 +3314,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       rows.push(obj);
     });
 
+    /* 분야별 목표/실적 — 달성률 열이 없으면 만들고, 비어 있으면 계산 */
+    if (kind === 'goal') {
+      var rateCol = null;
+      cols.forEach(function (c) { if (/달성|진도/.test(c.label)) rateCol = c; });
+      if (!rateCol) {
+        rateCol = { i: cols.length, label: '달성률', key: 'rate', pct: true, num: 1 };
+        cols.push(rateCol);
+      }
+      rows.forEach(function (r) {
+        var tg = toNum(r.target), ac = toNum(r.actual);
+        if ((r[rateCol.key] === '' || r[rateCol.key] == null) && tg) {
+          r[rateCol.key] = Math.round(ac / tg * 1000) / 10;
+        }
+      });
+      if (totals && (totals[rateCol.key] === '' || totals[rateCol.key] == null)) {
+        var tt = toNum(totals.target), ta = toNum(totals.actual);
+        if (tt) totals[rateCol.key] = Math.round(ta / tt * 1000) / 10;
+      }
+    }
+
     /* 끝쪽 빈 열 정리 */
     while (cols.length > 1) {
       var last = cols[cols.length - 1];
@@ -3321,18 +3341,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         (totals && totals[last.key] !== '' && totals[last.key] != null);
       if (hasVal) break;
       cols.pop();
-    }
-
-    /* 분야별 목표/실적 — 달성률이 비어 있으면 계산 */
-    if (kind === 'goal') {
-      rows.forEach(function (r) {
-        var tg = toNum(r.target), ac = toNum(r.actual);
-        var rateCol = null;
-        cols.forEach(function (c) { if (/달성|진도|rate/.test(c.label) || c.pct) rateCol = c; });
-        if (rateCol && (r[rateCol.key] === '' || r[rateCol.key] == null) && tg) {
-          r[rateCol.key] = Math.round(ac / tg * 1000) / 10;
-        }
-      });
     }
 
     /* 숫자 열 판별 */
