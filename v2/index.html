@@ -1675,7 +1675,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="sec"><h2>오늘 근태 · 연차 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card att-top">';
     if (APP.mode === 'staff') {
-      html += '<div class="att-top-line big">🖥️ ' + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">0일</span>' : '') + '</div>';
+      html += '<div class="att-top-line big">🖥️ ' + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">초과 사용</span>' : '') + '</div>';
       html += '<div class="att-top-line sub">📱 물류·외근직은 모바일 체크, 사무직은 사내 PC 인증으로 기록합니다.</div>';
     } else {
       html += '<div class="att-top-grid">';
@@ -1700,7 +1700,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       var myLeavePending = APP.leaves.filter(function (l) { return l.name === '대리 A' && l.status === '대기'; }).length;
       todoRows.push({ ico: '🌴', cls: myLeave <= 0 ? 'red' : 'blue', title: '연차', sub: '내 신청 승인 대기 ' + myLeavePending + '건 · 잔여 ' + myLeave + '일' + (myLeave <= 0 ? ' (0일 — 사용 시 초과 경고)' : ''), cnt: myLeavePending + '건', go: 'attendance' });
       todoRows.push({ ico: '💰', cls: 'amber', title: '토요배송 수당 품의', sub: '대기 ' + extraWait.length + '건 · 합계 ' + U.won(extraWaitAmt), cnt: extraWait.length + '건', go: 'attendance' });
-      todoRows.push({ ico: '📊', cls: rptLoaded ? 'green' : 'blue', title: '월간 보고서', sub: rptLoaded ? (rptIsSample ? '샘플로 먼저 보기 · 엑셀 올리면 내 데이터로' : '업로드한 엑셀로 보고서 생성됨') : '스카이젯 엑셀 업로드 → 자동 변환', cnt: rptLoaded ? (rptIsSample ? '샘플' : '완료') : '업로드 전', go: 'report' });
       todoRows.push({ ico: '🏢', cls: 'amber', title: '사내 PC 출근 체크', sub: APP.punch.in ? ('출근 ' + APP.punch.in + ' 기록됨') : '아직 출근 체크 전입니다', cnt: APP.punch.in ? '완료' : '미체크', go: 'attendance' });
     } else {
       todoRows.push({ ico: '🧾', cls: 'amber', title: '결재 대기', sub: '출금(매입) · 입금 결재 요청', cnt: as.pendingCount + '건', go: 'approvals' });
@@ -1839,8 +1838,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="block">';
     html += '<div class="sec"><h2>⑥ 직원 근무 현황 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card">';
-    if (zeroLeave.length) {
-      html += '<div class="rpt-warnbar">⚠️ <b>잔여 연차 0일</b> — ' + zeroLeave.map(function (s) { return s.name; }).join(' · ') + ' 님은 올해 연차를 모두 사용했습니다. 추가 사용은 무급·별도 협의가 필요합니다. <span class="smp">샘플</span></div>';
+    var zeroShow = APP.mode === 'staff' ? zeroLeave.filter(function (s) { return s.name === U.me().name; }) : zeroLeave;
+    if (zeroShow.length) {
+      html += '<div class="rpt-warnbar">⚠️ <b>잔여 연차 0일</b> — ' + zeroShow.map(function (s) { return s.name; }).join(' · ') + ' 님은 올해 연차를 모두 사용했습니다. 추가 사용은 무급·별도 협의가 필요합니다. <span class="smp">샘플</span></div>';
     }
     html += '<div class="att-sum"><span>내근 ' + ss.in + '</span><span>창고 ' + ss.wh + '</span><span>배송 ' + ss.del + '</span><span>휴가 ' + ss.off + '</span><span>총 ' + ss.total + '명 ' + smp() + '</span></div>';
     if (APP.mode === 'staff') {
