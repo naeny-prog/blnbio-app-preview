@@ -3140,7 +3140,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      B. 엑셀 파싱
      ========================================================= */
   var HEAD_KEYS = [
-    { key: 'name', re: /(거래처|제약사|품명|업체|병원명|상호|성명|금융기관|은행|대출기업)/ },
+    { key: 'name', re: /(거래처|제약사|품명|업체|병원명|상호|성명|이름|직원|금융기관|은행|대출기업)/ },
+    { key: 'leaveLeft', re: /(잔여|잔여\s*연차)/ },
+    { key: 'leaveUsed', re: /(연차\s*사용|사용일|연차사용)/ },
+    { key: 'workDays', re: /근무일/ },
+    { key: 'attendDays', re: /출근일/ },
+    { key: 'absentDays', re: /결근/ },
     { key: 'owner', re: /(담당|지역|영업소)/ },
     { key: 'cat', re: /(종별|분야|구분)/ },
     { key: 'target', re: /목표/ },
@@ -3219,6 +3224,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function isHeaderRow(cells, nextCells) {
     var ne = cells.filter(function (c) { return c !== ''; });
     if (ne.length < 2) return false;
+    var nums = ne.filter(function (c) { return toNum(c) != null && String(c).trim() !== ''; }).length;
+    if (nums >= 2) return false;   /* 숫자가 섞인 행은 머리글이 아님 */
     var hits = headerHits(ne);
     if (hits >= 2) return true;
     if (hits >= 1 && nextCells) {
