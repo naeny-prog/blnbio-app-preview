@@ -814,6 +814,7 @@ svg{display:block}
 .dz-txt span{display:block;font-size:9.5px;color:var(--ink3);font-weight:700;margin-top:2px}
 .rpt-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
 .rpt-quick .btn{font-size:12px;padding:10px 6px}
+.rpt-quick .btn.primary{grid-column:1 / -1}
 .rpt-quick .btn:only-child,.rpt-quick .btn:nth-child(3){grid-column:auto}
 .rpt-privacy{font-size:10px;font-weight:700;color:var(--ink3);margin-top:9px;line-height:1.5}
 .rpt-privacy b{color:var(--ink2)}
@@ -3963,12 +3964,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (zeroLeave > 0) { lvB.textContent = zeroLeave; lvB.hidden = false; lvB.title = '잔여 연차 0일 ' + zeroLeave + '명'; }
       else lvB.hidden = true;
     }
-    var extraPending = APP.extraPay.filter(function (x) { return x.month === APP.month && x.status === '대기'; }).length;
     var rpB = el('sbBadgeRpt');
     if (rpB) {
       var needRpt = APP.reportState && APP.reportState.source !== 'file';
-      rpB.textContent = needRpt ? '!' : (extraPending > 0 ? extraPending : '!');
-      rpB.hidden = !needRpt && extraPending === 0;
+      rpB.textContent = '!';
+      rpB.hidden = !needRpt;
     }
   }
 
