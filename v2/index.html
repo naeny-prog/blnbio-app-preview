@@ -757,6 +757,24 @@ svg{display:block}
 .rc-sub{font-size:10px;font-weight:700;color:var(--ink3);margin-top:3px}
 .rc-pend{color:var(--warn);font-weight:800}
 
+/* 결재함 상단 — 출금(승인) / 입금(기록) 구분 등록 */
+.ap-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.qbtn{
+  appearance:none;border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 11px;
+  text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;cursor:pointer;
+  transition:transform .12s ease,opacity .15s;
+}
+.qbtn:active{transform:scale(.98)}
+.qbtn b{font-size:12px;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbtn span{font-size:9.5px;font-weight:700;color:var(--ink3);letter-spacing:-.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qbtn.out{background:#FDF4F4;border-color:#F3D4D4}
+.qbtn.out b{color:#B62B2B}
+.qbtn.in{background:#F1F7FD;border-color:#D3E4F8}
+.qbtn.in b{color:#1F5FAE}
+.qbtn.locked{background:#F5F4EE;border-color:var(--line2);opacity:.72;cursor:default}
+.qbtn.locked b{color:var(--ink3)}
+.head-act{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+
 /* 오늘 입출금 내역 */
 .io-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .io-cell{border-radius:12px;padding:10px 11px;border:1px solid var(--line2);background:#FAF9F2}
@@ -1123,8 +1141,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------- 역할 ---------- */
   var ROLES = {
-    ceo: { key: 'ceo', name: '대표', who: '대표', role: '대표', label: '대표 모드', note: '회사 전체 현황 · 입출금 내역 · 출금/입금 결재 · 업무 배정 · 근태 최종 승인' },
-    manager: { key: 'manager', name: '팀장', who: '팀장', role: '팀장', label: '팀장 모드', note: '입출금 내역 조회 · 입금 마감 · 업무 배정·검토 · 근태 수정 승인' },
+    ceo: { key: 'ceo', name: '대표', who: '대표', role: '대표', label: '대표 모드', note: '회사 전체 현황 · 입출금 내역 · 출금 결재 · 입금 기록 · 업무 배정 · 근태 최종 승인' },
+    manager: { key: 'manager', name: '팀장', who: '팀장', role: '팀장', label: '팀장 모드', note: '입출금 내역 조회 · 입금 기록·마감 · 업무 배정·검토 · 근태 수정 승인' },
     staff: { key: 'staff', name: '대리 A', who: '대리 A', role: '사무직', label: '사무직 모드', note: '본인 업무·보고 · 출금(매입) 결재 요청 입력 · 사내 PC 출근 · 연차 신청 (입출금 전체 내역은 숨김)' }
   };
   var TASK_STATUS = ['대기', '진행중', '검토요청', '완료'];
@@ -1163,16 +1181,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return k;
   }
 
-  /* ---------- 데이터: 결재함 ---------- */
+  /* ---------- 데이터: 결재함 (출금 = 매입, 대표 승인 필요) ---------- */
   var APPROVALS = [
     { id: 'a1', round: '10:00', type: '출금', requester: '대리 A', vendor: '(주)한빛팜', amount: 3850000, reason: '아세트아미노펜정 500mg · 20박스 정기 매입', status: 'approved', by: '대표', at: '09:52' },
-    { id: 'a2', round: '10:00', type: '입금', requester: '대리 B', vendor: '가온내과의원', amount: 6200000, reason: '11월 3주차 외상잔액 결제', status: 'approved', by: '대표', at: '09:58' },
     { id: 'a3', round: '10:00', type: '출금', requester: '대리 A', vendor: '(주)세움메디칼', amount: 2480000, reason: '세프트리악손 주사 500mg · 100바이알', status: 'pending', by: '', at: '' },
-    { id: 'a4', round: '10:00', type: '입금', requester: '대리 B', vendor: '한빛정형외과', amount: 1150000, reason: '10월분 미수금 일부 결제', status: 'held', by: '대표', at: '10:06' },
+    { id: 'a4', round: '10:00', type: '출금', requester: '팀장', vendor: '(주)대웅팜', amount: 2150000, reason: '12월 매입 선결제 · 단가표 확인 필요', status: 'held', by: '대표', at: '10:06' },
     { id: 'a5', round: '14:00', type: '출금', requester: '팀장', vendor: '(주)온누리약품', amount: 5300000, reason: '12월 대비 소모품 선매입 (거즈·주사기)', status: 'pending', by: '', at: '' },
-    { id: 'a6', round: '14:00', type: '입금', requester: '대리 B', vendor: '다온약국', amount: 720000, reason: '11월 외상잔액', status: 'pending', by: '', at: '' },
     { id: 'a7', round: '14:00', type: '출금', requester: '창고 담당', vendor: '(주)세움백신', amount: 8900000, reason: '독감백신 잔여분 추가 매입', status: 'pending', by: '', at: '' }
   ];
+
+  /* ---------- 데이터: 오늘 입금 기록 (수금 · 팀장·대표가 기록, 승인 없음) ---------- */
+  var DEPOSITS = [
+    { id: 'd1', vendor: '가온내과의원', amount: 6200000, method: '계좌입금', rxMonth: '2026-10', memo: '11월 3주차 외상잔액 결제', at: '09:58', by: '대표' },
+    { id: 'd2', vendor: '한빛정형외과', amount: 1150000, method: '카드', rxMonth: '2026-10', memo: '10월분 미수금 일부 결제', at: '10:06', by: '대표' },
+    { id: 'd3', vendor: '다온약국', amount: 720000, method: '계좌입금', rxMonth: '2026-11', memo: '11월 외상잔액', at: '11:35', by: '팀장' }
+  ];
+  function depositStats() {
+    var s = { count: DEPOSITS.length, amount: 0 };
+    for (var i = 0; i < DEPOSITS.length; i++) s.amount += DEPOSITS[i].amount;
+    return s;
+  }
 
   /* ---------- 데이터: 업무지시·보고 ---------- */
   var TASKS = [
@@ -1542,6 +1570,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   APP.roles = ROLES;
   APP.tasks = TASKS;
   APP.approvals = APPROVALS;
+  APP.deposits = DEPOSITS;
   APP.staff = STAFF;
   APP.checklist = CHECKLIST;
   APP.posts = POSTS;
@@ -1563,6 +1592,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     perfRows: perfRows, perfTotals: perfTotals, perfSum: perfSum, monthLabel: monthLabel,
     prevMonthKey: prevMonthKey, monthShort: monthShort, perfCats: PERF_CATS,
     roundLabel: roundLabel, extraAmount: extraAmount, disposalSum: disposalSum, badDebtSum: badDebtSum,
+    depositStats: depositStats,
     me: me, isCeo: isCeo, canManage: canManage, visibleTasks: visibleTasks,
     TASK_STATUS: TASK_STATUS, TASK_STATUS_CLASS: TASK_STATUS_CLASS, PRIORITY_CLASS: PRIORITY_CLASS
   };
@@ -1578,6 +1608,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function smp(t) { return '<span class="smp">' + (t || '샘플') + '</span>'; }
   function smpD() { return '<span class="smp-data">샘플 데이터</span>'; }
+  function rxLabel(k) {
+    var p = String(k || '').split('-');
+    return p.length > 1 ? Number(p[1]) + '월' : String(k || '');
+  }
 
   function priorityItems() {
     var out = [];
@@ -1703,7 +1737,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       todoRows.push({ ico: '💰', cls: 'amber', title: '토요배송 수당 품의', sub: '대기 ' + extraWait.length + '건 · 합계 ' + U.won(extraWaitAmt), cnt: extraWait.length + '건', go: 'attendance' });
       todoRows.push({ ico: '🏢', cls: 'amber', title: '사내 PC 출근 체크', sub: APP.punch.in ? ('출근 ' + APP.punch.in + ' 기록됨') : '아직 출근 체크 전입니다', cnt: APP.punch.in ? '완료' : '미체크', go: 'attendance' });
     } else {
-      todoRows.push({ ico: '🧾', cls: 'amber', title: '결재 대기', sub: '출금(매입) · 입금 결재 요청', cnt: as.pendingCount + '건', go: 'approvals' });
+      todoRows.push({ ico: '🧾', cls: 'amber', title: '결재 대기', sub: '출금(매입) 결재 요청 · 대표 승인 대기', cnt: as.pendingCount + '건', go: 'approvals' });
       todoRows.push({ ico: '🔔', cls: 'red', title: '중요 알림', sub: 'KGSP 2차 검수 미완료 ' + (cs.total - cs.second) + '건 · 미수금 30일 초과 1건', cnt: '2건', go: 'checks' });
       todoRows.push({ ico: '⏰', cls: 'red', title: '지연 업무', sub: '미완료 · 기한 지난 업무', cnt: lateCount + '건', go: 'tasks', filter: 'late' });
       todoRows.push({ ico: '🔍', cls: 'blue', title: '검토 요청 업무', sub: '담당자가 보고를 올린 업무', cnt: reviewCount + '건', go: 'tasks', filter: 'review' });
@@ -1917,6 +1951,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="sum-line"><span>대기 <i>' + as.pendingCount + '건</i></span><span>승인 <i>' + as.approvedCount + '건</i></span><span>보류 <i>' + as.heldCount + '건</i></span><span>전체 <i>' + as.total + '건</i></span></div>';
     html += '</div>';
 
+    /* 출금(승인)과 입금(기록) 구분 — 상단 빠른 등록 */
+    html += '<div class="ap-quick">';
+    html += '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인 필요</span></button>';
+    if (U.canManage()) {
+      html += '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 승인 없이 바로 반영</span></button>';
+    } else {
+      html += '<button type="button" class="qbtn in locked" disabled><b>🔒 오늘 입금 기록</b><span>팀장·대표만 기록할 수 있습니다</span></button>';
+    }
+    html += '</div>';
+
     html += '<div class="round-strip">';
     APP.rounds.forEach(function (r) {
       var base = APP.approvals.filter(function (a) { return a.round === r.key; });
@@ -1928,43 +1972,58 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '</div>';
     });
     html += '</div>';
-    html += '<div class="lock-note" style="margin-top:8px">🗂️ <b>출금(매입)·입금</b> 결재는 <b>하루 2회</b>만 접수합니다. 1차 마감 09:50 · 2차 마감 13:50까지 등록해 주세요. (2026-11-30 확정)</div>';
+    html += '<div class="lock-note" style="margin-top:8px">🗂️ <b>출금(매입) 결재</b>는 <b>하루 2회</b>만 접수합니다. 1차 마감 09:50 · 2차 마감 13:50까지 등록해 주세요. <b>입금</b>은 승인 없이 기록하고 2차 마감 전에 정리합니다. (2026-11-30 확정)</div>';
 
     /* 오늘 입출금 내역 — 대표·팀장 전용 */
     html += '<div class="card" style="margin-top:10px">';
-    html += '<div class="card-head"><h3>오늘 입출금 내역 ' + smp() + '</h3><span class="tag">자금일보 대체</span></div>';
+    html += '<div class="card-head"><h3>오늘 입출금 내역 ' + smp() + '</h3><span class="head-act"><span class="tag">자금일보 대체</span>' +
+      (APP.mode === 'staff' ? '' : '<button type="button" class="mini-link" data-action="new-deposit">＋ 오늘 입금 기록</button>') + '</span></div>';
     if (APP.mode === 'staff') {
-      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 <b>대표·팀장 전용</b>입니다.<br>사무직은 <b>출금(매입) 결재 요청 입력</b>만 할 수 있습니다.</span></div>';
+      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 <b>대표·팀장 전용</b>입니다.<br>사무직은 <b>출금(매입) 결재 요청 입력</b>만 할 수 있고, 입금 기록은 팀장·대표가 합니다.</span></div>';
     } else {
-      var outSum = 0, inSum = 0, outN = 0, inN = 0;
+      var outSum = 0, outN = 0;
       APP.approvals.forEach(function (a) {
-        if (a.type === '출금') { outSum += a.amount; outN++; } else { inSum += a.amount; inN++; }
+        if (a.type === '출금') { outSum += a.amount; outN++; }
       });
+      var ds = U.depositStats();
       html += '<div class="io-grid">';
-      html += '<div class="io-cell out"><span class="io-k">출금 (매입 결재)</span><b>' + U.won(outSum) + '</b><span class="io-s">' + outN + '건 · 1차 10:00</span></div>';
-      html += '<div class="io-cell in"><span class="io-k">입금 (수금)</span><b>' + U.won(inSum) + '</b><span class="io-s">' + inN + '건 · 2차 14:00 마감</span></div>';
+      html += '<div class="io-cell out"><span class="io-k">출금 (매입 · 승인 필요)</span><b>' + U.won(outSum) + '</b><span class="io-s">' + outN + '건 · 1차 10:00 결재</span></div>';
+      html += '<div class="io-cell in"><span class="io-k">입금 (수금 · 기록)</span><b>' + U.won(ds.amount) + '</b><span class="io-s">' + ds.count + '건 · 팀장·대표 기록</span></div>';
       html += '</div>';
-      html += '<div class="io-net"><span>차액 (입금 − 출금)</span><b class="' + (inSum - outSum < 0 ? 'neg' : '') + '">' + U.won(inSum - outSum) + '</b></div>';
+      html += '<div class="io-net"><span>차액 (입금 − 출금)</span><b class="' + (ds.amount - outSum < 0 ? 'neg' : '') + '">' + U.won(ds.amount - outSum) + '</b></div>';
       html += '<div class="io-list">';
-      APP.approvals.slice(0, 5).forEach(function (a) {
-        html += '<div class="io-row"><span class="pill ' + (a.type === '입금' ? 'dep' : '') + '">' + (a.type === '출금' ? '출금' : '입금') + '</span>';
-        html += '<span class="io-name">' + U.esc(a.vendor) + '</span>';
-        html += '<span class="io-time">' + U.roundLabel(a.round) + '</span>';
-        html += '<span class="io-amt">' + (a.type === '출금' ? '-' : '+') + U.num(a.amount) + '</span></div>';
+      var ioRows = [];
+      APP.deposits.slice().reverse().forEach(function (d) {
+        ioRows.push({
+          type: '입금', vendor: d.vendor, amount: d.amount,
+          meta: (d.method || '계좌입금') + (d.rxMonth ? ' · 처방 ' + rxLabel(d.rxMonth) : '') + (d.at ? ' · ' + d.at : '')
+        });
+      });
+      APP.approvals.slice(0, 6).forEach(function (a) {
+        ioRows.push({
+          type: '출금', vendor: a.vendor, amount: a.amount,
+          meta: U.roundLabel(a.round) + (a.status === 'pending' ? ' · 승인 대기' : (a.status === 'held' ? ' · 보류' : ' · 승인'))
+        });
+      });
+      ioRows.slice(0, 6).forEach(function (r) {
+        html += '<div class="io-row"><span class="pill ' + (r.type === '입금' ? 'dep' : '') + '">' + r.type + '</span>';
+        html += '<span class="io-name">' + U.esc(r.vendor) + '</span>';
+        html += '<span class="io-time">' + U.esc(r.meta) + '</span>';
+        html += '<span class="io-amt">' + (r.type === '출금' ? '-' : '+') + U.num(r.amount) + '</span></div>';
       });
       html += '</div>';
-      html += '<div class="card-foot"><span>오늘 출금 + 팀장 2차 마감 입금을 합산한 표시입니다.</span><span class="smp">샘플</span></div>';
+      html += '<div class="card-foot"><span>출금은 결재 요청 합계, 입금은 팀장·대표가 기록한 오늘 입금 합계입니다.</span><span class="smp">샘플</span></div>';
     }
     html += '</div>';
 
     html += '<div class="chips" style="margin-top:12px">';
-    [['all', '전체'], ['출금', '출금(매입)'], ['입금', '입금'], ['pending', '대기'], ['held', '보류'], ['approved', '완료']].forEach(function (c) {
+    [['all', '전체'], ['출금', '출금(매입)'], ['pending', '대기'], ['held', '보류'], ['approved', '완료']].forEach(function (c) {
       html += '<button type="button" class="chip ' + (f === c[0] ? 'on' : '') + '" data-action="ap-filter" data-filter="' + c[0] + '">' + c[1] + '<span class="cnt">' + countFor(c[0]) + '</span></button>';
     });
     html += '</div>';
 
     if (APP.mode === 'staff') {
-      html += '<div class="lock-note">👤 본인이 올린 결재 요청만 보입니다. <b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역은 대표·팀장만 봅니다.</div>';
+      html += '<div class="lock-note">👤 본인이 올린 결재 요청만 보입니다. <b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.</div>';
     } else if (APP.mode === 'manager') {
       html += '<div class="lock-note">🔎 팀장은 검토 의견을 남길 수 있습니다. <b>최종 승인은 대표</b>가 합니다.</div>';
     } else {
@@ -1979,9 +2038,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
 
     html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>결재 요청 ' + smp() + '</h3><span class="tag">시안 동작</span></div>';
-    html += '<p class="notice" style="margin:0 0 10px">' + (APP.mode === 'staff' ? '<b>출금(매입) 결재 요청</b>을 올리면 대표 결재함에 표시됩니다.' : '출금·입금 요청을 올리면 결재함에 표시됩니다.') + ' (시안에서는 저장되지 않습니다)</p>';
-    html += '<button type="button" class="btn primary wide" data-action="new-approval">＋ 결재 요청 등록</button>';
+    html += '<div class="card-head"><h3>출금 결재 요청 ' + smp() + '</h3><span class="tag">시안 동작</span></div>';
+    html += '<p class="notice" style="margin:0 0 10px">' + (APP.mode === 'staff' ? '<b>출금(매입) 결재 요청</b>을 올리면 대표 결재함에 표시됩니다.' : '출금(매입) 결재를 올리면 대표 승인 후 처리됩니다. 입금은 위의 <b>＋ 오늘 입금 기록</b>으로 바로 기록합니다.') + ' (시안 · 새로고침하면 사라집니다)</p>';
+    html += '<button type="button" class="btn primary wide" data-action="new-approval">＋ 출금 결재 요청</button>';
     html += '</div>';
 
     return html;
@@ -2779,21 +2838,40 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return html;
   };
 
-  /* ---------- 결재 요청 모달 ---------- */
+  /* ---------- 출금 결재 요청 모달 ---------- */
   window.ApprovalModal = function () {
     var html = '<div class="sheet-grab"></div>';
-    html += '<div class="sh-kicker">결재 요청 · ' + U.me().name + ' ' + U.me().role + '</div>';
-    html += '<h3 class="sh-title">결재 요청 등록</h3>';
+    html += '<div class="sh-kicker">출금 결재 요청 · ' + U.me().name + ' ' + U.me().role + '</div>';
+    html += '<h3 class="sh-title">출금 결재 요청 <span class="pill">출금 (매입)</span></h3>';
     html += '<div class="form">';
-    html += '<div class="field-2">';
-    html += '<label class="field"><span>구분</span><select id="apType"><option value="출금">출금 (매입 결재)</option><option value="입금">입금 (수금)</option></select></label>';
+    html += '<div class="lock-note" style="margin:0">출금은 <b>대표 승인</b>이 필요합니다. 입금(수금)은 결재함의 <b>＋ 오늘 입금 기록</b>으로 승인 없이 바로 기록합니다.</div>';
     html += '<label class="field"><span>회차</span><select id="apRound"><option value="10:00">1차 10:00 (마감 09:50)</option><option value="14:00">2차 14:00 (마감 13:50)</option></select></label>';
-    html += '</div>';
     html += '<label class="field"><span>거래처 (샘플)</span><input id="apVendor" type="text" placeholder="예: (주)한빛팜"></label>';
     html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000"></label>';
     html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요."></textarea></label>';
-    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-approval">요청 등록</button></div>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-approval">출금 결재 요청</button></div>';
     html += '<p class="notice" style="margin:0">시안에서는 저장되지 않고 결재함 목록에만 표시됩니다.</p>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 오늘 입금 기록 모달 (팀장·대표) ---------- */
+  window.DepositModal = function () {
+    var monthDefault = APP.month || '2026-11';
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">오늘 입금 기록 · ' + U.me().name + ' ' + U.me().role + '</div>';
+    html += '<h3 class="sh-title">입금 기록 <span class="pill dep">입금 (수금)</span></h3>';
+    html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 입력하면 <b>오늘 입출금 내역</b>의 입금 합계와 내역에 바로 반영됩니다.</p>';
+    html += '<div class="form">';
+    html += '<label class="field"><span>거래처명</span><input id="dpVendor" type="text" placeholder="예: 가온내과의원"></label>';
+    html += '<label class="field"><span>입금액 (원)</span><input id="dpAmount" type="number" inputmode="numeric" placeholder="예: 6200000"></label>';
+    html += '<div class="field-2">';
+    html += '<label class="field"><span>결제수단</span><select id="dpMethod"><option value="계좌입금">계좌입금</option><option value="카드">카드</option></select></label>';
+    html += '<label class="field"><span>처방월</span><input id="dpMonth" type="month" value="' + monthDefault + '"></label>';
+    html += '</div>';
+    html += '<label class="field"><span>비고 (선택)</span><textarea id="dpMemo" placeholder="예: 11월 3주차 외상잔액 결제"></textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-deposit">입금 기록</button></div>';
+    html += '<p class="notice" style="margin:0">팀장·대표만 기록할 수 있습니다. 시안에서는 새로고침하면 사라집니다.</p>';
     html += '</div>';
     return html;
   };
@@ -2851,6 +2929,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       ['실적 확정', 'yes', 'no', 'no', 'no'],
       ['출금(매입) 결재 요청 입력', 'yes', 'yes', 'yes', 'no'],
       ['오늘 입출금 내역 조회', 'yes', 'yes', 'no', 'no'],
+      ['입금 기록 (승인 없이 기록)', 'yes', 'yes', 'no', 'no'],
       ['결재 승인', 'yes', 'no', 'no', 'no'],
       ['월간 보고서 (엑셀 변환)', 'yes', 'yes', 'no', 'no'],
       ['업무 배정·검토', 'yes', 'yes', 'no', 'no'],
@@ -2948,7 +3027,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       { name: 'C약국', terms: '매달 25일 전잔고 100% / 1%', method: '카드', collected: 18400000, collectedPct: 100, discount: 331200, discountPct: 1.0, balance: 3240000, rotate1: 4, rotate30: 0, memo: '' },
       { name: 'A종합병원', terms: '전월판매액 98.2% / 1.8%', method: '입금', collected: 71300000, collectedPct: 98.2, discount: 1283000, discountPct: 1.8, balance: 24800000, rotate1: 46, rotate30: 2, memo: '' },
       { name: 'B내과의원', terms: '전월판매액 98.2% / 1.8%', method: '카드', collected: 42300000, collectedPct: 98.2, discount: 775000, discountPct: 1.8, balance: 12400000, rotate1: 32, rotate30: 1, memo: '' },
-      { name: 'D요양병원', terms: '약정 없음', method: '입금', collected: 0, collectedPct: 0, discount: null, discountPct: null, balance: 158000000, rotate1: 210, rotate30: 7, memo: '장기 체권 · 회수 협의 중' },
+      { name: 'D요양병원', terms: '약정 없음', method: '입금', collected: 0, collectedPct: 0, discount: null, discountPct: null, balance: 158000000, rotate1: 210, rotate30: 7, memo: '장기 채권 · 회수 협의 중' },
       { name: 'E정형외과', terms: '전월판매액 98.2% / 1.8%', method: '입금', collected: 14900000, collectedPct: 98.2, discount: 267000, discountPct: 1.8, balance: 8900000, rotate1: 63, rotate30: 2, memo: '' },
       { name: 'F이비인후과', terms: '전월판매액 98.2% / 1.8%', method: '카드', collected: 9600000, collectedPct: 98.2, discount: 172000, discountPct: 1.8, balance: 2100000, rotate1: 18, rotate30: 0, memo: '' },
       { name: 'G약국', terms: '매달 25일 전잔고 100% / 1%', method: '입금', collected: 6400000, collectedPct: 100, discount: 64000, discountPct: 1.0, balance: 0, rotate1: 0, rotate30: 0, memo: '' }
@@ -3141,7 +3220,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
      B. 엑셀 파싱
      ========================================================= */
   var HEAD_KEYS = [
-    { key: 'name', re: /(거래처|제약사|품명|업체|병원명|상호|성명|이름|직원|금융기관|은행|대출기업)/ },
+    { key: 'name', re: /(거래처|제약사|품명|업체|병원명|상호|성명|이름|직원|사원|금융기관|은행|대출기업)/ },
     { key: 'leaveLeft', re: /(잔여|잔여\s*연차)/ },
     { key: 'leaveUsed', re: /(연차\s*사용|사용일|연차사용)/ },
     { key: 'workDays', re: /근무일/ },
@@ -3893,7 +3972,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function el(id) { return document.getElementById(id); }
   var TITLES = {
     home: { title: '홈', sub: '오늘 처리할 업무 → 우선 업무 → 운영·경영 요약 → 월간 보고 → 근무 → 점검 순서' },
-    approvals: { title: '결재함', sub: '출금(매입)·입금 결재와 오늘 입출금 내역 (하루 2회 · 1차 10:00 / 2차 14:00)' },
+    approvals: { title: '결재함', sub: '출금(매입) 결재 승인 · 입금 기록과 오늘 입출금 내역 (하루 2회 · 1차 10:00 / 2차 14:00)' },
     tasks: { title: '업무지시·보고', sub: '업무 배정 · 진행 상태 · 결과 보고 · 이력' },
     checks: { title: 'KGSP 점검·보고', sub: '점검 체크리스트와 업무보고' },
     perf: { title: '실적관리', sub: '도매 · CSO · 요양기관 / 9·10·11월 비교 · 1일 매출·당월 누적·미수금' },
@@ -4038,6 +4117,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     else if (APP.modal.type === 'new-task') html = NewTaskModal();
     else if (APP.modal.type === 'hosp') html = HospModal(APP.modal.id);
     else if (APP.modal.type === 'approval') html = ApprovalModal();
+    else if (APP.modal.type === 'deposit') html = DepositModal();
     else if (APP.modal.type === 'ap-note') html = ApNoteModal(APP.modal.id);
     else if (APP.modal.type === 'correction') html = CorrectionModal();
     el('sheet').innerHTML = html;
@@ -4121,6 +4201,31 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     if (action === 'new-approval') { openModal('approval'); return; }
 
+    if (action === 'new-deposit') {
+      if (!U.canManage()) { toast('입금 기록은 팀장·대표만 할 수 있습니다.'); return; }
+      openModal('deposit');
+      return;
+    }
+
+    if (action === 'submit-deposit') {
+      if (!U.canManage()) { toast('입금 기록은 팀장·대표만 할 수 있습니다.'); return; }
+      var dv = (el('dpVendor').value || '').trim();
+      var damt = Number(el('dpAmount').value) || 0;
+      var dmethod = el('dpMethod').value;
+      var dmonth = el('dpMonth').value || APP.month;
+      var dmemo = (el('dpMemo').value || '').trim();
+      if (!dv) { toast('거래처명을 입력해 주세요.'); return; }
+      if (!damt || damt <= 0) { toast('입금액을 입력해 주세요.'); return; }
+      APP.deposits.push({
+        id: 'd' + Date.now(), vendor: dv, amount: damt, method: dmethod,
+        rxMonth: dmonth, memo: dmemo, at: U.nowHM(), by: U.me().name
+      });
+      closeModal();
+      render();
+      toast(dv + ' ' + U.won(damt) + ' 입금을 기록했습니다. (시안)');
+      return;
+    }
+
     if (action === 'submit-approval') {
       var vendor = (el('apVendor').value || '').trim();
       var amount = Number(el('apAmount').value) || 0;
@@ -4128,7 +4233,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (!vendor || !amount) { toast('거래처와 금액을 입력해 주세요.'); return; }
       APP.approvals.push({
         id: 'a' + (APP.approvals.length + 1) + '_' + Date.now(),
-        round: el('apRound').value, type: el('apType').value, requester: U.me().name,
+        round: el('apRound').value, type: '출금', requester: U.me().name,
         vendor: vendor, amount: amount, reason: reason || '내용 미입력', status: 'pending', by: '', at: ''
       });
       closeModal();
