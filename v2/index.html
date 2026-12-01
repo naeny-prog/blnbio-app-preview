@@ -2841,7 +2841,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- 출금 결재 요청 모달 ---------- */
   window.ApprovalModal = function () {
     var html = '<div class="sheet-grab"></div>';
-    html += '<div class="sh-kicker">출금 결재 요청 · ' + U.me().name + ' ' + U.me().role + '</div>';
+    html += '<div class="sh-kicker">출금 결재 요청 · ' + whoLabel() + '</div>';
     html += '<h3 class="sh-title">출금 결재 요청 <span class="pill">출금 (매입)</span></h3>';
     html += '<div class="form">';
     html += '<div class="lock-note" style="margin:0">출금은 <b>대표 승인</b>이 필요합니다. 입금(수금)은 결재함의 <b>＋ 오늘 입금 기록</b>으로 승인 없이 바로 기록합니다.</div>';
@@ -2856,10 +2856,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
 
   /* ---------- 오늘 입금 기록 모달 (팀장·대표) ---------- */
+  function whoLabel() {
+    var m = U.me();
+    return m.name === m.role ? m.role : m.name + ' ' + m.role;
+  }
   window.DepositModal = function () {
     var monthDefault = APP.month || '2026-11';
+    var monthOpts = (APP.months || []).map(function (x) { return x.key; });
+    if (monthOpts.indexOf(monthDefault) < 0) monthOpts.push(monthDefault);
     var html = '<div class="sheet-grab"></div>';
-    html += '<div class="sh-kicker">오늘 입금 기록 · ' + U.me().name + ' ' + U.me().role + '</div>';
+    html += '<div class="sh-kicker">오늘 입금 기록 · ' + whoLabel() + '</div>';
     html += '<h3 class="sh-title">입금 기록 <span class="pill dep">입금 (수금)</span></h3>';
     html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 입력하면 <b>오늘 입출금 내역</b>의 입금 합계와 내역에 바로 반영됩니다.</p>';
     html += '<div class="form">';
@@ -2867,7 +2873,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<label class="field"><span>입금액 (원)</span><input id="dpAmount" type="number" inputmode="numeric" placeholder="예: 6200000"></label>';
     html += '<div class="field-2">';
     html += '<label class="field"><span>결제수단</span><select id="dpMethod"><option value="계좌입금">계좌입금</option><option value="카드">카드</option></select></label>';
-    html += '<label class="field"><span>처방월</span><input id="dpMonth" type="month" value="' + monthDefault + '"></label>';
+    html += '<label class="field"><span>처방월</span><select id="dpMonth">';
+    monthOpts.forEach(function (k) {
+      html += '<option value="' + k + '"' + (k === monthDefault ? ' selected' : '') + '>' + k.replace('-', '년 ') + '월</option>';
+    });
+    html += '</select></label>';
     html += '</div>';
     html += '<label class="field"><span>비고 (선택)</span><textarea id="dpMemo" placeholder="예: 11월 3주차 외상잔액 결제"></textarea></label>';
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-deposit">입금 기록</button></div>';
