@@ -1683,7 +1683,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '<div class="at-cell"><b>' + ss.del + '</b><span>물류·배송</span></div>';
       html += '<div class="at-cell ' + (ss.off ? 'off' : '') + '"><b>' + ss.off + '</b><span>연차</span></div>';
       html += '</div>';
-      html += '<div class="att-top-line">🌴 <b>오늘 연차</b> ' + (offStaff.length ? offStaff.map(function (s) { return s.name + '(' + s.role + ')'; }).join(' · ') : '없음') + ' <span class="smp">샘플</span></div>';
+      html += '<div class="att-top-line">🌴 <b>오늘 연차</b> ' + (offStaff.length ? offStaff.map(function (s) { return s.name; }).join(' · ') : '없음') + ' <span class="smp">샘플</span></div>';
       html += '<div class="att-top-line sub">📱 물류·외근직은 <b>모바일 근태 체크</b> 지원 · 사무직은 사내 PC 인증으로 출근 체크</div>';
     }
     html += '</div></div>';
@@ -3163,7 +3163,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     { key: 'month', re: /(년월|귀속월|^월$)/ },
     { key: 'qty', re: /수량/ },
     { key: 'spec', re: /규격/ },
-    { key: 'amount', re: /(총금액|금액|합계액|매출액계)/ },
+    { key: 'prev', re: /(전월|전기)/ },
+    { key: 'total', re: /(총합계|연누계|누계)/ },
+    { key: 'amount', re: /(해당월|당월|이번달|총금액|금액|합계액)/ },
     { key: 'memo', re: /(비고|메모|적요|사유|참고)/ },
     { key: 'lot', re: /제조번호/ },
     { key: 'expiry', re: /유효기간/ },
@@ -3204,15 +3206,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return /(보고|내역|현황|실적|채권|수수료|할인|이자|폐기|품의|근태|연차|마감|목표|정산)/.test(s);
   }
 
-  function isHeaderRow(cells) {
-    var ne = cells.filter(function (c) { return c !== ''; });
-    if (ne.length < 3) return false;
+  function headerHits(cells) {
     var hits = 0;
-    ne.forEach(function (c) {
-      var t = String(c).replace(/\s/g, '');
+    cells.forEach(function (c) {
+      var t = String(c == null ? '' : c).replace(/\s/g, '');
+      if (!t) return;
       for (var k = 0; k < HEAD_KEYS.length; k++) if (HEAD_KEYS[k].re.test(t)) { hits++; return; }
     });
-    return hits >= 2;
+    return hits;
+  }
+  function isHeaderRow(cells, nextCells) {
+    var ne = cells.filter(function (c) { return c !== ''; });
+    if (ne.length < 2) return false;
+    var hits = headerHits(ne);
+    if (hits >= 2) return true;
+    if (hits >= 1 && nextCells) {
+      var nums = nextCells.filter(function (c) { return toNum(c) != null && String(c).trim() !== ''; }).length;
+      if (nums >= 2) return true;
+    }
+    return false;
   }
 
   function isTotalRow(cells) {
@@ -3222,21 +3234,24 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function classKind(title, headerCells) {
-    var t = (title || '') + ' ' + (headerCells || []).join(' ');
-    t = t.replace(/\s+/g, '');
-    if (/부동채권|부동/.test(t) && /매입/.test(t)) return 'badDebtPurchase';
-    if (/부동채권|부동/.test(t)) return 'badDebtSale';
+    var tTitle = (title || '').replace(/\s+/g, '');
+    var t = tTitle + ' ' + (headerCells || []).join(' ').replace(/\s+/g, '');
+    if (/부동채권|부동/.test(t)) return /매입/.test(tTitle) ? 'badDebtPurchase' : 'badDebtSale';
+    if (/판매대행|수수료/.test(tTitle)) return 'agencyFee';
+    if (/매입할인/.test(tTitle)) return 'purchaseDiscount';
+    if (/대출|이자/.test(tTitle)) return 'loan';
+    if (/폐기/.test(tTitle)) return 'disposal';
+    if (/근태|연차|근무보고|출근/.test(tTitle)) return 'hr';
+    if (/주요거래처|거래처실적|거래처별/.test(tTitle)) return 'clients';
+    if (/외상매출|외상매출금/.test(tTitle)) return 'salesAr';
+    if (/외상매입|외상매입금/.test(tTitle)) return 'purchaseAp';
+    if (/목표|달성률|진도율|마감실적/.test(tTitle)) return 'goal';
+    if (/수금/.test(tTitle)) return 'collection';
     if (/판매대행|수수료/.test(t)) return 'agencyFee';
-    if (/매입할인/.test(t)) return 'purchaseDiscount';
-    if (/대출|이자/.test(t)) return 'loan';
-    if (/폐기/.test(t)) return 'disposal';
-    if (/근태|연차|근무보고|출근/.test(t)) return 'hr';
-    if (/주요거래처|거래처실적|거래처별/.test(t)) return 'clients';
-    if (/목표|달성률|진도율/.test(t)) return 'goal';
-    if (/수금/.test(t)) return 'collection';
     if (/외상매출/.test(t)) return 'salesAr';
     if (/외상매입/.test(t)) return 'purchaseAp';
-    if (/매입입금|입금안내/.test(t)) return 'other';
+    if (/목표|달성률/.test(t)) return 'goal';
+    if (/수금/.test(t)) return 'collection';
     return 'other';
   }
 
@@ -3261,7 +3276,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
       ensure();
       if (!cur.header) {
-        if (isHeaderRow(cells)) { cur.header = cells; continue; }
+        if (isHeaderRow(cells, rows[i + 1])) { cur.header = cells; continue; }
         if (!cur.rows.length) { cur.pre = (cur.pre ? cur.pre + ' ' : '') + ne.join(' '); continue; }
       }
       if (cur.header && isTotalRow(cells)) { cur.total = cells; cur.rows.push(cells); continue; }
@@ -3297,6 +3312,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       if (isTot) { totals = obj; return; }
       rows.push(obj);
     });
+
+    /* 끝쪽 빈 열 정리 */
+    while (cols.length > 1) {
+      var last = cols[cols.length - 1];
+      var hasVal = rows.some(function (r) { return r[last.key] !== '' && r[last.key] != null; }) ||
+        (totals && totals[last.key] !== '' && totals[last.key] != null);
+      if (hasVal) break;
+      cols.pop();
+    }
+
+    /* 분야별 목표/실적 — 달성률이 비어 있으면 계산 */
+    if (kind === 'goal') {
+      rows.forEach(function (r) {
+        var tg = toNum(r.target), ac = toNum(r.actual);
+        var rateCol = null;
+        cols.forEach(function (c) { if (/달성|진도|rate/.test(c.label) || c.pct) rateCol = c; });
+        if (rateCol && (r[rateCol.key] === '' || r[rateCol.key] == null) && tg) {
+          r[rateCol.key] = Math.round(ac / tg * 1000) / 10;
+        }
+      });
+    }
 
     /* 숫자 열 판별 */
     cols.forEach(function (c) {
