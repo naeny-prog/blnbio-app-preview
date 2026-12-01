@@ -1972,7 +1972,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '</div>';
     });
     html += '</div>';
-    html += '<div class="lock-note" style="margin-top:8px">🗂️ <b>출금(매입) 결재</b>는 <b>하루 2회</b>만 접수합니다. 1차 마감 09:50 · 2차 마감 13:50까지 등록해 주세요. <b>입금</b>은 승인 없이 기록하고 2차 마감 전에 정리합니다. (2026-11-30 확정)</div>';
+    html += '<div class="lock-note" style="margin-top:8px"><span>🗂️ <b>출금(매입) 결재</b>는 <b>하루 2회</b>만 접수합니다. 1차 마감 09:50 · 2차 마감 13:50까지 등록해 주세요. <b>입금</b>은 승인 없이 기록하고 2차 마감 전에 정리합니다. (2026-11-30 확정)</span></div>';
 
     /* 오늘 입출금 내역 — 대표·팀장 전용 */
     html += '<div class="card" style="margin-top:10px">';
@@ -2023,7 +2023,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
 
     if (APP.mode === 'staff') {
-      html += '<div class="lock-note">👤 본인이 올린 결재 요청만 보입니다. <b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.</div>';
+      html += '<div class="lock-note"><span>👤 본인이 올린 결재 요청만 보입니다. <b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.</span></div>';
     } else if (APP.mode === 'manager') {
       html += '<div class="lock-note">🔎 팀장은 검토 의견을 남길 수 있습니다. <b>최종 승인은 대표</b>가 합니다.</div>';
     } else {
