@@ -2389,7 +2389,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         html += '<td data-label="담당" class="owner">' + r.owner + '</td>';
         html += '<td data-label="1일 매출">' + U.man(r.daily) + '</td>';
         html += '<td data-label="당월 누적">' + U.man(r.mtd) + '</td>';
-        html += '<td data-label="미수금" class="' + (r.recv >= 50000000 ? 'recv-big' : '') + '">' + U.man(r.recv) + '</td>';
+        html += '<td data-label="미수금" class="' + (r.recv >= 50000000 ? 'recv-big' : '') + '">' + (r.recv ? U.man(r.recv) : '—') + '</td>';
         APP.months.forEach(function (m) {
           var v = r.months[m.key] || 0;
           html += '<td data-label="' + m.short + '" class="' + (m.key === month ? 'cur' : '') + '">' + (v ? U.man(v) : '—') + '</td>';
@@ -2582,7 +2582,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* clock — PC 전용 */
     html += '<div class="card clock-card only-pc">';
-    html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + my.name + ' · ' + my.role + '</span></div>';
+    html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + my.who + '</span></div>';
     html += '<div class="clock" id="liveClock">' + U.nowHMS() + '</div>';
     html += '<div class="punch-log"><span>출근 <b>' + (APP.punch.in || '--:--') + '</b></span><span>퇴근 <b>' + (APP.punch.out || '--:--') + '</b></span><span>인증 <b>' + (APP.punch.in ? '사내 PC' : '미인증') + '</b></span></div>';
     html += '<div class="punch-row">';
@@ -2616,7 +2616,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     rows.forEach(function (s) {
       var isDelivery = s.role.indexOf('배송') >= 0;
       html += '<div class="att-row"><span class="pav ' + s.cls + '">' + s.name.charAt(0) + '</span>';
-      html += '<span class="att-main"><b>' + s.name + (s.name === '대리 A' && APP.mode === 'staff' ? ' (나)' : '') + ' <span class="pst ' + s.cls + '">' + s.role + '</span></b><span>인증 ' + (s.mobile ? '📱 모바일 체크' : '사내 PC') + ' · 연차 ' + s.leave + '일' + (Number(s.leave) <= 0 ? ' <span class="tag bad">0일</span>' : '') + '</span></span>';
+      html += '<span class="att-main"><b>' + s.name + (s.name === '대리 A' && APP.mode === 'staff' ? ' (나)' : '') + ' <span class="pst ' + s.cls + '">' + s.role + '</span></b><span>인증 ' + (s.mobile ? '📱 모바일 체크' : '사내 PC') + ' · 연차 ' + s.leave + '일' + (Number(s.leave) <= 0 ? ' <span class="tag bad">소진</span>' : '') + '</span></span>';
       html += '<span class="att-right"><span class="sbadge ' + s.cls + '">' + s.status + '</span><span class="att-time">' + s.time + '</span></span></div>';
     });
     if (APP.mode === 'staff') {
