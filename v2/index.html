@@ -4042,6 +4042,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return s ? s : '-';
   }
   function isNormalBuy(kind) { return norm(kind) === '매입'; }
+  function pad2(n) { return Number(n) < 10 ? '0' + Number(n) : '' + Number(n); }
+  /* 명세서일자: 엑셀 날짜 일련번호·문자열 모두 YYYY-MM-DD로 */
+  function dateOf(v) {
+    if (typeof v === 'number' && isFinite(v) && v > 20000) {
+      var d = (window.XLSX && XLSX.SSF && XLSX.SSF.parse_date_code) ? XLSX.SSF.parse_date_code(v) : null;
+      if (d) return d.y + '-' + pad2(d.m) + '-' + pad2(d.d);
+    }
+    var s = txt(v);
+    var m = s.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
+    if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
+    return s;
+  }
   function kindCls(kind) {
     var k = norm(kind);
     if (k === '매입') return '';
@@ -4098,7 +4110,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         continue; /* 마지막 합계 행은 개별 건에서 제외 */
       }
       rows.push({
-        date: txt(cell('date')),
+        date: dateOf(cell('date')),
         seq: txt(cell('seq')),
         count: numOf(cell('count')),
         code: txt(cell('code')),
