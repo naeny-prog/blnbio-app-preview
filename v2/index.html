@@ -906,6 +906,21 @@ svg{display:block}
 .share-bar i.car{background:#2F7BEA}
 .share-amt{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--ink2)}
 
+/* ---------- 결재함 · 오늘 매입 엑셀 올리기 (스카이젯 명세서별조회) ---------- */
+.apx-card{margin-bottom:10px}
+.apx-meta{font-size:10px;font-weight:700;color:var(--ink3);margin-top:6px;line-height:1.55}
+.apx-b{display:inline-block;font-size:9px;font-weight:800;padding:1.5px 5px;border-radius:5px;background:#EDF1EC;color:#315C4A;white-space:nowrap}
+.apx-b.rt{background:var(--warn-bg);color:#96600A}
+.apx-b.mv{background:#EBF2FE;color:#1F5FAE}
+.apx-b.etc{background:#F1F0E8;color:#6B6F66}
+.apx-b.ok{background:#EDF7F1;color:#2E6B4F}
+.apx-b.no{background:var(--danger-bg);color:#B62B2B}
+.tile.apx-alert{background:var(--danger-bg);border-color:#F3D4D4}
+.tile.apx-alert .lab{color:#9B2B2B}
+.apx-tbl-wrap{margin-top:10px;border:1px solid var(--line2);border-radius:12px;max-height:420px;overflow:auto}
+.apx-tbl{min-width:640px}
+.apx-tbl td.num b{font-weight:800}
+
 </style>
 </head>
 <body>
@@ -1948,6 +1963,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       '<button type="button" data-action="go" data-tab="tasks">업무지시·보고</button>' +
       '<button type="button" data-action="go" data-tab="checks">점검·보고</button>' +
       '</div>';
+
+    /* ⓪ 오늘 매입 엑셀 올리기 (스카이젯 명세서별조회) — 대표·팀장·사무직 공용 */
+    if (window.PurchaseImportCard) html += PurchaseImportCard();
 
     html += '<div class="sum-card">';
     html += '<div class="lab">결재 대기 <span class="smp dk">샘플 데이터</span></div>';
@@ -3978,6 +3996,386 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 })();
 
 /* =========================================================
+   8) 결재함 · 오늘 매입 엑셀 올리기 (스카이젯 명세서별조회)
+   - 올린 파일은 이 브라우저 안에서만 읽습니다. 서버 전송·저장 없음.
+   - 공개 저장소이므로 실제 거래처명·직원 이름은 소스에 넣지 않습니다.
+   - 파싱 결과는 메모리에만 두고, 새로고침하면 사라집니다(시안).
+   ========================================================= */
+(function () {
+  'use strict';
+  var U = APP.util;
+
+  /* 스카이젯 명세서별조회 헤더 → 내부 키 */
+  var COLS = {
+    date: ['명세서일자'],
+    seq: ['순번'],
+    count: ['건수'],
+    code: ['코드'],
+    vendor: ['매입처명'],
+    kind: ['매입구분'],
+    warehouse: ['창고명'],
+    supply: ['공급가액'],
+    tax: ['세액'],
+    total: ['합계금액', '합계'],
+    insp: ['검수'],
+    bank: ['통장발행'],
+    reg: ['등록자'],
+    memo: ['비고']
+  };
+
+  function txt(v) { return String(v == null ? '' : v).trim(); }
+  function norm(s) { return String(s == null ? '' : s).replace(/\s/g, ''); }
+  function numOf(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    var s = String(v == null ? '' : v).replace(/[,\s원₩]/g, '');
+    if (!s) return 0;
+    var neg = /^\(.*\)$/.test(s) || s.charAt(0) === '-';
+    s = s.replace(/[()\-]/g, '');
+    var n = Number(s);
+    if (!isFinite(n)) return 0;
+    return neg ? -n : n;
+  }
+  function yn(v) {
+    var s = norm(v).toUpperCase();
+    if (s === 'Y' || s === 'YES' || s === 'O' || s === '1') return 'Y';
+    if (s === 'N' || s === 'NO' || s === 'X' || s === '0') return 'N';
+    return s ? s : '-';
+  }
+  function isNormalBuy(kind) { return norm(kind) === '매입'; }
+  function kindCls(kind) {
+    var k = norm(kind);
+    if (k === '매입') return '';
+    if (k.indexOf('반품') >= 0) return 'rt';
+    if (k.indexOf('이동') >= 0) return 'mv';
+    if (k.indexOf('폐기') >= 0) return 'rt';
+    return 'etc';
+  }
+
+  /* ---------- 파싱 ---------- */
+  function sheetRows(ws) {
+    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+  }
+  function findHeaderRow(aoa) {
+    for (var i = 0; i < Math.min(aoa.length, 40); i++) {
+      var line = (aoa[i] || []).map(norm);
+      if (line.indexOf('매입처명') >= 0 && line.indexOf('합계금액') >= 0) return i;
+    }
+    return -1;
+  }
+  function colIndex(headerLine, aliases) {
+    var line = headerLine.map(norm);
+    for (var a = 0; a < aliases.length; a++) {
+      var j = line.indexOf(aliases[a]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  }
+
+  function parseWorkbook(wb, fileName, size) {
+    var names = (wb && wb.SheetNames) || [];
+    if (!names.length) throw new Error('시트가 없는 파일입니다.');
+    var pick = null;
+    for (var i = 0; i < names.length; i++) {
+      var aoa = sheetRows(wb.Sheets[names[i]]);
+      var h = findHeaderRow(aoa);
+      if (h >= 0) { pick = { sheet: names[i], aoa: aoa, h: h }; break; }
+    }
+    if (!pick) throw new Error('‘매입처명·합계금액’ 머리글을 찾지 못했습니다. 스카이젯 명세서별조회 파일인지 확인해 주세요.');
+
+    var head = pick.aoa[pick.h] || [];
+    var ix = {};
+    Object.keys(COLS).forEach(function (k) { ix[k] = colIndex(head, COLS[k]); });
+    if (ix.vendor < 0 || ix.total < 0) throw new Error('필수 열(매입처명·합계금액)을 찾지 못했습니다.');
+
+    var rows = [], sumRow = null;
+    for (var r = pick.h + 1; r < pick.aoa.length; r++) {
+      var a = pick.aoa[r] || [];
+      var vendor = txt(ix.vendor >= 0 ? a[ix.vendor] : '');
+      var cell = function (k) { return ix[k] >= 0 ? a[ix[k]] : ''; };
+      if (!vendor) continue;
+      if (norm(vendor).indexOf('합계') >= 0) {
+        sumRow = { supply: numOf(cell('supply')), tax: numOf(cell('tax')), total: numOf(cell('total')) };
+        continue; /* 마지막 합계 행은 개별 건에서 제외 */
+      }
+      rows.push({
+        date: txt(cell('date')),
+        seq: txt(cell('seq')),
+        count: numOf(cell('count')),
+        code: txt(cell('code')),
+        vendor: vendor,
+        kind: txt(cell('kind')),
+        warehouse: txt(cell('warehouse')),
+        supply: numOf(cell('supply')),
+        tax: numOf(cell('tax')),
+        total: numOf(cell('total')),
+        insp: yn(cell('insp')),
+        bank: yn(cell('bank')),
+        reg: txt(cell('reg')),
+        memo: txt(cell('memo'))
+      });
+    }
+    if (!rows.length) throw new Error('매입 건을 찾지 못했습니다. (합계 행만 있는 파일)');
+
+    var k = {
+      n: rows.length, sum: 0, supply: 0, tax: 0,
+      normalN: 0, normalSum: 0, etcN: 0, etcSum: 0,
+      noInsp: 0, noBank: 0, warehouses: 0
+    };
+    var wh = {}, dates = [];
+    rows.forEach(function (x) {
+      k.sum += x.total; k.supply += x.supply; k.tax += x.tax;
+      if (isNormalBuy(x.kind)) { k.normalN++; k.normalSum += x.total; }
+      else { k.etcN++; k.etcSum += x.total; }
+      if (x.insp === 'N') k.noInsp++;
+      if (x.bank === 'N') k.noBank++;
+      if (x.warehouse) wh[x.warehouse] = 1;
+      if (x.date && dates.indexOf(x.date) < 0) dates.push(x.date);
+    });
+    k.warehouses = Object.keys(wh).length;
+    dates.sort();
+    /* 파일 합계 행과 계산값이 다르면 계산값을 쓰고 차이를 기록 */
+    k.sumRowDiff = sumRow ? Math.round(k.sum - sumRow.total) : 0;
+
+    return {
+      source: 'file',
+      fileName: fileName,
+      size: size || 0,
+      sheet: pick.sheet,
+      at: U.nowHM(),
+      rows: rows,
+      kpi: k,
+      dateFrom: dates[0] || '',
+      dateTo: dates[dates.length - 1] || '',
+      registered: null
+    };
+  }
+
+  /* ---------- 파일 읽기 ---------- */
+  function readFile(file) {
+    if (!file) return;
+    var name = file.name || '업로드';
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    if (['xls', 'xlsx', 'csv'].indexOf(ext) < 0) {
+      APP.toast('엑셀 파일(.xls/.xlsx/.csv)만 올릴 수 있습니다: ' + name);
+      return;
+    }
+    if (!window.XLSX) { APP.toast('엑셀 라이브러리를 불러오지 못했습니다.'); return; }
+    if (file.size > 20 * 1024 * 1024) { APP.toast('20MB 이하 파일만 올릴 수 있습니다.'); return; }
+
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var st;
+        if (ext === 'csv') {
+          var buf = new Uint8Array(fr.result);
+          try {
+            st = parseWorkbook(XLSX.read(new TextDecoder('utf-8').decode(buf), { type: 'string', cellDates: false }), name, file.size);
+          } catch (e1) {
+            st = parseWorkbook(XLSX.read(new TextDecoder('euc-kr').decode(buf), { type: 'string', cellDates: false }), name, file.size);
+          }
+        } else {
+          st = parseWorkbook(XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false }), name, file.size);
+        }
+        APP.purchaseImport = st;
+        APP.render();
+        APP.toast(name + ' · 매입 ' + st.kpi.n + '건 · 순합계 ' + U.won(st.kpi.sum) + ' (브라우저에서만 처리)');
+      } catch (err) {
+        APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
+      }
+    };
+    fr.onerror = function () { APP.toast('파일을 읽지 못했습니다.'); };
+    fr.readAsArrayBuffer(file);
+  }
+
+  /* ---------- 결재 대기 목록 등록 ---------- */
+  function currentRound() {
+    return new Date().getHours() < 12 ? '10:00' : '14:00';
+  }
+  function registerPending() {
+    var st = APP.purchaseImport;
+    if (!st || !st.rows) return;
+    if (st.registered) { APP.toast('이미 결재 대기로 등록한 파일입니다.'); return; }
+    var targets = st.rows.filter(function (x) { return isNormalBuy(x.kind); });
+    if (!targets.length) { APP.toast('일반 매입 건이 없습니다. 반품·폐기이동은 상계라 등록하지 않습니다.'); return; }
+
+    var round = currentRound();
+    var made = 0, sum = 0, dup = 0;
+    targets.slice().reverse().forEach(function (x) {
+      var src = 'xls:' + x.date + ':' + x.seq + ':' + x.code;
+      var exists = APP.approvals.some(function (a) { return a.src === src; });
+      if (exists) { dup++; return; }
+      APP.approvals.unshift({
+        id: 'ax' + Date.now() + '_' + (made + 1),
+        src: src,
+        round: round,
+        type: '출금',
+        requester: U.me().name,
+        vendor: x.vendor,
+        amount: x.total,
+        reason: '스카이젯 명세서별조회 ' + (x.date || '') + ' · 순번 ' + (x.seq || '-') + ' · ' + (x.count || 0) + '건'
+          + (x.warehouse ? ' · ' + x.warehouse : '')
+          + (x.insp === 'N' ? ' · 미검수(검수 N)' : ''),
+        status: 'pending',
+        by: '',
+        at: ''
+      });
+      made++; sum += x.total;
+    });
+    st.registered = { at: U.nowHM(), n: made, sum: sum, dup: dup };
+    APP.apFilter = 'pending';
+    APP.render();
+    APP.toast(made
+      ? '일반 매입 ' + made + '건 · ' + U.won(sum) + '을 출금 결재 대기로 등록했습니다. (시안)'
+      : '이미 등록된 건입니다. 새로 올린 파일이면 다시 확인해 주세요.');
+  }
+
+  /* ---------- 화면 조각 ---------- */
+  function tile(lab, val, sub, tone, cls) {
+    return '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="lab">' + lab + '</span>'
+      + '<b' + (tone === 'danger' ? ' class="red"' : '') + '>' + val + '</b>'
+      + '<span class="dlt' + (tone === 'down' ? ' down' : '') + '">' + sub + '</span></div>';
+  }
+  function badge(text, cls) { return '<span class="apx-b' + (cls ? ' ' + cls : '') + '">' + U.esc(text || '-') + '</span>'; }
+  function ynBadge(v) {
+    if (v === 'Y') return badge('Y', 'ok');
+    if (v === 'N') return badge('N', 'no');
+    return badge(v, 'etc');
+  }
+
+  function resultHtml(st) {
+    var k = st.kpi;
+    var html = '';
+    html += '<div class="rpt-file-row" style="margin-top:10px">';
+    html += '<span class="fico" style="width:22px;height:22px;border-radius:7px">📄</span>';
+    html += '<span class="rpt-file-name">' + U.esc(st.fileName) + '</span>';
+    html += '<span class="tag ok">읽기 완료</span>';
+    html += '<button type="button" class="mini-link" data-action="apx-clear" style="margin-left:auto">지우기</button>';
+    html += '</div>';
+    html += '<div class="apx-meta">시트 ' + U.esc(st.sheet) + ' · ' + U.fmtSize(st.size) + ' · ' + U.esc(st.at) + ' 올림'
+      + (st.dateFrom ? ' · 명세서일자 ' + U.esc(st.dateFrom) + (st.dateTo && st.dateTo !== st.dateFrom ? '~' + U.esc(st.dateTo) : '') : '')
+      + ' · 합계 행은 개별 건에서 제외</div>';
+
+    html += '<div class="tiles tiles-3" style="margin-top:10px">';
+    html += tile('전체 건수', k.n + '건', '순합계 ' + U.won(k.sum));
+    html += tile('일반 매입', U.won(k.normalSum), k.normalN + '건 · 출금 결재 대상');
+    html += tile('반품·폐기이동', U.won(k.etcSum), k.etcN + '건 · 상계 처리');
+    html += tile('미검수 (검수 N)', k.noInsp + '건', k.noInsp ? '검수 확인 필요' : '모두 검수 완료', k.noInsp ? 'down' : '', k.noInsp ? 'apx-alert' : '');
+    html += tile('통장발행 N', k.noBank + '건', k.noBank ? '통장 미발행' : '모두 발행', '');
+    html += '</div>';
+
+    if (k.sumRowDiff && Math.abs(k.sumRowDiff) >= 1) {
+      html += '<p class="notice" style="margin:10px 0 0">⚠️ 파일 합계 행과 계산값이 ' + U.won(k.sumRowDiff) + ' 다릅니다. 계산값(개별 건 합)을 표시합니다.</p>';
+    }
+
+    html += '<div class="tbl-wrap apx-tbl-wrap">';
+    html += '<table class="rpt-tbl apx-tbl"><thead><tr>';
+    html += '<th>매입처명</th><th>구분</th><th>창고</th><th class="num">공급가액</th><th class="num">세액</th><th class="num">합계금액</th><th>검수</th><th>통장</th><th>등록자</th>';
+    html += '</tr></thead><tbody>';
+    st.rows.forEach(function (x) {
+      html += '<tr class="' + (x.insp === 'N' ? 'row-danger' : '') + '">';
+      html += '<td>' + U.esc(x.vendor) + '</td>';
+      html += '<td>' + badge(x.kind, kindCls(x.kind)) + '</td>';
+      html += '<td>' + U.esc(x.warehouse || '-') + '</td>';
+      html += '<td class="num">' + U.num(x.supply) + '</td>';
+      html += '<td class="num">' + U.num(x.tax) + '</td>';
+      html += '<td class="num"><b>' + U.num(x.total) + '</b></td>';
+      html += '<td>' + ynBadge(x.insp) + '</td>';
+      html += '<td>' + ynBadge(x.bank) + '</td>';
+      html += '<td class="dim">' + U.esc(x.reg || '-') + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody><tfoot><tr>';
+    html += '<td>합계 · ' + k.n + '건</td><td></td><td></td>';
+    html += '<td class="num">' + U.num(k.supply) + '</td><td class="num">' + U.num(k.tax) + '</td><td class="num">' + U.num(k.sum) + '</td>';
+    html += '<td colspan="3"></td>';
+    html += '</tr></tfoot></table></div>';
+
+    if (st.registered) {
+      html += '<div class="rpt-file-row" style="margin-top:10px;background:#F2FBF6;border-color:#CBEFDD">✅ <b>결재 대기로 등록 완료</b> · 일반 매입 ' + st.registered.n + '건 · ' + U.won(st.registered.sum) + ' · ' + U.esc(st.registered.at)
+        + (st.registered.dup ? ' · 이미 등록된 ' + st.registered.dup + '건 제외' : '') + '</div>';
+      html += '<button type="button" class="btn line wide" style="margin-top:8px" data-action="apx-goto">결재 대기 목록에서 보기</button>';
+    } else {
+      html += '<button type="button" class="btn primary wide" style="margin-top:10px" data-action="apx-register"'
+        + (k.normalN ? '' : ' disabled') + '>＋ 결재 대기 목록으로 등록 · 일반 매입 ' + k.normalN + '건 ' + U.won(k.normalSum) + '</button>';
+      html += '<p class="notice" style="margin:8px 0 0">일반 <b>매입</b>만 출금 결재로 올립니다. 반품·폐기이동(' + k.etcN + '건 · ' + U.won(k.etcSum) + ')은 상계라 등록하지 않습니다.'
+        + (k.noInsp ? ' <b>미검수 ' + k.noInsp + '건</b>은 검수 확인 후 등록하는 것이 좋습니다.' : '') + '</p>';
+    }
+    html += '<div class="rpt-privacy">🔒 표시한 금액은 올린 파일을 <b>이 브라우저에서 계산한 값</b>입니다. 서버로 보내거나 저장하지 않으며, 새로고침하면 사라집니다(시안).</div>';
+    return html;
+  }
+
+  window.PurchaseImportCard = function () {
+    var st = APP.purchaseImport;
+    var html = '<div class="card apx-card" id="apxCard">';
+    html += '<div class="card-head"><h3>오늘 매입 엑셀 올리기 <span class="smp">스카이젯 명세서별조회</span></h3>';
+    html += '<span class="head-act"><span class="tag">대표·팀장·사무직 공용</span></span></div>';
+    html += '<label class="drop-zone compact" id="apxZone">';
+    html += '<span class="dz-ico">📥</span>';
+    html += '<span class="dz-txt"><b>오늘 매입 엑셀 올리기 (스카이젯 명세서별조회)</b>';
+    html += '<span>클릭해서 파일 선택 · 여기로 끌어다 놓기 · .xls / .xlsx / .csv</span></span>';
+    html += '<input type="file" id="apxFile" accept=".xls,.xlsx,.csv">';
+    html += '</label>';
+    html += '<div class="rpt-privacy">🔒 올린 파일은 <b>이 브라우저 안에서만</b> 읽고 서버로 보내지 않습니다.</div>';
+    if (!st) {
+      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 <b>구매관리 → 명세서별조회</b>에서 받은 엑셀을 그대로 올리면 <b>건수·순합계·미검수·통장발행</b>을 자동으로 계산해 보여 줍니다.<br>올린 파일은 내 브라우저에서만 열리고, 앱 서버로 전송되지 않습니다.</p>';
+    } else {
+      html += resultHtml(st);
+    }
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 마운트 · 이벤트 ---------- */
+  window.mountApprovalsXls = function () {
+    var zone = document.getElementById('apxZone');
+    if (zone) {
+      zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('drag'); });
+      zone.addEventListener('dragleave', function () { zone.classList.remove('drag'); });
+      zone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        zone.classList.remove('drag');
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) readFile(f);
+      });
+    }
+    var input = document.getElementById('apxFile');
+    if (input) {
+      input.addEventListener('change', function () {
+        if (input.files && input.files[0]) readFile(input.files[0]);
+        input.value = '';
+      });
+    }
+  };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var action = t.getAttribute('data-action');
+    if (action.indexOf('apx-') !== 0) return;
+    if (action === 'apx-pick') {
+      var input = document.getElementById('apxFile');
+      if (input) input.click();
+      return;
+    }
+    if (action === 'apx-clear') {
+      APP.purchaseImport = null;
+      APP.render();
+      APP.toast('올린 매입 엑셀을 지웠습니다.');
+      return;
+    }
+    if (action === 'apx-register') { registerPending(); return; }
+    if (action === 'apx-goto') {
+      APP.apFilter = 'pending';
+      APP.render();
+      APP.toast('결재 대기 목록으로 이동했습니다.');
+      return;
+    }
+  });
+
+  APP.purchaseImport = null;
+})();
+
+/* =========================================================
    6) 화면 전환 · 이벤트 · 초기화
    ========================================================= */
 (function () {
@@ -3986,7 +4384,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function el(id) { return document.getElementById(id); }
   var TITLES = {
     home: { title: '홈', sub: '오늘 처리할 업무 → 우선 업무 → 운영·경영 요약 → 월간 보고 → 근무 → 점검 순서' },
-    approvals: { title: '결재함', sub: '출금(매입) 결재 승인 · 입금 기록과 오늘 입출금 내역 (하루 2회 · 1차 10:00 / 2차 14:00)' },
+    approvals: { title: '결재함', sub: '오늘 매입 엑셀(스카이젯 명세서별조회) 업로드 · 출금(매입) 결재 승인 · 입금 기록 (하루 2회 · 1차 10:00 / 2차 14:00)' },
     tasks: { title: '업무지시·보고', sub: '업무 배정 · 진행 상태 · 결과 보고 · 이력' },
     checks: { title: 'KGSP 점검·보고', sub: '점검 체크리스트와 업무보고' },
     perf: { title: '실적관리', sub: '도매 · CSO · 요양기관 / 9·10·11월 비교 · 1일 매출·당월 누적·미수금' },
@@ -4089,6 +4487,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     renderChrome();
     updateCalc();
     if (v === 'report' && window.mountReport) window.mountReport();
+    if (v === 'approvals' && window.mountApprovalsXls) window.mountApprovalsXls();
   }
 
   function go(tab, opts) {
