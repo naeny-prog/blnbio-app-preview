@@ -4202,7 +4202,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var made = 0, sum = 0, dup = 0;
     targets.slice().reverse().forEach(function (x) {
       var src = 'xls:' + x.date + ':' + x.seq + ':' + x.code;
-      var exists = APP.approvals.some(function (a) { return a.src === src; });
+      var exists = APP.approvals.some(function (a) { return a.src === src && a.requester === U.me().name; });
       if (exists) { dup++; return; }
       APP.approvals.unshift({
         id: 'ax' + Date.now() + '_' + (made + 1),
