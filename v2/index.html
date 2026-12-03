@@ -4522,7 +4522,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   window.ViewDaily = function () {
-    var st = APP.purchaseImport;
+    var st = canUpload() ? APP.purchaseImport : null;
     var k = st ? st.kpi : null;
     var reg = st && st.registered;
     var last = APP.dailyReports.length ? APP.dailyReports[0] : null;
@@ -4569,7 +4569,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /* ---- 일일 보고 작성 ---- */
     html += '<div class="card" style="margin-top:12px">';
     html += '<div class="card-head"><h3>일일 보고 등록 ' + smp('시안') + '</h3><span class="tag">' + (U.me().name === U.me().role ? U.me().role + ' 모드' : U.me().name + ' ' + U.me().role) + '</span></div>';
-    if (st) {
+    if (st && canUpload()) {
       html += '<div class="tiles tiles-3" style="margin-bottom:10px">';
       html += '<div class="tile"><span class="lab">매입 건수</span><b>' + k.n + '건</b><span class="dlt">순번 기준</span></div>';
       html += '<div class="tile"><span class="lab">순합계</span><b>' + U.man(k.sum) + '원</b><span class="dlt">공급가액+세액</span></div>';
@@ -4586,7 +4586,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     html += '<div class="form">';
     html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="예: 오전 배송 3건 완료 · 1건 부재로 재배송 예정 · 미검수 1건은 매입처 확인 중">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
-    html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && k ? ' · 매입 ' + k.n + '건' : '') + '</button>';
+    html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && k && canUpload() ? ' · 매입 ' + k.n + '건' : '') + '</button>';
     html += '<p class="notice" style="margin:0">등록하면 <b>점검·보고 → 업무보고</b> 게시판에 오늘 보고로 올라가고, 팀장·대표가 확인합니다. ' + (canUpload()
       ? (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '엑셀을 올린 뒤 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.')
       : '배송 완료 건수·지연·파손 같은 특이사항을 적어 주세요.') + ' (시안)</p>';
@@ -4598,7 +4598,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="card-head"><h3>출금 결재 연계 ' + smp() + '</h3><span class="tag ' + (myPending ? 'warn' : 'ok') + '">대기 ' + myPending + '건</span></div>';
     html += '<div class="io-grid">';
     html += '<div class="io-cell out"><span class="io-k">출금 결재 대기</span><b>' + myPending + '건</b><span class="io-s">대표 승인 대기</span></div>';
-    html += '<div class="io-cell in"><span class="io-k">일일보고 파일</span><b>' + (st ? U.esc(st.fileName).slice(0, 18) + (st.fileName.length > 18 ? '…' : '') : '—') + '</b><span class="io-s">' + (st ? U.esc(st.at) + ' 올림' : '아직 업로드 전') + '</span></div>';
+    html += '<div class="io-cell in"><span class="io-k">일일보고 파일</span><b>' + (st && canUpload() ? U.esc(st.fileName).slice(0, 18) + (st.fileName.length > 18 ? '…' : '') : (canUpload() ? '—' : '물류 미해당')) + '</b><span class="io-s">' + (st && canUpload() ? U.esc(st.at) + ' 올림' : (canUpload() ? '아직 업로드 전' : '매입 엑셀은 사무직·팀장·대표')) + '</span></div>';
     html += '</div>';
     html += '<div class="rpt-quick" style="margin-top:10px">';
     html += '<button type="button" class="btn line" data-action="go" data-tab="approvals">결재 화면 열기</button>';
@@ -4635,7 +4635,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------- 일일 보고 등록 ---------- */
   function submitDaily() {
-    var st = APP.purchaseImport;
+    var st = canUpload() ? APP.purchaseImport : null;
     var note = String(APP.dailyNote || '').trim();
     if (!st) {
       if (!note) { APP.toast('먼저 스카이젯 명세서별조회 엑셀을 올리거나, 특이사항을 적어 주세요.'); return; }
