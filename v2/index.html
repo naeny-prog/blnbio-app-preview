@@ -4974,7 +4974,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /* ---- 오늘 상태 ---- */
     html += '<div class="card daily-hero">';
     html += '<div class="dh-top"><span class="dh-date">' + U.todayLabel() + '</span><span class="tag ' + ds.cls + '">' + ds.label + '</span></div>';
-    html += '<div class="dh-title">오늘 매출 · 일일보고 <span class="smp">퇴근 전 제출</span></div>';
+    html += '<div class="dh-title">' + (canUpload() ? '오늘 매출 · 일일보고' : '오늘 일일보고') + ' <span class="smp">퇴근 전 제출</span></div>';
     html += '<div class="dh-steps' + (canUpload() ? '' : ' two') + '">';
     var steps = canUpload()
       ? [
@@ -5001,7 +5001,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* ---- 일일 보고 등록 ---- */
     html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>일일 매출 보고 등록 ' + smp('시안') + '</h3><span class="tag">' + (U.me().name === U.me().role ? U.me().role + ' 모드' : U.me().name + ' ' + U.me().role) + '</span></div>';
+    html += '<div class="card-head"><h3>' + (canUpload() ? '일일 매출 보고 등록 ' : '일일 보고 등록 (배송 완료·특이사항) ') + smp('시안') + '</h3><span class="tag">' + (U.me().name === U.me().role ? U.me().role + ' 모드' : U.me().name + ' ' + U.me().role) + '</span></div>';
     if (st && canUpload()) {
       html += '<div class="io-grid" style="margin-bottom:9px">';
       html += '<div class="io-cell in"><span class="io-k">매출 (실합계금액)</span><b>' + U.num(k.revenue) + '원</b><span class="io-s">' + k.n + '건 · ' + U.esc(st.dateFrom || '') + '</span></div>';
@@ -5016,11 +5016,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed">오늘 배송 완료 건수·특이사항(지연·파손·부재 등)을 적어 주세요.</p>';
     }
     html += '<div class="form">';
-    html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="예: 택배 1건 지연 · 저마진 3건은 단가 확인 필요 · 특이 거래처 없음">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
+    html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="' + (canUpload() ? '예: 택배 1건 지연 · 저마진 3건은 단가 확인 필요 · 특이 거래처 없음' : '예: 오전 배송 3건 완료 · 1건 부재로 재배송 예정 · 파손 없음') + '">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
     html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && k && canUpload() ? ' · 매출 ' + k.n + '건 ' + U.won(k.revenue) : '') + '</button>';
-    html += '<p class="notice" style="margin:0">등록하면 <b>점검·보고 → 업무보고</b> 게시판에 <b>일일 매출 보고</b>로 올라가고, 팀장·대표가 확인합니다. ' + (canUpload()
-      ? (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '매입 엑셀을 올렸다면 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.')
-      : '배송 완료 건수·지연·파손 같은 특이사항을 적어 주세요.') + ' (시안)</p>';
+    html += '<p class="notice" style="margin:0">' + (canUpload()
+      ? '등록하면 <b>점검·보고 → 업무보고</b> 게시판에 <b>일일 매출 보고</b>로 올라가고, 팀장·대표가 확인합니다. ' + (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '매입 엑셀을 올렸다면 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.')
+      : '등록하면 <b>점검·보고 → 업무보고</b> 게시판에 <b>오늘 일일 보고</b>로 올라가고, 팀장·대표가 확인합니다. 배송 완료 건수·지연·파손 같은 특이사항을 적어 주세요.') + ' (시안)</p>';
     html += '</div>';
     html += '</div>';
 
@@ -5054,7 +5054,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     } else {
       APP.dailyReports.slice(0, 5).forEach(function (r) {
         html += '<div class="ret-row"><div class="ret-main">';
-        html += '<b>일일 매출 보고 <span class="tag ok">등록</span></b>';
+        html += '<b>' + (r.n ? '일일 매출 보고' : '일일보고') + ' <span class="tag ok">등록</span></b>';
         html += '<span>' + U.esc(r.at) + (r.n ? ' · ' + U.esc(r.fileName) + ' · ' + r.n + '건 ' + U.won(r.revenue || 0) : '') + (r.rate ? ' · 이익 ' + U.won(r.profit || 0) + ' (' + rateLabel(r.rate) + ')' : '') + (r.lowN ? ' · 저마진 ' + r.lowN + '건' : '') + (r.registered ? ' · 출금 결재 ' + r.registered + '건' : '') + '</span>';
         if (r.note) html += '<span style="color:var(--ink2)">' + U.esc(r.note) + '</span>';
         html += '</div></div>';
@@ -5084,7 +5084,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var at = U.nowHM();
     var k = st ? st.kpi : null;
     var parts = [];
-    parts.push('일일 매출 보고 · ' + U.todayLabel().replace('요일', ''));
+    parts.push((st ? '일일 매출 보고' : '일일보고') + ' · ' + U.todayLabel().replace('요일', ''));
     if (st) {
       parts.push('매출 ' + k.n + '건 ' + U.won(k.revenue));
       parts.push('매입원가 ' + U.won(k.cost));
