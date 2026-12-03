@@ -1786,7 +1786,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="sec"><h2>오늘 근태 · 연차 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card att-top">';
     if (U.isStaffMode()) {
-      html += '<div class="att-top-line big">🖥️ ' + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">초과 사용</span>' : '') + '</div>';
+      html += '<div class="att-top-line big">' + (APP.mode === 'delivery' ? '📱 ' : '🖥️ ') + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">초과 사용</span>' : '') + '</div>';
       html += '<div class="att-top-line sub">📱 물류·외근직은 모바일 체크, 사무직은 사내 PC 인증으로 기록합니다.</div>';
     } else {
       html += '<div class="att-top-grid">';
@@ -1809,7 +1809,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var todayDaily = APP.dailyReports && APP.dailyReports.length ? APP.dailyReports[0] : null;
     if (U.isStaffMode()) {
       todoRows.push({ ico: '📝', cls: '', title: '내 업무', sub: '진행중 ' + ts.doing + '건 · 검토요청 ' + ts.review + '건', cnt: ts.open + '건', go: 'tasks', filter: 'mine' });
-      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'blue', title: '일일보고서', sub: todayDaily ? ('일일보고 등록됨 · ' + todayDaily.at + (todayDone ? ' · 출금 결재 대기 등록 완료' : '')) : '스카이젯 명세서별조회 업로드 → 미검수 확인 → 일일 보고', cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
+      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'blue', title: '일일보고서', sub: todayDaily ? ('일일보고 등록됨 · ' + todayDaily.at + (todayDone ? ' · 출금 결재 대기 등록 완료' : '')) : (APP.mode === 'delivery' ? '일일 보고(배송 완료·특이사항) → 팀장·대표 확인' : '스카이젯 명세서별조회 업로드 → 미검수 확인 → 일일 보고'), cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
       todoRows.push({ ico: '✅', cls: 'green', title: 'KGSP 점검', sub: '1차 점검 미완료 ' + (cs.total - cs.first) + '건 · 2차 검수 미완료 ' + (cs.total - cs.second) + '건', cnt: (cs.total - cs.first) + '건', go: 'checks' });
       var myLeavePending = APP.leaves.filter(function (l) { return l.name === U.me().name && l.status === '대기'; }).length;
       todoRows.push({ ico: '🌴', cls: myLeave <= 0 ? 'red' : 'blue', title: '연차', sub: '내 신청 승인 대기 ' + myLeavePending + '건 · 잔여 ' + myLeave + '일' + (myLeave <= 0 ? ' (0일 — 사용 시 초과 경고)' : ''), cnt: myLeavePending + '건', go: 'attendance' });
@@ -1962,7 +1962,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       APP.staff.forEach(function (s) { html += personHtml(s); });
       html += '</div>';
     }
-    html += '<div class="card-foot"><span>사무직 출근은 사내 PC 인증으로 체크합니다.</span><span class="live"><i></i>실시간(샘플)</span></div>';
+    html += '<div class="card-foot"><span>' + (APP.mode === 'delivery' ? '물류·외근직은 모바일 체크(배송 출발·완료 기록)로 확인합니다.' : '사무직 출근은 사내 PC 인증으로 체크합니다.') + '</span><span class="live"><i></i>실시간(샘플)</span></div>';
     html += '</div></div>';
 
     /* ⑦ KGSP 점검·업무보고 현황 — 메뉴·홈 모두 맨 아래 */
@@ -2731,7 +2731,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var my = U.me();
     var authOk = APP.pcAuth === 'office';
     var pendingCorr = APP.corrections.filter(function (c) { return c.status === '대기' && (!U.isStaffMode() || c.name === U.me().name); }).length;
-    var zeroLeave = APP.staff.filter(function (s) { return Number(s.leave) <= 0; });
+    var zeroLeave = APP.staff.filter(function (s) { return Number(s.leave) <= 0 && (!U.isStaffMode() || s.name === my.name); });
     var myRow = APP.staff.filter(function (s) { return s.name === my.name; })[0];
     var myLeave = myRow ? Number(myRow.leave) : 0;
     var extraAll = APP.extraPay.filter(function (x) { return x.month === APP.month; });
