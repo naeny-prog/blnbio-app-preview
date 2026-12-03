@@ -925,7 +925,8 @@ svg{display:block}
 .daily-hero{background:linear-gradient(135deg,#F4F8F3,#FBFAF4);border-color:#DCE5DC}
 .dh-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dh-date{font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:-.2px}
-.dh-title{font-size:17px;font-weight:800;letter-spacing:-.5px;margin:4px 0 10px;color:var(--ink)}
+.dh-title{font-size:17px;font-weight:800;letter-spacing:-.5px;margin:4px 0 0;color:var(--ink)}
+.dh-sub{font-size:11px;font-weight:700;color:var(--ink2);margin-top:3px}
 .dh-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .dh-step{background:#fff;border:1px solid var(--line2);border-radius:11px;padding:7px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .dh-step .ds-no{font-size:9.5px;font-weight:800;color:var(--ink3)}
@@ -1017,26 +1018,15 @@ svg{display:block}
     </nav>
 
     <div class="sb-sep"></div>
-    <div class="sb-label">시스템</div>
-    <nav class="sb-nav">
-      <button type="button" class="sb-item" data-action="go" data-tab="system">
-        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 4.5h3l.6 2.2 2 1.2 2.1-.8 1.5 2.6-1.6 1.6v2.4l1.6 1.6-1.5 2.6-2.1-.8-2 1.2-.6 2.2h-3l-.6-2.2-2-1.2-2.1.8-1.5-2.6 1.6-1.6v-2.4L5.2 9.7l1.5-2.6 2.1.8 2-1.2z"/><circle cx="12" cy="12" r="2.8"/></svg></span>
-        연동·권한 안내
-      </button>
-    </nav>
-
-    <div class="sb-sep"></div>
     <div class="sb-label">화면 모드 (시안 확인용)</div>
     <div class="seg dark" role="group" aria-label="화면 모드">
       <button type="button" data-action="mode" data-mode="ceo">대표</button>
       <button type="button" data-action="mode" data-mode="manager">팀장</button>
       <button type="button" data-action="mode" data-mode="staff">사무직</button>
-      <button type="button" data-action="mode" data-mode="delivery">물류</button>
     </div>
-    <div class="sb-note">물류(배송) 모드도 같은 화면을 씁니다 · 본인 업무·일일보고 중심</div>
     <div class="sb-foot">
       <b id="sbWho">대표 · 대표 모드</b>
-      v2 시안 · 금액·건수는 모두 샘플입니다.
+      v2 시안 · 샘플 데이터
     </div>
   </aside>
 
@@ -1052,7 +1042,6 @@ svg{display:block}
           <button type="button" data-action="mode" data-mode="ceo">대표</button>
           <button type="button" data-action="mode" data-mode="manager">팀장</button>
           <button type="button" data-action="mode" data-mode="staff">사무직</button>
-          <button type="button" data-action="mode" data-mode="delivery">물류</button>
         </div>
       </div>
       <div class="mode-note" id="modeNote"></div>
@@ -1065,7 +1054,6 @@ svg{display:block}
       </div>
       <div class="desk-right">
         <span class="smp-data">샘플 데이터</span>
-        <span class="live"><i></i>시안 동작</span>
         <span class="tag" id="deskMode">대표 · 대표</span>
       </div>
     </div>
@@ -1205,10 +1193,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------- 역할 ---------- */
   var ROLES = {
-    ceo: { key: 'ceo', name: '대표', who: '대표', role: '대표', label: '대표 모드', note: '회사 전체 현황 · 입출금 내역 · 출금 결재 · 입금 기록 · 업무 배정 · 근태 최종 승인' },
-    manager: { key: 'manager', name: '팀장', who: '팀장', role: '팀장', label: '팀장 모드', note: '입출금 내역 조회 · 입금 기록·마감 · 업무 배정·검토 · 근태 수정 승인' },
-    staff: { key: 'staff', name: '대리 A', who: '대리 A', role: '사무직', label: '사무직 모드', note: '본인 업무·보고 · 일일보고(스카이젯 일일매출현황) · 출금(매입) 결재 요청 입력 · 사내 PC 출근 · 연차 신청 (입출금 전체 내역은 숨김)' },
-    delivery: { key: 'delivery', name: '물류 A', who: '물류 A', role: '물류', label: '물류(배송) 모드', note: '본인 배송 업무·보고 · 일일보고 · 모바일 출퇴근 · 연차 신청 · 실적관리·월간 보고서 열람' }
+    ceo: { key: 'ceo', name: '대표', who: '대표', role: '대표', label: '대표 모드', note: '전체 현황 · 출금 결재 승인 · 입금 기록' },
+    manager: { key: 'manager', name: '팀장', who: '팀장', role: '팀장', label: '팀장 모드', note: '입출금 조회 · 입금 기록 · 업무 검토' },
+    staff: { key: 'staff', name: '대리 A', who: '대리 A', role: '사무직', label: '사무직 모드', note: '본인 업무 · 일일보고 · 출금 결재 요청 · 연차' }
   };
   var TASK_STATUS = ['대기', '진행중', '검토요청', '완료'];
   var TASK_STATUS_CLASS = { '대기': 'wait', '진행중': 'doing', '검토요청': 'review', '완료': 'done' };
@@ -1584,8 +1571,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function me() { return ROLES[APP.mode]; }
   function isCeo() { return APP.mode === 'ceo'; }
   function canManage() { return APP.mode === 'ceo' || APP.mode === 'manager'; }
-  /* 사무직·물류(배송)처럼 '본인 업무만' 보는 직원 모드 */
-  function isStaffMode() { return APP.mode === 'staff' || APP.mode === 'delivery'; }
+  /* 사무직 = 본인 업무만 보는 직원 모드 */
+  function isStaffMode() { return APP.mode === 'staff'; }
 
   function visibleTasks() {
     if (isStaffMode()) return TASKS.filter(function (t) { return t.assignee === me().name; });
@@ -1781,11 +1768,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="hero-main">';
     html += '<div class="hero-kicker">' + U.todayLabel() + ' · 사내시스템 v2 시안</div>';
     html += '<h1 class="hero-title">' + title + '</h1>';
-    html += '<p class="hero-sub">' + sub + ' <span class="smp dk">샘플 데이터</span></p>';
+    html += '<p class="hero-sub">' + sub + '</p>';
     html += '</div>';
     html += '<div class="hero-stats">';
     heroStats.forEach(function (s) {
-      html += '<div><b>' + s[1] + ' ' + smpD() + '</b><span>' + s[0] + '</span></div>';
+      html += '<div><b>' + s[1] + '</b><span>' + s[0] + '</span></div>';
     });
     html += '</div>';
     html += '</section>';
@@ -1794,11 +1781,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     /* ⓪ 오늘 근태 · 연차 (대표 첫 화면 상단) */
     var offStaff = APP.staff.filter(function (s) { return s.cls === 'off'; });
     html += '<div class="block span-2">';
-    html += '<div class="sec"><h2>오늘 근태 · 연차 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
+    html += '<div class="sec"><h2>오늘 근태 · 연차</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card att-top">';
     if (U.isStaffMode()) {
-      html += '<div class="att-top-line big">' + (APP.mode === 'delivery' ? '📱 ' : '🖥️ ') + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">초과 사용</span>' : '') + '</div>';
-      html += '<div class="att-top-line sub">📱 물류·외근직은 모바일 체크, 사무직은 사내 PC 인증으로 기록합니다.</div>';
+      html += '<div class="att-top-line big">🖥️ ' + (APP.punch.in ? '출근 ' + APP.punch.in + ' 체크됨' : '아직 출근 체크 전') + ' · 잔여 연차 <b>' + myLeave + '일</b>' + (myLeave <= 0 ? ' <span class="tag bad">초과 사용</span>' : '') + '</div>';
     } else {
       html += '<div class="att-top-grid">';
       html += '<div class="at-cell"><b>' + ss.in + '</b><span>내근</span></div>';
@@ -1806,28 +1792,26 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '<div class="at-cell"><b>' + ss.del + '</b><span>물류·배송</span></div>';
       html += '<div class="at-cell ' + (ss.off ? 'off' : '') + '"><b>' + ss.off + '</b><span>연차</span></div>';
       html += '</div>';
-      html += '<div class="att-top-line">🌴 <b>오늘 연차</b> ' + (offStaff.length ? offStaff.map(function (s) { return s.name; }).join(' · ') : '없음') + ' <span class="smp">샘플</span></div>';
-      html += '<div class="att-top-line sub">📱 물류·외근직은 <b>모바일 근태 체크</b> 지원 · 사무직은 사내 PC 인증으로 출근 체크</div>';
+      html += '<div class="att-top-line">🌴 <b>오늘 연차</b> ' + (offStaff.length ? offStaff.map(function (s) { return s.name; }).join(' · ') : '없음') + '</div>';
     }
     html += '</div></div>';
 
     /* ① 오늘 처리해야 할 업무 */
     html += '<div class="block span-2">';
-    html += '<div class="sec"><h2>① 오늘 처리해야 할 업무 ' + smpD() + '</h2><span class="dim" style="font-size:10.5px;font-weight:700">위에서부터 순서대로</span></div>';
+    html += '<div class="sec"><h2>① 오늘 처리해야 할 업무</h2></div>';
     html += '<div class="card"><div class="todo-list">';
     var todoRows = [];
-    var todayDone = !!(APP.purchaseImport && APP.purchaseImport.registered);
     var todayDaily = APP.dailyReports && APP.dailyReports.length ? APP.dailyReports[0] : null;
     if (U.isStaffMode()) {
       todoRows.push({ ico: '📝', cls: '', title: '내 업무', sub: '진행중 ' + ts.doing + '건 · 검토요청 ' + ts.review + '건', cnt: ts.open + '건', go: 'tasks', filter: 'mine' });
-      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'blue', title: '일일보고서', sub: todayDaily ? ('일일 매출 보고 등록됨 · ' + todayDaily.at + (todayDone ? ' · 출금 결재 대기 등록 완료' : '')) : (APP.mode === 'delivery' ? '일일 보고(배송 완료·특이사항) → 팀장·대표 확인' : '스카이젯 일일매출현황 업로드 → 매출·이익 확인 → 일일 매출 보고'), cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
+      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'blue', title: '일일보고서', sub: todayDaily ? ('일일 매출 보고 등록됨 · ' + todayDaily.at) : '스카이젯 일일매출현황 업로드 → 매출·이익 확인 → 일일 매출 보고', cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
       todoRows.push({ ico: '✅', cls: 'green', title: 'KGSP 점검', sub: '1차 점검 미완료 ' + (cs.total - cs.first) + '건 · 2차 검수 미완료 ' + (cs.total - cs.second) + '건', cnt: (cs.total - cs.first) + '건', go: 'checks' });
       var myLeavePending = APP.leaves.filter(function (l) { return l.name === U.me().name && l.status === '대기'; }).length;
       todoRows.push({ ico: '🌴', cls: myLeave <= 0 ? 'red' : 'blue', title: '연차', sub: '내 신청 승인 대기 ' + myLeavePending + '건 · 잔여 ' + myLeave + '일' + (myLeave <= 0 ? ' (0일 — 사용 시 초과 경고)' : ''), cnt: myLeavePending + '건', go: 'attendance' });
       todoRows.push({ ico: '💰', cls: 'amber', title: '토요배송 수당 품의', sub: '대기 ' + extraWait.length + '건 · 합계 ' + U.won(extraWaitAmt), cnt: extraWait.length + '건', go: 'attendance' });
-      todoRows.push({ ico: APP.mode === 'delivery' ? '📱' : '🏢', cls: 'amber', title: APP.mode === 'delivery' ? '모바일 출근 체크' : '사내 PC 출근 체크', sub: APP.punch.in ? ('출근 ' + APP.punch.in + ' 기록됨') : '아직 출근 체크 전입니다', cnt: APP.punch.in ? '완료' : '미체크', go: 'attendance' });
+      todoRows.push({ ico: '🏢', cls: 'amber', title: '사내 PC 출근 체크', sub: APP.punch.in ? ('출근 ' + APP.punch.in + ' 기록됨') : '아직 출근 체크 전입니다', cnt: APP.punch.in ? '완료' : '미체크', go: 'attendance' });
     } else {
-      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'amber', title: '일일보고서', sub: todayDaily ? ('일일 매출 보고 등록 · ' + todayDaily.at + (todayDone ? ' · 출금 결재 대기 등록 완료' : '')) : '스카이젯 일일매출현황 업로드 → 매출·이익 확인 → 일일 매출 보고', cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
+      todoRows.push({ ico: '📋', cls: todayDaily ? 'green' : 'amber', title: '일일보고서', sub: todayDaily ? ('일일 매출 보고 등록 · ' + todayDaily.at) : '스카이젯 일일매출현황 업로드 → 매출·이익 확인 → 일일 매출 보고', cnt: todayDaily ? '완료' : '미작성', go: 'daily' });
       todoRows.push({ ico: '🧾', cls: 'amber', title: '결재 대기', sub: '출금(매입) 결재 요청 · 대표 승인 대기', cnt: as.pendingCount + '건', go: 'approvals' });
       todoRows.push({ ico: '🔔', cls: 'red', title: '중요 알림', sub: 'KGSP 2차 검수 미완료 ' + (cs.total - cs.second) + '건 · 미수금 30일 초과 1건', cnt: '2건', go: 'checks' });
       todoRows.push({ ico: '⏰', cls: 'red', title: '지연 업무', sub: '미완료 · 기한 지난 업무', cnt: lateCount + '건', go: 'tasks', filter: 'late' });
@@ -1842,7 +1826,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     todoRows.forEach(function (r) {
       html += '<button type="button" class="todo-row" data-action="go" data-tab="' + r.go + '" data-filter="' + (r.filter || '') + '">';
       html += '<span class="todo-ico ' + r.cls + '">' + r.ico + '</span>';
-      html += '<span class="todo-txt"><b>' + r.title + ' <span class="smp">샘플</span></b><span>' + r.sub + '</span></span>';
+      html += '<span class="todo-txt"><b>' + r.title + '</b><span>' + r.sub + '</span></span>';
       html += '<span class="num-badge">' + r.cnt + '</span><span class="chev">›</span>';
       html += '</button>';
     });
@@ -1860,17 +1844,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '</button>';
     });
     html += '</div>';
-    html += '<div class="card-foot"><span>항목을 누르면 해당 상세 화면으로 이동합니다.</span><span class="smp-data">샘플</span></div>';
     html += '</div></div>';
 
     /* ③ 회사 운영 현황 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>③ 회사 운영 현황 ' + smpD() + '</h2>';
+    html += '<div class="sec"><h2>③ 회사 운영 현황</h2>';
     html += '<button type="button" class="mini-link" data-action="go" data-tab="perf">실적관리</button>';
     html += '</div>';
     {
       var ps = U.perfSum('2026-11', '전체');
-      html += '<div class="card"><div class="card-head"><h3>11월 누적 ' + smp('샘플') + '</h3><span class="tag">SkyzMS 연동 전 · 샘플</span></div>';
+      html += '<div class="card"><div class="card-head"><h3>11월 누적</h3><span class="tag">샘플</span></div>';
       html += '<div class="tiles">';
       html += '<div class="tile"><span class="lab">1일 매출 ' + smp() + '</span><b>' + U.wonShort(ps.daily) + '</b><span class="dlt">오늘 출고 기준</span></div>';
       html += '<div class="tile"><span class="lab">11월 매출 ' + smp() + '</span><b>' + U.wonShort(ps.rev) + '</b><span class="dlt ' + (ps.dlt < 0 ? 'down' : '') + '">전월 대비 ' + (ps.dlt > 0 ? '+' : '') + ps.dlt + '%</span></div>';
@@ -1897,7 +1880,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* ④ 경영 요약 — 대출이자 · 부동채권 · 의약품 폐기 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>④ 경영 요약 ' + smpD() + '</h2><button type="button" class="mini-link" data-action="go" data-tab="report">보고서</button></div>';
+    html += '<div class="sec"><h2>④ 경영 요약</h2><button type="button" class="mini-link" data-action="go" data-tab="report">보고서</button></div>';
     {
       var mg = APP.mgmt;
       var loanPrevDlt = mg.loan.prev ? Math.round((mg.loan.total - mg.loan.prev) / mg.loan.prev * 1000) / 10 : 0;
@@ -1930,7 +1913,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* ⑤ 월간 보고서 (스카이젯 엑셀 업로드) */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>⑤ 월간 보고서 ' + smp('스카이젯 엑셀') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="report">열기</button></div>';
+    html += '<div class="sec"><h2>⑤ 월간 보고서</h2><button type="button" class="mini-link" data-action="go" data-tab="report">열기</button></div>';
     html += '<div class="card">';
     if (rptLoaded) {
       var rs = APP.reportSummary ? APP.reportSummary() : null;
@@ -1955,7 +1938,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* ⑥ 직원 근무 현황 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>⑥ 직원 근무 현황 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
+    html += '<div class="sec"><h2>⑥ 직원 근무 현황</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card">';
     var zeroShow = U.isStaffMode() ? zeroLeave.filter(function (s) { return s.name === U.me().name; }) : zeroLeave;
     if (zeroShow.length) {
@@ -1973,12 +1956,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       APP.staff.forEach(function (s) { html += personHtml(s); });
       html += '</div>';
     }
-    html += '<div class="card-foot"><span>' + (APP.mode === 'delivery' ? '물류·외근직은 모바일 체크(배송 출발·완료 기록)로 확인합니다.' : '사무직 출근은 사내 PC 인증으로 체크합니다.') + '</span><span class="live"><i></i>실시간(샘플)</span></div>';
+    html += '<div class="card-foot"><span>사무직 출근은 사내 PC 인증으로 체크합니다.</span><span class="live"><i></i>실시간(샘플)</span></div>';
     html += '</div></div>';
 
     /* ⑦ KGSP 점검·업무보고 현황 — 메뉴·홈 모두 맨 아래 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>⑦ KGSP 점검 및 업무보고 현황 ' + smp('샘플') + '</h2><button type="button" class="mini-link" data-action="go" data-tab="checks">점검·보고</button></div>';
+    html += '<div class="sec"><h2>⑦ KGSP 점검 및 업무보고 현황</h2><button type="button" class="mini-link" data-action="go" data-tab="checks">점검·보고</button></div>';
     html += '<div class="card">';
     html += '<div class="prog-row"><span>1차 점검 (담당자)</span><b>' + cs.first + ' / ' + cs.total + ' ' + smp() + '</b></div>';
     html += '<div class="bar"><i style="width:' + U.pct(cs.first, cs.total) + '%"></i></div>';
@@ -1995,7 +1978,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
     html += '</div></div>';
 
-    html += '<div class="block span-2"><div class="notice" style="margin-top:0">이 화면의 금액·건수·병원명·품목명은 모두 <b>가상의 샘플 데이터</b>입니다. 실제 개인정보나 실제 거래처·거래 내역은 포함하지 않았습니다.</div></div>';
+    html += '<div class="block span-2"><div class="notice" style="margin-top:0">금액·건수·병원명·품목명은 모두 <b>가상의 샘플 데이터</b>입니다. 실제 개인정보나 거래 내역은 없습니다.</div></div>';
 
     return html;
   };
@@ -2006,75 +1989,63 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------- 결재 ---------- */
   window.ViewApprovals = function () {
-    var as = U.approvalStats();
-    var list = APP.approvals.slice();
-    if (U.isStaffMode()) list = list.filter(function (a) { return a.requester === U.me().name; });
+    var all = APP.approvals.slice();
+    if (U.isStaffMode()) all = all.filter(function (a) { return a.requester === U.me().name; });
     var f = APP.apFilter;
+    var list = all.slice();
     if (f === '출금' || f === '입금') list = list.filter(function (a) { return a.type === f; });
     else if (f === 'pending') list = list.filter(function (a) { return a.status === 'pending'; });
     else if (f === 'held') list = list.filter(function (a) { return a.status === 'held'; });
     else if (f === 'approved') list = list.filter(function (a) { return a.status === 'approved'; });
 
     function countFor(k) {
-      var base = APP.approvals;
-      if (U.isStaffMode()) base = base.filter(function (a) { return a.requester === U.me().name; });
-      if (k === 'all') return base.length;
-      if (k === '출금' || k === '입금') return base.filter(function (a) { return a.type === k; }).length;
-      return base.filter(function (a) { return a.status === k; }).length;
+      if (k === 'all') return all.length;
+      if (k === '출금' || k === '입금') return all.filter(function (a) { return a.type === k; }).length;
+      return all.filter(function (a) { return a.status === k; }).length;
     }
+    var pendN = countFor('pending');
+    var pendAmt = all.reduce(function (s, a) { return a.status === 'pending' ? s + a.amount : s; }, 0);
 
     var html = '<div class="subtabs only-mobile" style="margin-bottom:10px">' +
-      '<button type="button" class="on" data-action="go" data-tab="approvals">결재 <span class="n">' + as.pendingCount + '</span></button>' +
+      '<button type="button" class="on" data-action="go" data-tab="approvals">결재 <span class="n">' + pendN + '</span></button>' +
       '<button type="button" data-action="go" data-tab="daily">일일보고서</button>' +
       '<button type="button" data-action="go" data-tab="tasks">업무지시·보고</button>' +
-      '<button type="button" data-action="go" data-tab="checks">점검·보고</button>' +
       '</div>';
 
-    /* 오늘 매출 엑셀은 `일일보고서` 탭으로 이동했습니다. */
-    html += '<button type="button" class="apx-linkcard" data-action="go" data-tab="daily">';
-    html += '<span class="fico" style="width:24px;height:24px;border-radius:8px">📊</span>';
-    html += '<span class="alc-txt"><b>일일보고서에서 오늘 매출 엑셀을 올립니다</b><span>스카이젯 일일매출현황 업로드 → 매출·이익 확인 → 일일 매출 보고 → 출금 결재 연계</span></span>';
-    html += '<span class="chev">›</span></button>';
-
+    /* 결재 대기 요약 */
     html += '<div class="sum-card">';
-    html += '<div class="lab">결재 대기 <span class="smp dk">샘플 데이터</span></div>';
-    html += '<div class="big">' + U.won(as.pendingAmount) + '</div>';
-    html += '<div class="sum-line"><span>대기 <i>' + as.pendingCount + '건</i></span><span>승인 <i>' + as.approvedCount + '건</i></span><span>보류 <i>' + as.heldCount + '건</i></span><span>전체 <i>' + as.total + '건</i></span></div>';
+    html += '<div class="lab">결재 대기</div>';
+    html += '<div class="big">' + U.won(pendAmt) + '</div>';
+    html += '<div class="sum-line"><span>대기 <i>' + pendN + '건</i></span><span>승인 <i>' + countFor('approved') + '건</i></span><span>보류 <i>' + countFor('held') + '건</i></span><span>전체 <i>' + all.length + '건</i></span></div>';
     html += '</div>';
 
-    /* 출금(승인)과 입금(기록) 구분 — 상단 빠른 등록 */
+    /* 빠른 등록 */
     html += '<div class="ap-quick">';
-    if (APP.mode === 'delivery') {
-      html += '<button type="button" class="qbtn out locked" disabled><b>🔒 출금 결재 요청</b><span>사무직·팀장·대표가 올립니다</span></button>';
-    } else {
-      html += '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인 필요</span></button>';
-    }
+    html += '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인</span></button>';
     if (U.canManage()) {
-      html += '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 승인 없이 바로 반영</span></button>';
+      html += '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 바로 반영</span></button>';
     } else {
-      html += '<button type="button" class="qbtn in locked" disabled><b>🔒 오늘 입금 기록</b><span>팀장·대표만 기록할 수 있습니다</span></button>';
+      html += '<button type="button" class="qbtn in locked" disabled><b>🔒 오늘 입금 기록</b><span>팀장·대표만</span></button>';
     }
     html += '</div>';
 
-    html += '<div class="round-strip">';
-    APP.rounds.forEach(function (r) {
-      var base = APP.approvals.filter(function (a) { return a.round === r.key; });
-      if (U.isStaffMode()) base = base.filter(function (a) { return a.requester === U.me().name; });
-      var pend = base.filter(function (a) { return a.status === 'pending'; }).length;
-      html += '<div class="round-cell ' + (pend ? 'has' : '') + '">';
-      html += '<div class="rc-top"><b>' + r.label + ' 회차</b><span class="rc-cut">마감 ' + r.cut + '</span></div>';
-      html += '<div class="rc-sub">' + r.note + ' · ' + base.length + '건 <span class="' + (pend ? 'rc-pend' : 'dim') + '">대기 ' + pend + '</span></div>';
-      html += '</div>';
+    /* 결재 목록 */
+    html += '<div class="chips" style="margin-top:2px">';
+    [['all', '전체'], ['출금', '출금(매입)'], ['pending', '대기'], ['held', '보류'], ['approved', '완료']].forEach(function (c) {
+      html += '<button type="button" class="chip ' + (f === c[0] ? 'on' : '') + '" data-action="ap-filter" data-filter="' + c[0] + '">' + c[1] + '<span class="cnt">' + countFor(c[0]) + '</span></button>';
     });
     html += '</div>';
-    html += '<div class="lock-note" style="margin-top:8px"><span>🗂️ <b>출금(매입) 결재</b>는 <b>하루 2회</b>만 접수합니다. 1차 마감 09:50 · 2차 마감 13:50까지 등록해 주세요. <b>입금</b>은 승인 없이 기록하고 2차 마감 전에 정리합니다. (2026-11-30 확정)</span></div>';
+    if (!list.length) {
+      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:600;padding:22px">해당하는 결재 요청이 없습니다.</div>';
+    }
+    list.forEach(function (a) { html += approvalCard(a); });
 
-    /* 오늘 입출금 내역 — 대표·팀장 전용 */
-    html += '<div class="card" style="margin-top:10px">';
-    html += '<div class="card-head"><h3>오늘 입출금 내역 ' + smp() + '</h3><span class="head-act"><span class="tag">자금일보 대체</span>' +
-      (U.isStaffMode() ? '' : '<button type="button" class="mini-link" data-action="new-deposit">＋ 오늘 입금 기록</button>') + '</span></div>';
+    /* 오늘 입출금 내역 — 대표·팀장 */
+    html += '<div class="card" style="margin-top:12px">';
+    html += '<div class="card-head"><h3>오늘 입출금 내역</h3>' +
+      (U.isStaffMode() ? '' : '<button type="button" class="mini-link" data-action="new-deposit">＋ 입금 기록</button>') + '</div>';
     if (U.isStaffMode()) {
-      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 <b>대표·팀장 전용</b>입니다.<br>' + (APP.mode === 'delivery' ? '물류(배송)는 <b>본인 결재 요청 확인</b>만 할 수 있습니다.' : '사무직은 <b>출금(매입) 결재 요청 입력</b>만 할 수 있고, 입금 기록은 팀장·대표가 합니다.') + '</span></div>';
+      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 대표·팀장만 볼 수 있습니다.</span></div>';
     } else {
       var outSum = 0, outN = 0;
       APP.approvals.forEach(function (a) {
@@ -2082,8 +2053,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       var ds = U.depositStats();
       html += '<div class="io-grid">';
-      html += '<div class="io-cell out"><span class="io-k">출금 (매입 · 승인 필요)</span><b>' + U.won(outSum) + '</b><span class="io-s">' + outN + '건 · 1차 10:00 결재</span></div>';
-      html += '<div class="io-cell in"><span class="io-k">입금 (수금 · 기록)</span><b>' + U.won(ds.amount) + '</b><span class="io-s">' + ds.count + '건 · 팀장·대표 기록</span></div>';
+      html += '<div class="io-cell out"><span class="io-k">출금 (매입)</span><b>' + U.won(outSum) + '</b><span class="io-s">' + outN + '건 · 승인 필요</span></div>';
+      html += '<div class="io-cell in"><span class="io-k">입금 (수금)</span><b>' + U.won(ds.amount) + '</b><span class="io-s">' + ds.count + '건 · 기록</span></div>';
       html += '</div>';
       html += '<div class="io-net"><span>차액 (입금 − 출금)</span><b class="' + (ds.amount - outSum < 0 ? 'neg' : '') + '">' + U.won(ds.amount - outSum) + '</b></div>';
       html += '<div class="io-list">';
@@ -2108,37 +2079,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       });
       html += '</div>';
       html += '<div class="card-foot"><span>출금은 결재 요청 합계, 입금은 팀장·대표가 기록한 오늘 입금 합계입니다.</span><span class="smp">샘플</span></div>';
-    }
-    html += '</div>';
-
-    html += '<div class="chips" style="margin-top:12px">';
-    [['all', '전체'], ['출금', '출금(매입)'], ['pending', '대기'], ['held', '보류'], ['approved', '완료']].forEach(function (c) {
-      html += '<button type="button" class="chip ' + (f === c[0] ? 'on' : '') + '" data-action="ap-filter" data-filter="' + c[0] + '">' + c[1] + '<span class="cnt">' + countFor(c[0]) + '</span></button>';
-    });
-    html += '</div>';
-
-    if (U.isStaffMode()) {
-      html += '<div class="lock-note"><span>👤 본인이 올린 결재 요청만 보입니다. ' + (APP.mode === 'delivery' ? '<b>출금 결재 요청</b>은 사무직·팀장·대표가 올립니다.' : '<b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.') + '</span></div>';
-    } else if (APP.mode === 'manager') {
-      html += '<div class="lock-note">🔎 팀장은 검토 의견을 남길 수 있습니다. <b>최종 승인은 대표</b>가 합니다.</div>';
-    } else {
-      html += '<div class="lock-note">✅ 대표는 승인·보류를 결정할 수 있습니다. 결정은 즉시 반영됩니다.</div>';
-    }
-
-    html += '<div style="margin-top:10px">';
-    if (!list.length) {
-      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:600;padding:22px">해당하는 결재 요청이 없습니다.</div>';
-    }
-    list.forEach(function (a) { html += approvalCard(a); });
-    html += '</div>';
-
-    html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>출금 결재 요청 ' + smp() + '</h3><span class="tag">시안 동작</span></div>';
-    if (APP.mode === 'delivery') {
-      html += '<p class="notice" style="margin:0">물류(배송)는 <b>출금 결재를 올리지 않습니다</b>. 배송 관련 비용은 사무직·팀장에게 전달해 주세요.</p>';
-    } else {
-      html += '<p class="notice" style="margin:0 0 10px">' + (U.isStaffMode() ? '<b>출금(매입) 결재 요청</b>을 올리면 대표 결재 화면에 표시됩니다.' : '출금(매입) 결재를 올리면 대표 승인 후 처리됩니다. 입금은 위의 <b>＋ 오늘 입금 기록</b>으로 바로 기록합니다.') + ' (시안 · 새로고침하면 사라집니다)</p>';
-      html += '<button type="button" class="btn primary wide" data-action="new-approval">＋ 출금 결재 요청</button>';
     }
     html += '</div>';
 
@@ -2729,7 +2669,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 })();
 
 /* =========================================================
-   5) 근태·연차 (GPS 제거 · 사내 PC 인증) · 연동·권한 안내
+   5) 근태·연차 (GPS 제거 · 사내 PC 인증)
    ========================================================= */
 (function () {
   'use strict';
@@ -2757,15 +2697,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="col">';
 
     html += '<div class="card auth-card">';
-    html += '<div class="card-head"><h3>' + (APP.mode === 'delivery' ? '📱 출퇴근 — 물류(배송) 모바일 체크 ' : '🖥️ 출퇴근 인증 — 사무직 ') + smp('시안') + '</h3><span class="tag">GPS 미사용</span></div>';
-    if (APP.mode === 'delivery') {
-      html += '<div style="font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.55"><b>물류·배송직은 모바일에서 출퇴근 체크</b>합니다. 위치 상시 추적 대신 <b>배송 출발·완료 기록</b>으로 확인합니다.</div>';
-      html += '<ul style="margin:8px 0 0;padding-left:16px;font-size:11px;color:var(--ink2);font-weight:600;line-height:1.6">';
-      html += '<li>출근: 배송 출발 체크 (모바일)</li><li>퇴근: 막차 배송 완료 후 체크</li><li>수당: 토요배송·추가근무는 품의서로 결재</li>';
-      html += '</ul>';
-      html += '<div class="pc-note">🔐 시안에서는 안내만 표시합니다. 사무직은 사내 PC 인증으로 체크합니다.</div>';
-      html += '</div>';
-    } else {
+    html += '<div class="card-head"><h3>🖥️ 출퇴근 인증</h3><span class="tag">GPS 미사용</span></div>';
     html += '<div style="font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.55">사무직 출근은 <b>회사 PC</b>에서 체크합니다. 회사 밖에서 임의로 출근 체크하지 못하도록 아래 3가지를 함께 확인합니다.</div>';
     html += '<ul style="margin:8px 0 0;padding-left:16px;font-size:11px;color:var(--ink2);font-weight:600;line-height:1.6">';
     html += '<li>사내 <b>지정 PC 등록</b> (기기 ID)</li>';
@@ -2783,10 +2715,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     html += '<div class="pc-note">🔐 시안 확인용 시뮬레이션 버튼입니다. 실제로는 지정 PC·사내 IP가 아니면 버튼이 잠깁니다.</div>';
     html += '</div>';
-    }
 
     /* clock — PC 전용 */
-    if (APP.mode !== 'delivery') {
     html += '<div class="card clock-card only-pc">';
     html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + my.who + '</span></div>';
     html += '<div class="clock" id="liveClock">' + U.nowHMS() + '</div>';
@@ -2805,12 +2735,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '<div class="pc-note">출근 버튼을 누르면 사내 PC 인증 후 기록됩니다. (시안)</div>';
     }
     html += '</div>';
-    }
 
     /* 모바일 안내 */
     html += '<div class="card only-mobile">';
-    html += '<div class="card-head"><h3>🏢 사무직은 사내 PC · 물류는 모바일 체크</h3></div>';
-    html += '<p class="desc" style="background:#FAF9F2"><b>사무직</b>은 사내 PC 인증으로 출근 체크하고, <b>물류·외근직</b>은 <b>모바일에서 출퇴근 체크</b>할 수 있습니다.<br>근태 현황 조회와 <b>연차 신청</b>은 이 화면에서 그대로 할 수 있습니다.</p>';
+    html += '<div class="card-head"><h3>🏢 사내 PC 출근 체크</h3></div>';
+    html += '<p class="desc" style="background:#FAF9F2"><b>사무직</b>은 사내 PC 인증으로 출근 체크합니다. 근태 현황 조회와 <b>연차 신청</b>은 이 화면에서 할 수 있습니다.</p>';
     html += '<div class="auth-state ' + (authOk ? 'ok' : 'bad') + '"><span class="ai">' + (authOk ? '🏢' : '🌐') + '</span><span><b>' + (authOk ? '사내 PC 인증 상태 양호' : '외부 네트워크 — 출근 체크 차단') + '</b><span>' + (authOk ? APP.pcDevice + ' (샘플)' : '사내 네트워크가 아닙니다.') + '</span></span></div>';
     html += '<div class="pc-note">모바일 화면에서는 출근 버튼 대신 이 안내가 표시됩니다.</div>';
     html += '</div>';
@@ -2906,7 +2835,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       html += '</div></div>';
     });
-    html += '<div class="notice">토요배송·추가근무 품의서를 그대로 옮긴 형식입니다. 승인하면 <b>급여 반영 대상</b>으로 표시되고, 반려되면 사유를 남길 수 있습니다. 단가·금액은 샘플입니다.</div>';
+    html += '<div class="notice">토요배송·추가근무 품의서 형식입니다. 승인하면 <b>급여 반영 대상</b>으로 표시됩니다.</div>';
     html += '</div>';
 
     /* 연차 */
@@ -2941,26 +2870,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       html += '</div>';
     });
     html += '</div>';
-    html += '<div class="notice">연차 신청은 모든 역할에서 동작합니다. 승인 버튼은 팀장·대표에게만 표시되고, 잔여 0일이면 자동으로 경고와 <b>초과 사용</b> 표시가 붙습니다.</div>';
-    html += '</div>';
-
-    /* 배송직 정책 */
-    html += '<div class="card policy-card">';
-    html += '<div class="pc-title">🚚 물류·외근직 근태 정책 <span class="tag ok">모바일 체크 지원</span></div>';
-    html += '<div style="font-size:11.5px;color:var(--ink2);font-weight:600;line-height:1.55;margin-top:6px">물류 A·B는 사무실에 붙어 있지 않아 <b>모바일 출퇴근 체크</b>를 지원합니다.</div>';
-    html += '<ul>';
-    html += '<li>출퇴근: <b>모바일(웹·앱) 체크</b> · 사내 PC 인증 불필요</li>';
-    html += '<li>위치 대신 <b>배송 출발·완료 기록</b>으로 확인 (GPS 상시 추적 없음)</li>';
-    html += '<li>업무: 배송 일정·배송 완료 확인 중심</li>';
-    html += '<li>승인: 물류 담당 확인 후 팀장 승인 · 토요배송 수당은 품의서로 결재</li>';
-    html += '</ul>';
-    html += '<div class="card-foot"><span>시안에서는 안내만 표시 · 정책 확정 후 상세 화면 추가</span><span class="smp">샘플</span></div>';
+    html += '<div class="notice">연차 신청은 모든 역할에서 동작합니다. 승인 버튼은 팀장·대표에게만 표시되고, 잔여 0일이면 <b>초과 사용</b> 표시가 붙습니다.</div>';
     html += '</div>';
 
     html += '</div>'; /* /col B */
     html += '</div>';
 
-    html += '<div class="notice">GPS 상시 추적은 <b>이 시안에서 넣지 않았습니다</b>. 사무직은 사내 PC 인증, 물류·외근직은 모바일 체크(출발·완료 기록)로 처리합니다. 근무 시간·연차는 샘플입니다.</div>';
+    html += '<div class="notice">근무 시간·연차는 샘플입니다.</div>';
     return html;
   };
 
@@ -3047,78 +2963,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     return html;
   };
 
-  /* ---------- 연동·권한 안내 ---------- */
-  window.ViewSystem = function () {
-    var html = '';
-    html += '<div class="card">';
-    html += '<div class="card-head"><h3>스카이젯(SkyzMS) 연동 구조(안) ' + smp('설계안') + '</h3><span class="tag warn">실제 연동 없음</span></div>';
-    html += '<div class="flow">';
-    html += '<div class="flow-box src"><div class="fb-k">기존 시스템</div><div class="fb-v">SkyzMS (스카이젯)</div><div class="fb-s">출금(매입) · 입금(수금) · 재고 · 미수금 원장 데이터</div></div>';
-    html += '<div class="flow-arrow"><i></i><span>① 엑셀 내보내기·배치 (1단계)</span><span>② API 연계 (2단계)</span></div>';
-    html += '<div class="flow-box"><div class="fb-k">연계 계층</div><div class="fb-v">사내앱 데이터 계층</div><div class="fb-s">PC·모바일이 <b>같은 데이터</b>를 조회·기록 (반응형 웹 + 공통 DB/API)</div></div>';
-    html += '<div class="flow-arrow"><i></i><span>권한에 따라 조회 범위 분리</span></div>';
-    html += '<div class="flow-box"><div class="fb-k">사내앱</div><div class="fb-v">결재 · 업무지시·보고 · 월간 보고서(엑셀 변환) · KGSP 점검 · 병원별 실적 · 근태</div><div class="fb-s">승인·검토·이력은 사내앱에, 금액 원장은 SkyzMS에 유지</div></div>';
-    html += '</div>';
-    html += '<div class="notice" style="margin-top:11px">이번 v2 시안은 SkyzMS와 실제로 연동하지 않습니다. 다만 <b>월간 보고서</b> 화면은 스카이젯에서 내려받은 엑셀(.xlsx/.xls/.csv)을 <b>브라우저에서 바로 읽어</b> 보고서로 변환합니다(파일은 서버로 전송되지 않음). 금액·병원명은 모두 샘플입니다.</div>';
-    html += '</div>';
-
-    html += '<div class="card">';
-    html += '<div class="card-head"><h3>연계 방식 검토 ' + smp('안') + '</h3></div>';
-    html += '<div class="tbl-wrap"><table class="mini-tbl" style="min-width:420px">';
-    html += '<thead><tr><th>구분</th><th>1단계 · 엑셀/배치</th><th>2단계 · API</th></tr></thead><tbody>';
-    html += '<tr><td>속도</td><td><b>하루 2회 결재 회차</b>(1차 10:00 / 2차 14:00)에 맞춰 배치</td><td>실시간 또는 5~10분 주기</td></tr>';
-    html += '<tr><td>개발 난이도</td><td>낮음 (파일 업로드·검증)</td><td>중간 (인증·스키마 협의)</td></tr>';
-    html += '<tr><td>리스크</td><td>수동 업로드 누락</td><td>SkyzMS 측 API 제공 여부 확인 필요</td></tr>';
-    html += '<tr><td>권장</td><td><b>먼저 적용</b></td><td>안정화 후 확장</td></tr>';
-    html += '</tbody></table></div>';
-    html += '<div class="notice"><b>공통 설계 원칙</b><br>· 원장(매입·매출·재고·미수금)은 SkyzMS를 기준으로 유지하고, 사내앱은 <b>출금(매입)·입금(수금)</b> 결재만 다룹니다<br>· 사내앱은 결재·업무·점검·실적 검토 레이어<br>· 중복 방지 키: 병원 + 품목 + 월 (+ 전표번호)<br>· 실패 시 재처리 로그·담당자 알림<br>· 개인정보 최소 수집(직원 이름·근태만, 고객 정보 없음)</div>';
-    html += '</div>';
-
-    html += '<div class="card">';
-    html += '<div class="card-head"><h3>역할별 권한 설계 ' + smp('시안') + '</h3><span class="tag">로그인 + DB 권한(RLS)</span></div>';
-    html += '<div class="matrix-wrap"><table class="matrix">';
-    html += '<thead><tr><th>영역</th><th>대표</th><th>팀장</th><th>사무직</th><th>물류·외근</th></tr></thead><tbody>';
-    var rowsM = [
-      ['회사 전체 매출·자금', 'yes', 'lim', 'no', 'no'],
-      ['일일보고서 (스카이젯 일일매출현황)', 'yes', 'yes', 'yes', 'lim'],
-      ['실적 조회 (도매·CSO·요양기관)', 'yes', 'yes', 'yes', 'yes'],
-      ['실적 입력·검토 요청', 'yes', 'yes', 'yes', 'no'],
-      ['실적 확정', 'yes', 'no', 'no', 'no'],
-      ['출금(매입) 결재 요청 입력', 'yes', 'yes', 'yes', 'no'],
-      ['오늘 입출금 내역 조회', 'yes', 'yes', 'no', 'no'],
-      ['입금 기록 (승인 없이 기록)', 'yes', 'yes', 'no', 'no'],
-      ['결재 승인', 'yes', 'no', 'no', 'no'],
-      ['월간 보고서 (엑셀 변환)', 'yes', 'yes', 'yes', 'yes'],
-      ['업무 배정·검토', 'yes', 'yes', 'no', 'no'],
-      ['본인 업무 상태·보고', 'yes', 'yes', 'yes', 'yes'],
-      ['근태 수정 승인', 'yes', 'yes', 'no', 'no'],
-      ['연차 신청', 'yes', 'yes', 'yes', 'yes'],
-      ['스카이젯 연동 설정', 'yes', 'no', 'no', 'no']
-    ];
-    rowsM.forEach(function (r) {
-      html += '<tr><td>' + r[0] + '</td>';
-      for (var i = 1; i < 5; i++) {
-        var v = r[i];
-        var v2 = (v === 'lim') ? '제한' : v;
-        html += '<td class="' + (v === 'yes' ? 'yes' : (v === 'no' ? 'no' : 'lim')) + '">' + (v === 'yes' ? '✓' : (v === 'no' ? '—' : v2)) + '</td>';
-      }
-      html += '</tr>';
-    });
-    html += '</tbody></table></div>';
-    html += '<div class="notice">실제 운영에서는 <b>로그인 계정</b>과 <b>DB 행 수준 권한(RLS)</b>으로 분리합니다. 화면에서 숨기는 것과 별개로 서버에서 다시 차단합니다.<br>· 대표: 전체 + 승인 최종<br>· 팀장: 실적·업무·근태 승인 (자금 잔고 제한)<br>· 사무직: 본인 업무·일일보고·출근·연차·<b>출금(매입) 결재 요청</b> + 실적·월간 보고서 열람 (입출금 전체 내역·타인 급여 숨김)<br>· 물류·외근: 모바일 근태 체크 · 일일보고(본인 보고) · 배송 완료 기록 + 실적·<b>월간 보고서 열람</b></div>';
-    html += '</div>';
-
-    html += '<div class="card">';
-    html += '<div class="card-head"><h3>데이터·개인정보 주의</h3><span class="tag bad">중요</span></div>';
-    html += '<ul style="margin:0;padding-left:16px;font-size:11.5px;color:var(--ink2);font-weight:600;line-height:1.7">';
-    html += '<li>이 시안에는 실제 개인정보·실제 거래처·실제 거래 데이터가 없습니다.</li>';
-    html += '<li>병원명·품목명·금액은 모두 가상의 샘플이며 화면에 <b>샘플</b> 배지로 표시했습니다.</li>';
-    html += '<li>실제 도입 시 직원 개인정보는 최소 수집, 급여·자금 정보는 대표 전용으로 분리합니다.</li>';
-    html += '<li>파일 첨부는 시안에서 이름·용량만 표시하고 실제 업로드하지 않습니다.</li>';
-    html += '</ul>';
-    html += '</div>';
-    return html;
-  };
 })();
 
 /* =========================================================
@@ -4115,399 +3959,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 })();
 
 /* =========================================================
-   8) 일일보고서 · 오늘 매입 엑셀 올리기 (스카이젯 명세서별조회)
-   - 올린 파일은 이 브라우저 안에서만 읽습니다. 서버 전송·저장 없음.
-   - 공개 저장소이므로 실제 거래처명·직원 이름은 소스에 넣지 않습니다.
-   - 파싱 결과는 메모리에만 두고, 새로고침하면 사라집니다(시안).
-   ========================================================= */
-(function () {
-  'use strict';
-  var U = APP.util;
-
-  /* 스카이젯 명세서별조회 헤더 → 내부 키 */
-  var COLS = {
-    date: ['명세서일자'],
-    seq: ['순번'],
-    count: ['건수'],
-    code: ['코드'],
-    vendor: ['매입처명'],
-    kind: ['매입구분'],
-    warehouse: ['창고명'],
-    supply: ['공급가액'],
-    tax: ['세액'],
-    total: ['합계금액', '합계'],
-    insp: ['검수'],
-    bank: ['통장발행'],
-    reg: ['등록자'],
-    memo: ['비고']
-  };
-
-  function txt(v) { return String(v == null ? '' : v).trim(); }
-  function norm(s) { return String(s == null ? '' : s).replace(/\s/g, ''); }
-  function numOf(v) {
-    if (typeof v === 'number') return isFinite(v) ? v : 0;
-    var s = String(v == null ? '' : v).replace(/[,\s원₩]/g, '');
-    if (!s) return 0;
-    var neg = /^\(.*\)$/.test(s) || s.charAt(0) === '-';
-    s = s.replace(/[()\-]/g, '');
-    var n = Number(s);
-    if (!isFinite(n)) return 0;
-    return neg ? -n : n;
-  }
-  function yn(v) {
-    var s = norm(v).toUpperCase();
-    if (s === 'Y' || s === 'YES' || s === 'O' || s === '1') return 'Y';
-    if (s === 'N' || s === 'NO' || s === 'X' || s === '0') return 'N';
-    return s ? s : '-';
-  }
-  function isNormalBuy(kind) { return norm(kind) === '매입'; }
-  function pad2(n) { return Number(n) < 10 ? '0' + Number(n) : '' + Number(n); }
-  /* 명세서일자: 엑셀 날짜 일련번호·문자열 모두 YYYY-MM-DD로 */
-  function dateOf(v) {
-    if (typeof v === 'number' && isFinite(v) && v > 20000) {
-      var d = (window.XLSX && XLSX.SSF && XLSX.SSF.parse_date_code) ? XLSX.SSF.parse_date_code(v) : null;
-      if (d) return d.y + '-' + pad2(d.m) + '-' + pad2(d.d);
-    }
-    var s = txt(v);
-    var m = s.match(/(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})/);
-    if (m) return m[1] + '-' + pad2(m[2]) + '-' + pad2(m[3]);
-    return s;
-  }
-  function kindCls(kind) {
-    var k = norm(kind);
-    if (k === '매입') return '';
-    if (k.indexOf('반품') >= 0) return 'rt';
-    if (k.indexOf('이동') >= 0) return 'mv';
-    if (k.indexOf('폐기') >= 0) return 'rt';
-    return 'etc';
-  }
-
-  /* ---------- 파싱 ---------- */
-  function sheetRows(ws) {
-    return XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-  }
-  function findHeaderRow(aoa) {
-    for (var i = 0; i < Math.min(aoa.length, 40); i++) {
-      var line = (aoa[i] || []).map(norm);
-      if (line.indexOf('매입처명') >= 0 && line.indexOf('합계금액') >= 0) return i;
-    }
-    return -1;
-  }
-  function colIndex(headerLine, aliases) {
-    var line = headerLine.map(norm);
-    for (var a = 0; a < aliases.length; a++) {
-      var j = line.indexOf(aliases[a]);
-      if (j >= 0) return j;
-    }
-    return -1;
-  }
-
-  function parseWorkbook(wb, fileName, size) {
-    var names = (wb && wb.SheetNames) || [];
-    if (!names.length) throw new Error('시트가 없는 파일입니다.');
-    var pick = null;
-    for (var i = 0; i < names.length; i++) {
-      var aoa = sheetRows(wb.Sheets[names[i]]);
-      var h = findHeaderRow(aoa);
-      if (h >= 0) { pick = { sheet: names[i], aoa: aoa, h: h }; break; }
-    }
-    if (!pick) throw new Error('‘매입처명·합계금액’ 머리글을 찾지 못했습니다. 스카이젯 명세서별조회 파일인지 확인해 주세요.');
-
-    var head = pick.aoa[pick.h] || [];
-    var ix = {};
-    Object.keys(COLS).forEach(function (k) { ix[k] = colIndex(head, COLS[k]); });
-    if (ix.vendor < 0 || ix.total < 0) throw new Error('필수 열(매입처명·합계금액)을 찾지 못했습니다.');
-
-    var rows = [], sumRow = null;
-    for (var r = pick.h + 1; r < pick.aoa.length; r++) {
-      var a = pick.aoa[r] || [];
-      var vendor = txt(ix.vendor >= 0 ? a[ix.vendor] : '');
-      var cell = function (k) { return ix[k] >= 0 ? a[ix[k]] : ''; };
-      if (!vendor) continue;
-      if (norm(vendor).indexOf('합계') >= 0) {
-        sumRow = { supply: numOf(cell('supply')), tax: numOf(cell('tax')), total: numOf(cell('total')) };
-        continue; /* 마지막 합계 행은 개별 건에서 제외 */
-      }
-      rows.push({
-        date: dateOf(cell('date')),
-        seq: txt(cell('seq')),
-        count: numOf(cell('count')),
-        code: txt(cell('code')),
-        vendor: vendor,
-        kind: txt(cell('kind')),
-        warehouse: txt(cell('warehouse')),
-        supply: numOf(cell('supply')),
-        tax: numOf(cell('tax')),
-        total: numOf(cell('total')),
-        insp: yn(cell('insp')),
-        bank: yn(cell('bank')),
-        reg: txt(cell('reg')),
-        memo: txt(cell('memo'))
-      });
-    }
-    if (!rows.length) throw new Error('매입 건을 찾지 못했습니다. (합계 행만 있는 파일)');
-
-    var k = {
-      n: rows.length, sum: 0, supply: 0, tax: 0,
-      normalN: 0, normalSum: 0, etcN: 0, etcSum: 0,
-      noInsp: 0, noBank: 0, warehouses: 0
-    };
-    var wh = {}, dates = [];
-    rows.forEach(function (x) {
-      k.sum += x.total; k.supply += x.supply; k.tax += x.tax;
-      if (isNormalBuy(x.kind)) { k.normalN++; k.normalSum += x.total; }
-      else { k.etcN++; k.etcSum += x.total; }
-      if (x.insp === 'N') k.noInsp++;
-      if (x.bank === 'N') k.noBank++;
-      if (x.warehouse) wh[x.warehouse] = 1;
-      if (x.date && dates.indexOf(x.date) < 0) dates.push(x.date);
-    });
-    k.warehouses = Object.keys(wh).length;
-    dates.sort();
-    /* 파일 합계 행과 계산값이 다르면 계산값을 쓰고 차이를 기록 */
-    k.sumRowDiff = sumRow ? Math.round(k.sum - sumRow.total) : 0;
-
-    return {
-      source: 'file',
-      fileName: fileName,
-      size: size || 0,
-      sheet: pick.sheet,
-      at: U.nowHM(),
-      rows: rows,
-      kpi: k,
-      dateFrom: dates[0] || '',
-      dateTo: dates[dates.length - 1] || '',
-      registered: null
-    };
-  }
-
-  /* ---------- 파일 읽기 ---------- */
-  function readFile(file) {
-    if (!file) return;
-    var name = file.name || '업로드';
-    var ext = (name.split('.').pop() || '').toLowerCase();
-    if (['xls', 'xlsx', 'csv'].indexOf(ext) < 0) {
-      APP.toast('엑셀 파일(.xls/.xlsx/.csv)만 올릴 수 있습니다: ' + name);
-      return;
-    }
-    if (!window.XLSX) { APP.toast('엑셀 라이브러리를 불러오지 못했습니다.'); return; }
-    if (file.size > 20 * 1024 * 1024) { APP.toast('20MB 이하 파일만 올릴 수 있습니다.'); return; }
-
-    var fr = new FileReader();
-    fr.onload = function () {
-      try {
-        var st;
-        if (ext === 'csv') {
-          var buf = new Uint8Array(fr.result);
-          try {
-            st = parseWorkbook(XLSX.read(new TextDecoder('utf-8').decode(buf), { type: 'string', cellDates: false }), name, file.size);
-          } catch (e1) {
-            st = parseWorkbook(XLSX.read(new TextDecoder('euc-kr').decode(buf), { type: 'string', cellDates: false }), name, file.size);
-          }
-        } else {
-          st = parseWorkbook(XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false }), name, file.size);
-        }
-        APP.purchaseImport = st;
-        APP.render();
-        APP.toast(name + ' · 매입 ' + st.kpi.n + '건 · 순합계 ' + U.won(st.kpi.sum) + ' (브라우저에서만 처리)');
-      } catch (err) {
-        APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
-      }
-    };
-    fr.onerror = function () { APP.toast('파일을 읽지 못했습니다.'); };
-    fr.readAsArrayBuffer(file);
-  }
-
-  /* ---------- 결재 대기 목록 등록 ---------- */
-  function currentRound() {
-    return new Date().getHours() < 12 ? '10:00' : '14:00';
-  }
-  function registerPending() {
-    var st = APP.purchaseImport;
-    if (!st || !st.rows) return;
-    if (st.registered) { APP.toast('이미 결재 대기로 등록한 파일입니다.'); return; }
-    var targets = st.rows.filter(function (x) { return isNormalBuy(x.kind); });
-    if (!targets.length) { APP.toast('일반 매입 건이 없습니다. 반품·폐기이동은 상계라 등록하지 않습니다.'); return; }
-
-    var round = currentRound();
-    var made = 0, sum = 0, dup = 0;
-    targets.slice().reverse().forEach(function (x) {
-      var src = 'xls:' + x.date + ':' + x.seq + ':' + x.code;
-      var exists = APP.approvals.some(function (a) { return a.src === src && a.requester === U.me().name; });
-      if (exists) { dup++; return; }
-      APP.approvals.unshift({
-        id: 'ax' + Date.now() + '_' + (made + 1),
-        src: src,
-        round: round,
-        type: '출금',
-        requester: U.me().name,
-        vendor: x.vendor,
-        amount: x.total,
-        reason: '스카이젯 명세서별조회 ' + (x.date || '') + ' · 순번 ' + (x.seq || '-') + ' · ' + (x.count || 0) + '건'
-          + (x.warehouse ? ' · ' + x.warehouse : '')
-          + (x.insp === 'N' ? ' · 미검수(검수 N)' : ''),
-        status: 'pending',
-        by: '',
-        at: ''
-      });
-      made++; sum += x.total;
-    });
-    st.registered = { at: U.nowHM(), n: made, sum: sum, dup: dup };
-    APP.apFilter = 'pending';
-    APP.render();
-    APP.toast(made
-      ? '일반 매입 ' + made + '건 · ' + U.won(sum) + '을 출금 결재 대기로 등록했습니다. (시안)'
-      : '이미 등록된 건입니다. 새로 올린 파일이면 다시 확인해 주세요.');
-  }
-
-  /* ---------- 화면 조각 ---------- */
-  function tile(lab, val, sub, tone, cls) {
-    return '<div class="tile' + (cls ? ' ' + cls : '') + '"><span class="lab">' + lab + '</span>'
-      + '<b' + (tone === 'danger' ? ' class="red"' : '') + '>' + val + '</b>'
-      + '<span class="dlt' + (tone === 'down' ? ' down' : '') + '">' + sub + '</span></div>';
-  }
-  function badge(text, cls) { return '<span class="apx-b' + (cls ? ' ' + cls : '') + '">' + U.esc(text || '-') + '</span>'; }
-  function ynBadge(v) {
-    if (v === 'Y') return badge('Y', 'ok');
-    if (v === 'N') return badge('N', 'no');
-    return badge(v, 'etc');
-  }
-
-  function resultHtml(st) {
-    var k = st.kpi;
-    var html = '';
-    html += '<div class="rpt-file-row" style="margin-top:10px">';
-    html += '<span class="fico" style="width:22px;height:22px;border-radius:7px">📄</span>';
-    html += '<span class="rpt-file-name">' + U.esc(st.fileName) + '</span>';
-    html += '<span class="tag ok">읽기 완료</span>';
-    html += '<button type="button" class="mini-link" data-action="apx-clear" style="margin-left:auto">지우기</button>';
-    html += '</div>';
-    html += '<div class="apx-meta">시트 ' + U.esc(st.sheet) + ' · ' + U.fmtSize(st.size) + ' · ' + U.esc(st.at) + ' 올림'
-      + (st.dateFrom ? ' · 명세서일자 ' + U.esc(st.dateFrom) + (st.dateTo && st.dateTo !== st.dateFrom ? '~' + U.esc(st.dateTo) : '') : '')
-      + ' · 합계 행은 개별 건에서 제외</div>';
-
-    html += '<div class="tiles tiles-3" style="margin-top:10px">';
-    html += tile('전체 건수', k.n + '건', '순합계 ' + U.won(k.sum));
-    html += tile('일반 매입', U.won(k.normalSum), k.normalN + '건 · 출금 결재 대상');
-    html += tile('반품·폐기이동', U.won(k.etcSum), k.etcN + '건 · 상계 처리');
-    html += tile('미검수 (검수 N)', k.noInsp + '건', k.noInsp ? '검수 확인 필요' : '모두 검수 완료', k.noInsp ? 'down' : '', k.noInsp ? 'apx-alert' : '');
-    html += tile('통장발행 N', k.noBank + '건', k.noBank ? '통장 미발행' : '모두 발행', '');
-    html += '</div>';
-
-    if (k.sumRowDiff && Math.abs(k.sumRowDiff) >= 1) {
-      html += '<p class="notice" style="margin:10px 0 0">⚠️ 파일 합계 행과 계산값이 ' + U.won(k.sumRowDiff) + ' 다릅니다. 계산값(개별 건 합)을 표시합니다.</p>';
-    }
-
-    html += '<div class="tbl-wrap apx-tbl-wrap">';
-    html += '<table class="rpt-tbl apx-tbl"><thead><tr>';
-    html += '<th>매입처명</th><th>구분</th><th>창고</th><th class="num">공급가액</th><th class="num">세액</th><th class="num">합계금액</th><th>검수</th><th>통장</th><th>등록자</th>';
-    html += '</tr></thead><tbody>';
-    st.rows.forEach(function (x) {
-      html += '<tr class="' + (x.insp === 'N' ? 'row-danger' : '') + '">';
-      html += '<td>' + U.esc(x.vendor) + '</td>';
-      html += '<td>' + badge(x.kind, kindCls(x.kind)) + '</td>';
-      html += '<td>' + U.esc(x.warehouse || '-') + '</td>';
-      html += '<td class="num">' + U.num(x.supply) + '</td>';
-      html += '<td class="num">' + U.num(x.tax) + '</td>';
-      html += '<td class="num"><b>' + U.num(x.total) + '</b></td>';
-      html += '<td>' + ynBadge(x.insp) + '</td>';
-      html += '<td>' + ynBadge(x.bank) + '</td>';
-      html += '<td class="dim">' + U.esc(x.reg || '-') + '</td>';
-      html += '</tr>';
-    });
-    html += '</tbody><tfoot><tr>';
-    html += '<td>합계 · ' + k.n + '건</td><td></td><td></td>';
-    html += '<td class="num">' + U.num(k.supply) + '</td><td class="num">' + U.num(k.tax) + '</td><td class="num">' + U.num(k.sum) + '</td>';
-    html += '<td colspan="3"></td>';
-    html += '</tr></tfoot></table></div>';
-
-    if (st.registered) {
-      html += '<div class="rpt-file-row" style="margin-top:10px;background:#F2FBF6;border-color:#CBEFDD">✅ <b>결재 대기로 등록 완료</b> · 일반 매입 ' + st.registered.n + '건 · ' + U.won(st.registered.sum) + ' · ' + U.esc(st.registered.at)
-        + (st.registered.dup ? ' · 이미 등록된 ' + st.registered.dup + '건 제외' : '') + '</div>';
-      html += '<button type="button" class="btn line wide" style="margin-top:8px" data-action="apx-goto">결재 대기 목록에서 보기</button>';
-    } else {
-      html += '<button type="button" class="btn primary wide" style="margin-top:10px" data-action="apx-register"'
-        + (k.normalN ? '' : ' disabled') + '>＋ 결재 대기 목록으로 등록 · 일반 매입 ' + k.normalN + '건 ' + U.won(k.normalSum) + '</button>';
-      html += '<p class="notice" style="margin:8px 0 0">일반 <b>매입</b>만 출금 결재로 올립니다. 반품·폐기이동(' + k.etcN + '건 · ' + U.won(k.etcSum) + ')은 상계라 등록하지 않습니다.'
-        + (k.noInsp ? ' <b>미검수 ' + k.noInsp + '건</b>은 검수 확인 후 등록하는 것이 좋습니다.' : '') + '</p>';
-    }
-    html += '<div class="rpt-privacy">🔒 표시한 금액은 올린 파일을 <b>이 브라우저에서 계산한 값</b>입니다. 서버로 보내거나 저장하지 않으며, 새로고침하면 사라집니다(시안).</div>';
-    return html;
-  }
-
-  window.PurchaseImportCard = function () {
-    var st = APP.purchaseImport;
-    var html = '<div class="card apx-card" id="apxCard">';
-    html += '<div class="card-head"><h3>오늘 매입 엑셀 올리기 <span class="smp">스카이젯 명세서별조회</span></h3>';
-    html += '<span class="head-act"><span class="tag">대표·팀장·사무직 공용</span></span></div>';
-    html += '<label class="drop-zone compact" id="apxZone">';
-    html += '<span class="dz-ico">📥</span>';
-    html += '<span class="dz-txt"><b>오늘 매입 엑셀 올리기 (스카이젯 명세서별조회)</b>';
-    html += '<span>클릭해서 파일 선택 · 여기로 끌어다 놓기 · .xls / .xlsx / .csv</span></span>';
-    html += '<input type="file" id="apxFile" accept=".xls,.xlsx,.csv">';
-    html += '</label>';
-    html += '<div class="rpt-privacy">🔒 올린 파일은 <b>이 브라우저 안에서만</b> 읽고 서버로 보내지 않습니다.</div>';
-    html += '<p class="notice" style="margin:8px 0 0">🧾 여기서는 <b>명세서별조회(매입)</b>만 읽습니다. <b>일일매출현황(매출·이익)</b>은 화면 맨 위 <b>「오늘 매출 엑셀 올리기」</b>에서 올립니다.</p>';
-    if (!st) {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 <b>구매관리 → 명세서별조회</b>에서 받은 엑셀을 그대로 올리면 <b>건수·순합계·미검수·통장발행</b>을 자동으로 계산해 보여 줍니다.<br>올린 파일은 내 브라우저에서만 열리고, 앱 서버로 전송되지 않습니다.</p>';
-    } else {
-      html += resultHtml(st);
-    }
-    html += '</div>';
-    return html;
-  };
-
-  /* ---------- 마운트 · 이벤트 ---------- */
-  window.mountApprovalsXls = function () {
-    var zone = document.getElementById('apxZone');
-    if (zone) {
-      zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('drag'); });
-      zone.addEventListener('dragleave', function () { zone.classList.remove('drag'); });
-      zone.addEventListener('drop', function (e) {
-        e.preventDefault();
-        zone.classList.remove('drag');
-        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) readFile(f);
-      });
-    }
-    var input = document.getElementById('apxFile');
-    if (input) {
-      input.addEventListener('change', function () {
-        if (input.files && input.files[0]) readFile(input.files[0]);
-        input.value = '';
-      });
-    }
-  };
-
-  document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-action]');
-    if (!t) return;
-    var action = t.getAttribute('data-action');
-    if (action.indexOf('apx-') !== 0) return;
-    if (action === 'apx-pick') {
-      var input = document.getElementById('apxFile');
-      if (input) input.click();
-      return;
-    }
-    if (action === 'apx-clear') {
-      APP.purchaseImport = null;
-      APP.render();
-      APP.toast('올린 매입 엑셀을 지웠습니다.');
-      return;
-    }
-    if (action === 'apx-register') { registerPending(); return; }
-    if (action === 'apx-goto') {
-      APP.apFilter = 'pending';
-      APP.go('approvals');
-      APP.toast('결재 화면의 대기 목록으로 이동했습니다.');
-      return;
-    }
-  });
-
-  APP.purchaseImport = null;
-})();
-
-/* =========================================================
    10) 일일보고서 · 오늘 매출 엑셀 올리기 (스카이젯 일일매출현황 · 명세별 집계조회)
    - 사무직·팀장·대표가 매일 퇴근 전 올리는 매출 파일을 브라우저 안에서만 읽습니다.
    - 공개 저장소이므로 실제 거래처명·직원 이름은 소스에 넣지 않습니다.
@@ -4839,8 +4290,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
     html += '<div class="apx-meta">시트 ' + U.esc(st.sheet) + ' · ' + U.fmtSize(st.size) + ' · ' + U.esc(st.at) + ' 올림'
       + ' · 명세서일자 ' + U.esc(dateLabel(st))
-      + (deliveryLabel(st) ? ' · ' + deliveryLabel(st) : '')
-      + ' · 합계 행은 개별 건에서 제외</div>';
+      + (deliveryLabel(st) ? ' · ' + deliveryLabel(st) : '') + '</div>';
 
     html += kpiTiles(st);
 
@@ -4858,24 +4308,23 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
     html += tab === 'rows' ? detailTable(st) : vendorTable(st);
 
-    html += '<div class="rpt-privacy">🔒 표시한 금액은 올린 파일을 <b>이 브라우저에서 계산한 값</b>입니다. 서버로 보내거나 저장하지 않으며, 새로고침하면 사라집니다(시안).</div>';
+    html += '<div class="rpt-privacy">🔒 파일은 브라우저에서만 읽습니다 · 서버 전송·저장 없음</div>';
     return html;
   }
 
   window.SalesImportCard = function () {
     var st = APP.salesImport;
     var html = '<div class="card apx-card" id="slsCard">';
-    html += '<div class="card-head"><h3>오늘 매출 엑셀 올리기 <span class="smp">스카이젯 일일매출현황</span></h3>';
-    html += '<span class="head-act"><span class="tag">대표·팀장·사무직 공용</span></span></div>';
+    html += '<div class="card-head"><h3>오늘 매출 엑셀 올리기 <span class="smp">일일매출현황</span></h3></div>';
     html += '<label class="drop-zone" id="slsZone">';
     html += '<span class="dz-ico">📊</span>';
     html += '<span class="dz-txt"><b>일일매출현황 (명세별 집계조회) · .xls / .xlsx / .csv</b>';
     html += '<span>클릭해서 파일 선택 · 여기로 끌어다 놓기 · 매일 퇴근 전 1회 올립니다</span></span>';
     html += '<input type="file" id="slsFile" accept=".xls,.xlsx,.csv">';
     html += '</label>';
-    html += '<div class="rpt-privacy">🔒 올린 파일은 이 브라우저 안에서만 읽고 서버로 보내지 않습니다.</div>';
+    html += '<div class="rpt-privacy">🔒 파일은 브라우저에서만 읽습니다 · 서버 전송·저장 없음</div>';
     if (!st) {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 <b>일일매출현황 → 명세별 집계조회</b>로 받은 엑셀을 그대로 올리면 <b>건수·총 매출·매입원가·이익금액·평균 이익률</b>을 자동으로 계산하고, <b>이익률 10% 미만</b> 건을 저마진으로 표시합니다.<br>거래처명은 올린 파일에서만 읽어 화면에 보여 주고, 앱 서버로 전송되거나 저장되지 않습니다.</p>';
+      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 <b>일일매출현황 → 명세별 집계조회</b> 엑셀을 올리면 <b>매출·매입원가·이익·이익률</b>을 자동 계산하고, <b>이익률 10% 미만</b> 건을 표시합니다.</p>';
     } else {
       html += resultHtml(st);
     }
@@ -4928,9 +4377,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 })();
 
 /* =========================================================
-   9) 일일보고서 — 오늘 매출 엑셀(스카이젯 일일매출현황) 업로드 · 일일 매출 보고 · 결재 연계
+   9) 일일보고서 — 오늘 매출 엑셀(스카이젯 일일매출현황) 업로드 · 일일 매출 보고
    - 매출 파일 파싱은 app10(SalesImportCard)을 그대로 씁니다.
-   - 매입 엑셀(명세서별조회)은 하단 접힘 카드로 남겨 두고, 필요할 때만 씁니다.
    ========================================================= */
 (function () {
   'use strict';
@@ -4939,128 +4387,64 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   APP.dailyReports = APP.dailyReports || [];
   APP.dailyNote = APP.dailyNote || '';
 
-  function smp(t) { return '<span class="smp">' + (t || '샘플') + '</span>'; }
-
-  function canUpload() {
-    return U.canManage() || APP.mode === 'staff';
-  }
-
   function dailyStatus(st, last) {
-    if (last) return { key: 'done', label: '일일 보고 완료', cls: 'ok' };
-    if (!st) return { key: 'none', label: '미작성', cls: 'bad' };
-    return { key: 'parsed', label: '매출 확인 완료 · 보고 전', cls: 'warn' };
+    if (last) return { label: '일일 보고 완료', cls: 'ok' };
+    if (!st) return { label: '미작성', cls: 'bad' };
+    return { label: '매출 확인 완료 · 보고 전', cls: 'warn' };
   }
 
   function rateLabel(r) { return String(Math.round(Number(r) * 100) / 100) + '%'; }
 
   window.ViewDaily = function () {
-    var st = canUpload() ? APP.salesImport : null;
-    var k = st ? st.kpi : null;
-    var pur = canUpload() ? APP.purchaseImport : null;
-    var reg = pur && pur.registered;
+    var st = APP.salesImport;
     var last = APP.dailyReports.length ? APP.dailyReports[0] : null;
     var ds = dailyStatus(st, last);
-    var myPending = APP.approvals.filter(function (a) {
+    var apPending = APP.approvals.filter(function (a) {
       return a.status === 'pending' && (!U.isStaffMode() || a.requester === U.me().name);
     }).length;
     var html = '';
 
     html += '<div class="subtabs only-mobile">' +
       '<button type="button" class="on" data-action="go" data-tab="daily">일일보고서</button>' +
-      '<button type="button" data-action="go" data-tab="approvals">결재 <span class="n">' + myPending + '</span></button>' +
+      '<button type="button" data-action="go" data-tab="approvals">결재 <span class="n">' + apPending + '</span></button>' +
       '<button type="button" data-action="go" data-tab="tasks">업무지시·보고</button>' +
       '</div>';
 
     /* ---- 오늘 상태 ---- */
     html += '<div class="card daily-hero">';
     html += '<div class="dh-top"><span class="dh-date">' + U.todayLabel() + '</span><span class="tag ' + ds.cls + '">' + ds.label + '</span></div>';
-    html += '<div class="dh-title">' + (canUpload() ? '오늘 매출 · 일일보고' : '오늘 일일보고') + ' <span class="smp">퇴근 전 제출</span></div>';
-    html += '<div class="dh-steps' + (canUpload() ? '' : ' two') + '">';
-    var steps = canUpload()
-      ? [
-        ['①', '매출 엑셀 업로드', st ? '완료' : '대기', !!st],
-        ['②', '매출·이익 확인', st ? (k.lowN ? '저마진 ' + k.lowN + '건' : '이상 없음') : '대기', !!st],
-        ['③', '일일 보고 등록', last ? '등록 ' + last.at : '대기', !!last],
-        ['④', '출금 결재 대기', reg ? reg.n + '건 등록' : '대기', !!reg]
-      ]
-      : [
-        ['①', '일일 보고 작성', last ? '등록 ' + last.at : '대기', !!last],
-        ['②', '팀장·대표 확인', last ? '전달됨' : '대기', !!last]
-      ];
-    steps.forEach(function (s) {
-      html += '<div class="dh-step ' + (s[3] ? 'on' : '') + '"><span class="ds-no">' + s[0] + '</span><b>' + s[1] + '</b><span class="ds-st">' + s[2] + '</span></div>';
-    });
-    html += '</div>';
-    html += '<div class="notice" style="margin:9px 0 0">' + (canUpload()
-      ? '스카이젯 <b>일일매출현황 → 명세별 집계조회</b>에서 받은 엑셀을 그대로 올리면 <b>매출·매입원가·이익·이익률</b>을 자동 계산하고, 10% 미만 저마진 건을 표시합니다. 올린 파일은 내 브라우저에서만 열립니다.'
-      : '물류(배송)는 <b>일일 보고(배송 완료·특이사항)</b>만 등록합니다. 매출 엑셀 업로드는 사무직·팀장·대표가 합니다.') + '</div>';
+    html += '<div class="dh-title">오늘 매출 · 일일보고</div>';
+    if (last) {
+      html += '<div class="dh-sub">' + U.esc(last.at) + ' 등록' + (last.n ? ' · 매출 ' + last.n + '건 ' + U.won(last.revenue) + ' · 이익률 ' + rateLabel(last.rate) : '') + '</div>';
+    }
     html += '</div>';
 
     /* ---- 오늘 매출 엑셀 (메인) ---- */
-    if (canUpload() && window.SalesImportCard) html += SalesImportCard();
+    if (window.SalesImportCard) html += SalesImportCard();
 
     /* ---- 일일 보고 등록 ---- */
     html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>' + (canUpload() ? '일일 매출 보고 등록 ' : '일일 보고 등록 (배송 완료·특이사항) ') + smp('시안') + '</h3><span class="tag">' + (U.me().name === U.me().role ? U.me().role + ' 모드' : U.me().name + ' ' + U.me().role) + '</span></div>';
-    if (st && canUpload()) {
-      html += '<div class="io-grid" style="margin-bottom:9px">';
-      html += '<div class="io-cell in"><span class="io-k">매출 (실합계금액)</span><b>' + U.num(k.revenue) + '원</b><span class="io-s">' + k.n + '건 · ' + U.esc(st.dateFrom || '') + '</span></div>';
-      html += '<div class="io-cell out"><span class="io-k">매입원가 · 이익</span><b>' + U.num(k.profit) + '원</b><span class="io-s">원가 ' + U.num(k.cost) + '원 · 이익률 ' + rateLabel(k.rate) + '</span></div>';
-      html += '</div>';
-      if (k.lowN) {
-        html += '<div class="rpt-warnbar" style="margin:0 0 9px">⚠️ 저마진 <b>' + k.lowN + '건</b> · ' + U.num(k.lowRevenue) + '원 — 보고에 함께 적어 주세요.</div>';
-      }
-    } else if (canUpload()) {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed">엑셀을 올리면 <b>건수·매출·매입원가·이익·이익률</b>이 자동으로 채워집니다. 파일 없이도 특이사항만 먼저 적어 둘 수 있습니다.</p>';
-    } else {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed">오늘 배송 완료 건수·특이사항(지연·파손·부재 등)을 적어 주세요.</p>';
-    }
+    html += '<div class="card-head"><h3>일일 보고 등록</h3></div>';
     html += '<div class="form">';
-    html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="' + (canUpload() ? '예: 택배 1건 지연 · 저마진 3건은 단가 확인 필요 · 특이 거래처 없음' : '예: 오전 배송 3건 완료 · 1건 부재로 재배송 예정 · 파손 없음') + '">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
-    html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && k && canUpload() ? ' · 매출 ' + k.n + '건 ' + U.won(k.revenue) : '') + '</button>';
-    html += '<p class="notice" style="margin:0">' + (canUpload()
-      ? '등록하면 <b>점검·보고 → 업무보고</b> 게시판에 <b>일일 매출 보고</b>로 올라가고, 팀장·대표가 확인합니다. ' + (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '매입 엑셀을 올렸다면 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.')
-      : '등록하면 <b>점검·보고 → 업무보고</b> 게시판에 <b>오늘 일일 보고</b>로 올라가고, 팀장·대표가 확인합니다. 배송 완료 건수·지연·파손 같은 특이사항을 적어 주세요.') + ' (시안)</p>';
+    html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="예: 저마진 3건은 단가 확인 필요 · 특이 거래처 없음">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
+    html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && st.kpi ? ' · 매출 ' + st.kpi.n + '건 ' + U.won(st.kpi.revenue) : '') + '</button>';
+    html += '<p class="notice" style="margin:0">등록하면 <b>KGSP 점검·보고 → 업무보고</b> 게시판에 일일 매출 보고로 올라갑니다.</p>';
     html += '</div>';
     html += '</div>';
 
-    /* ---- 결재 연계 ---- */
-    html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>출금 결재 연계 ' + smp() + '</h3><span class="tag ' + (myPending ? 'warn' : 'ok') + '">대기 ' + myPending + '건</span></div>';
-    html += '<div class="io-grid">';
-    html += '<div class="io-cell out"><span class="io-k">출금 결재 대기</span><b>' + myPending + '건</b><span class="io-s">대표 승인 대기</span></div>';
-    html += '<div class="io-cell in"><span class="io-k">오늘 올린 매출 파일</span><b>' + (st && canUpload() ? U.esc(st.fileName).slice(0, 16) + (st.fileName.length > 16 ? '…' : '') : (canUpload() ? '—' : '물류 미해당')) + '</b><span class="io-s">' + (st && canUpload() ? U.esc(st.at) + ' 올림' : (canUpload() ? '아직 업로드 전' : '매출 엑셀은 사무직·팀장·대표')) + '</span></div>';
-    html += '</div>';
-    html += '<div class="rpt-quick" style="margin-top:10px">';
-    html += '<button type="button" class="btn line" data-action="go" data-tab="approvals">결재 화면 열기</button>';
-    html += '<button type="button" class="btn line" data-action="go" data-tab="checks">업무보고 보기</button>';
-    html += '</div>';
-    html += '<div class="card-foot"><span>출금(매입) 결재는 하루 2회 · 1차 마감 09:50 / 2차 마감 13:50</span><span class="smp">샘플</span></div>';
-    html += '</div>';
-
-    /* ---- 매입 엑셀 (보조 · 접힘) ---- */
-    if (canUpload() && window.PurchaseImportCard) {
-      html += '<details class="opt-fold"' + (pur ? ' open' : '') + '>';
-      html += '<summary><span>일자별 매입 엑셀 (스카이젯 명세서별조회)</span><span class="dim">매일 필요 없음 · 필요할 때만</span></summary>';
-      html += '<div class="opt-fold-body">' + PurchaseImportCard() + '</div>';
-      html += '</details>';
-    }
-
-    /* ---- 오늘 제출 이력 ---- */
-    html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>일일보고 이력 ' + smp() + '</h3><span class="tag">' + APP.dailyReports.length + '건</span></div>';
-    if (!APP.dailyReports.length) {
-      html += '<div class="notice" style="margin:0">' + (canUpload() ? '아직 등록한 일일보고가 없습니다. 매출 엑셀을 올리고 <b>일일 보고 등록</b>을 눌러 주세요.' : '아직 등록한 일일보고가 없습니다. 특이사항을 적고 <b>일일 보고 등록</b>을 눌러 주세요.') + '</div>';
-    } else {
+    /* ---- 등록 이력 (있을 때만) ---- */
+    if (APP.dailyReports.length) {
+      html += '<div class="card" style="margin-top:12px">';
+      html += '<div class="card-head"><h3>최근 등록</h3><span class="tag">' + APP.dailyReports.length + '건</span></div>';
       APP.dailyReports.slice(0, 5).forEach(function (r) {
         html += '<div class="ret-row"><div class="ret-main">';
         html += '<b>' + (r.n ? '일일 매출 보고' : '일일보고') + ' <span class="tag ok">등록</span></b>';
-        html += '<span>' + U.esc(r.at) + (r.n ? ' · ' + U.esc(r.fileName) + ' · ' + r.n + '건 ' + U.won(r.revenue || 0) : '') + (r.rate ? ' · 이익 ' + U.won(r.profit || 0) + ' (' + rateLabel(r.rate) + ')' : '') + (r.lowN ? ' · 저마진 ' + r.lowN + '건' : '') + (r.registered ? ' · 출금 결재 ' + r.registered + '건' : '') + '</span>';
+        html += '<span>' + U.esc(r.at) + (r.n ? ' · ' + U.esc(r.fileName) + ' · ' + r.n + '건 ' + U.won(r.revenue || 0) : '') + (r.rate ? ' · 이익 ' + U.won(r.profit || 0) + ' (' + rateLabel(r.rate) + ')' : '') + (r.lowN ? ' · 저마진 ' + r.lowN + '건' : '') + '</span>';
         if (r.note) html += '<span style="color:var(--ink2)">' + U.esc(r.note) + '</span>';
         html += '</div></div>';
       });
+      html += '</div>';
     }
-    html += '</div>';
 
     return html;
   };
@@ -5068,17 +4452,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------- 마운트 (업로드 존 + 보고 초안 유지) ---------- */
   window.mountDaily = function () {
     if (window.mountSalesCard) window.mountSalesCard();
-    if (window.mountApprovalsXls) window.mountApprovalsXls();
     var ta = document.getElementById('dailyNote');
     if (ta) ta.value = APP.dailyNote || '';
   };
 
   /* ---------- 일일 보고 등록 ---------- */
   function submitDaily() {
-    var st = canUpload() ? APP.salesImport : null;
+    var st = APP.salesImport;
     var note = String(APP.dailyNote || '').trim();
     if (!st && !note) {
-      APP.toast(canUpload() ? '먼저 일일매출현황 엑셀을 올리거나, 특이사항을 적어 주세요.' : '특이사항을 적어 주세요.');
+      APP.toast('먼저 일일매출현황 엑셀을 올리거나, 특이사항을 적어 주세요.');
       return;
     }
     var at = U.nowHM();
@@ -5090,7 +4473,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       parts.push('매입원가 ' + U.won(k.cost));
       parts.push('이익 ' + U.won(k.profit) + ' (' + rateLabel(k.rate) + ')');
       if (k.lowN) parts.push('저마진(10% 미만) ' + k.lowN + '건 ' + U.won(k.lowRevenue));
-      if (st.registered) parts.push('출금 결재 대기 ' + st.registered.n + '건 등록');
     }
     if (note) parts.push('특이사항: ' + note);
 
@@ -5102,11 +4484,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       at: at, fileName: st ? st.fileName : '파일 없이 등록',
       n: k ? k.n : 0, revenue: k ? k.revenue : 0, cost: k ? k.cost : 0,
       profit: k ? k.profit : 0, rate: k ? k.rate : 0, lowN: k ? k.lowN : 0,
-      note: note, registered: (st && st.registered) ? st.registered.n : 0
+      note: note
     });
     APP.dailyNote = '';
     APP.render();
-    APP.toast(st ? '일일 매출 보고를 등록했습니다. 업무보고 게시판에 올라갑니다. (시안)' : '일일보고를 등록했습니다. 업무보고 게시판에 올라갑니다. (시안)');
+    APP.toast(st ? '일일 매출 보고를 등록했습니다. 업무보고 게시판에 올라갑니다.' : '일일보고를 등록했습니다. 업무보고 게시판에 올라갑니다.');
   }
 
   document.addEventListener('click', function (e) {
@@ -5124,15 +4506,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   var U = APP.util;
   function el(id) { return document.getElementById(id); }
   var TITLES = {
-    home: { title: '홈', sub: '오늘 처리할 업무 → 우선 업무 → 운영·경영 요약 → 월간 보고 → 근무 → 점검 순서' },
-    daily: { title: '일일보고서', sub: '스카이젯 일일매출현황 업로드 → 매출·매입원가·이익 확인 → 일일 매출 보고 등록 → 출금 결재 연계 (매일 퇴근 전)' },
-    approvals: { title: '결재', sub: '출금(매입) 결재 승인 · 입금 기록 (하루 2회 · 1차 10:00 / 2차 14:00)' },
-    tasks: { title: '업무지시·보고', sub: '업무 배정 · 진행 상태 · 결과 보고 · 이력' },
-    checks: { title: 'KGSP 점검·보고', sub: '점검 체크리스트와 업무보고' },
-    perf: { title: '실적관리', sub: '도매 · CSO · 요양기관 / 9·10·11월 비교 · 1일 매출·당월 누적·미수금' },
-    report: { title: '월간 보고서', sub: '스카이젯 엑셀 업로드 → 수금·채권·실적 보고서로 자동 변환' },
-    attendance: { title: '근태·연차', sub: '사내 PC 인증 · 물류 모바일 체크 · 토요배송 수당 품의 · 근태 정정 · 연차' },
-    system: { title: '연동·권한 안내', sub: '스카이젯(SkyzMS) 연동 구조(안)와 역할별 권한' }
+    home: { title: '홈', sub: '오늘 할 일 · 회사 현황' },
+    daily: { title: '일일보고서', sub: '오늘 매출 엑셀 업로드 → 매출·이익 확인 → 일일 보고 등록' },
+    approvals: { title: '결재', sub: '출금(매입) 결재 · 오늘 입금 기록' },
+    tasks: { title: '업무지시·보고', sub: '업무 배정 · 진행 · 결과 보고' },
+    checks: { title: 'KGSP 점검·보고', sub: '오늘 점검 체크리스트 · 업무보고' },
+    perf: { title: '실적관리', sub: '도매 · CSO · 요양기관 최근 3개월' },
+    report: { title: '월간 보고서', sub: '스카이젯 엑셀 업로드 → 수금·채권 보고서' },
+    attendance: { title: '근태·연차', sub: '출퇴근 인증 · 근태 정정 · 토요배송 수당 · 연차' }
   };
   var VIEW_CLASS = {
     home: 'view two-col',
@@ -5142,8 +4523,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     checks: 'view wide',
     perf: 'view wide',
     report: 'view wide',
-    attendance: 'view wide',
-    system: 'view narrow'
+    attendance: 'view wide'
   };
 
   function toast(msg) {
@@ -5224,7 +4604,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     else if (v === 'perf') html = ViewPerf();
     else if (v === 'report') html = ViewReport();
     else if (v === 'attendance') html = ViewAttendance();
-    else if (v === 'system') html = ViewSystem();
     var host = el('view');
     host.className = VIEW_CLASS[v] || 'view';
     host.innerHTML = html;
@@ -5232,7 +4611,6 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     updateCalc();
     if (v === 'report' && window.mountReport) window.mountReport();
     if (v === 'daily') { if (window.mountDaily) window.mountDaily(); }
-    if (v === 'approvals' && window.mountApprovalsXls) window.mountApprovalsXls();
   }
 
   function go(tab, opts) {
