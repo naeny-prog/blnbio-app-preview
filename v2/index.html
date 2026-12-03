@@ -1680,8 +1680,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   'use strict';
   var U = APP.util;
 
-  function smp(t) { return '<span class="smp">' + (t || '샘플') + '</span>'; }
-  function smpD() { return '<span class="smp-data">샘플 데이터</span>'; }
+  function smp() { return ''; } /* 개별 '샘플' 배지 제거 — 화면 상단 '샘플 데이터' 표시로 통일 */
   function rxLabel(k) {
     var p = String(k || '').split('-');
     return p.length > 1 ? Number(p[1]) + '월' : String(k || '');
