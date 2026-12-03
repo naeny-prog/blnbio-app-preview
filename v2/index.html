@@ -4515,8 +4515,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function dailyStatus(st, last) {
-    if (!st) return { key: 'none', label: '미작성', cls: 'bad' };
     if (last) return { key: 'done', label: '일일 보고 완료', cls: 'ok' };
+    if (!st) return { key: 'none', label: '미작성', cls: 'bad' };
     if (st.registered) return { key: 'registered', label: '출금 결재 등록 · 보고 전', cls: 'warn' };
     return { key: 'parsed', label: '엑셀 확인 완료 · 보고 전', cls: 'warn' };
   }
@@ -4616,7 +4616,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       APP.dailyReports.slice(0, 5).forEach(function (r) {
         html += '<div class="ret-row"><div class="ret-main">';
         html += '<b>일일보고 <span class="tag ok">등록</span></b>';
-        html += '<span>' + U.esc(r.at) + ' · ' + U.esc(r.fileName) + ' · 매입 ' + r.n + '건 ' + U.won(r.sum) + (r.noInsp ? ' · 미검수 ' + r.noInsp + '건' : '') + (r.registered ? ' · 출금 결재 ' + r.registered + '건' : '') + '</span>';
+        html += '<span>' + U.esc(r.at) + (r.n ? ' · ' + U.esc(r.fileName) + ' · 매입 ' + r.n + '건 ' + U.won(r.sum) : '') + (r.noInsp ? ' · 미검수 ' + r.noInsp + '건' : '') + (r.registered ? ' · 출금 결재 ' + r.registered + '건' : '') + '</span>';
         if (r.note) html += '<span style="color:var(--ink2)">' + U.esc(r.note) + '</span>';
         html += '</div></div>';
       });
