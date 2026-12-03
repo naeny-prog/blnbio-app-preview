@@ -943,6 +943,8 @@ svg{display:block}
 .apx-linkcard .alc-txt span{font-size:10px;font-weight:700;color:var(--ink3);line-height:1.4}
 .apx-linkcard .chev{margin-left:auto;color:var(--ink3);font-size:15px;font-weight:800}
 
+.dh-steps.two{grid-template-columns:1fr 1fr}
+
 </style>
 </head>
 <body>
@@ -2031,7 +2033,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* 출금(승인)과 입금(기록) 구분 — 상단 빠른 등록 */
     html += '<div class="ap-quick">';
-    html += '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인 필요</span></button>';
+    if (APP.mode === 'delivery') {
+      html += '<button type="button" class="qbtn out locked" disabled><b>🔒 출금 결재 요청</b><span>사무직·팀장·대표가 올립니다</span></button>';
+    } else {
+      html += '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인 필요</span></button>';
+    }
     if (U.canManage()) {
       html += '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 승인 없이 바로 반영</span></button>';
     } else {
@@ -2057,7 +2063,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="card-head"><h3>오늘 입출금 내역 ' + smp() + '</h3><span class="head-act"><span class="tag">자금일보 대체</span>' +
       (U.isStaffMode() ? '' : '<button type="button" class="mini-link" data-action="new-deposit">＋ 오늘 입금 기록</button>') + '</span></div>';
     if (U.isStaffMode()) {
-      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 <b>대표·팀장 전용</b>입니다.<br>사무직은 <b>출금(매입) 결재 요청 입력</b>만 할 수 있고, 입금 기록은 팀장·대표가 합니다.</span></div>';
+      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 <b>대표·팀장 전용</b>입니다.<br>' + (APP.mode === 'delivery' ? '물류(배송)는 <b>본인 결재 요청 확인</b>만 할 수 있습니다.' : '사무직은 <b>출금(매입) 결재 요청 입력</b>만 할 수 있고, 입금 기록은 팀장·대표가 합니다.') + '</span></div>';
     } else {
       var outSum = 0, outN = 0;
       APP.approvals.forEach(function (a) {
@@ -2101,7 +2107,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '</div>';
 
     if (U.isStaffMode()) {
-      html += '<div class="lock-note"><span>👤 본인이 올린 결재 요청만 보입니다. <b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.</span></div>';
+      html += '<div class="lock-note"><span>👤 본인이 올린 결재 요청만 보입니다. ' + (APP.mode === 'delivery' ? '<b>출금 결재 요청</b>은 사무직·팀장·대표가 올립니다.' : '<b>출금(매입) 요청 입력만 가능</b>하고, 전체 입출금 내역 조회와 <b>입금 기록</b>은 대표·팀장만 합니다.') + '</span></div>';
     } else if (APP.mode === 'manager') {
       html += '<div class="lock-note">🔎 팀장은 검토 의견을 남길 수 있습니다. <b>최종 승인은 대표</b>가 합니다.</div>';
     } else {
@@ -2117,8 +2123,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     html += '<div class="card" style="margin-top:12px">';
     html += '<div class="card-head"><h3>출금 결재 요청 ' + smp() + '</h3><span class="tag">시안 동작</span></div>';
-    html += '<p class="notice" style="margin:0 0 10px">' + (U.isStaffMode() ? '<b>출금(매입) 결재 요청</b>을 올리면 대표 결재 화면에 표시됩니다.' : '출금(매입) 결재를 올리면 대표 승인 후 처리됩니다. 입금은 위의 <b>＋ 오늘 입금 기록</b>으로 바로 기록합니다.') + ' (시안 · 새로고침하면 사라집니다)</p>';
-    html += '<button type="button" class="btn primary wide" data-action="new-approval">＋ 출금 결재 요청</button>';
+    if (APP.mode === 'delivery') {
+      html += '<p class="notice" style="margin:0">물류(배송)는 <b>출금 결재를 올리지 않습니다</b>. 배송 관련 비용은 사무직·팀장에게 전달해 주세요.</p>';
+    } else {
+      html += '<p class="notice" style="margin:0 0 10px">' + (U.isStaffMode() ? '<b>출금(매입) 결재 요청</b>을 올리면 대표 결재 화면에 표시됩니다.' : '출금(매입) 결재를 올리면 대표 승인 후 처리됩니다. 입금은 위의 <b>＋ 오늘 입금 기록</b>으로 바로 기록합니다.') + ' (시안 · 새로고침하면 사라집니다)</p>';
+      html += '<button type="button" class="btn primary wide" data-action="new-approval">＋ 출금 결재 요청</button>';
+    }
     html += '</div>';
 
     return html;
@@ -4532,13 +4542,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="card daily-hero">';
     html += '<div class="dh-top"><span class="dh-date">' + U.todayLabel() + '</span><span class="tag ' + ds.cls + '">' + ds.label + '</span></div>';
     html += '<div class="dh-title">오늘 일일보고 <span class="smp">퇴근 전 제출</span></div>';
-    html += '<div class="dh-steps">';
-    [
-      ['①', '엑셀 업로드', st ? '완료' : '대기', !!st],
-      ['②', '검수·금액 확인', st ? (k.noInsp ? '미검수 ' + k.noInsp + '건' : '이상 없음') : '대기', !!st],
-      ['③', '일일 보고 등록', last ? '등록 ' + last.at : '대기', !!last],
-      ['④', '출금 결재 대기', reg ? reg.n + '건 등록' : '대기', !!reg]
-    ].forEach(function (s) {
+    html += '<div class="dh-steps' + (canUpload() ? '' : ' two') + '">';
+    var steps = canUpload()
+      ? [
+        ['①', '엑셀 업로드', st ? '완료' : '대기', !!st],
+        ['②', '검수·금액 확인', st ? (k.noInsp ? '미검수 ' + k.noInsp + '건' : '이상 없음') : '대기', !!st],
+        ['③', '일일 보고 등록', last ? '등록 ' + last.at : '대기', !!last],
+        ['④', '출금 결재 대기', reg ? reg.n + '건 등록' : '대기', !!reg]
+      ]
+      : [
+        ['①', '일일 보고 작성', last ? '등록 ' + last.at : '대기', !!last],
+        ['②', '팀장·대표 확인', last ? '전달됨' : '대기', !!last]
+      ];
+    steps.forEach(function (s) {
       html += '<div class="dh-step ' + (s[3] ? 'on' : '') + '"><span class="ds-no">' + s[0] + '</span><b>' + s[1] + '</b><span class="ds-st">' + s[2] + '</span></div>';
     });
     html += '</div>';
@@ -4571,7 +4587,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="form">';
     html += '<label class="field"><span>특이사항 · 전달사항</span><textarea id="dailyNote" placeholder="예: 오전 배송 3건 완료 · 1건 부재로 재배송 예정 · 미검수 1건은 매입처 확인 중">' + U.esc(APP.dailyNote || '') + '</textarea></label>';
     html += '<button type="button" class="btn primary wide" data-action="daily-submit">일일 보고 등록' + (st && k ? ' · 매입 ' + k.n + '건' : '') + '</button>';
-    html += '<p class="notice" style="margin:0">등록하면 <b>점검·보고 → 업무보고</b> 게시판에 오늘 보고로 올라가고, 팀장·대표가 확인합니다. ' + (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '엑셀을 올린 뒤 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.') + ' (시안)</p>';
+    html += '<p class="notice" style="margin:0">등록하면 <b>점검·보고 → 업무보고</b> 게시판에 오늘 보고로 올라가고, 팀장·대표가 확인합니다. ' + (canUpload()
+      ? (reg ? '출금 결재 대기 <b>' + reg.n + '건</b>도 함께 올라가 있습니다.' : '엑셀을 올린 뒤 <b>출금 결재 대기 등록</b>까지 하면 결재로 이어집니다.')
+      : '배송 완료 건수·지연·파손 같은 특이사항을 적어 주세요.') + ' (시안)</p>';
     html += '</div>';
     html += '</div>';
 
@@ -4593,7 +4611,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<div class="card" style="margin-top:12px">';
     html += '<div class="card-head"><h3>일일보고 이력 ' + smp() + '</h3><span class="tag">' + APP.dailyReports.length + '건</span></div>';
     if (!APP.dailyReports.length) {
-      html += '<div class="notice" style="margin:0">아직 등록한 일일보고가 없습니다. 엑셀을 올리고 <b>일일 보고 등록</b>을 눌러 주세요.</div>';
+      html += '<div class="notice" style="margin:0">' + (canUpload() ? '아직 등록한 일일보고가 없습니다. 엑셀을 올리고 <b>일일 보고 등록</b>을 눌러 주세요.' : '아직 등록한 일일보고가 없습니다. 특이사항을 적고 <b>일일 보고 등록</b>을 눌러 주세요.') + '</div>';
     } else {
       APP.dailyReports.slice(0, 5).forEach(function (r) {
         html += '<div class="ret-row"><div class="ret-main">';
