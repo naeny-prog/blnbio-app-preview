@@ -4552,12 +4552,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     /* ---- 일일 보고 작성 ---- */
     html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>일일 보고 등록 ' + smp('시안') + '</h3><span class="tag">' + U.me().name + ' ' + U.me().role + '</span></div>';
+    html += '<div class="card-head"><h3>일일 보고 등록 ' + smp('시안') + '</h3><span class="tag">' + (U.me().name === U.me().role ? U.me().role + ' 모드' : U.me().name + ' ' + U.me().role) + '</span></div>';
     if (st) {
       html += '<div class="tiles tiles-3" style="margin-bottom:10px">';
       html += '<div class="tile"><span class="lab">매입 건수</span><b>' + k.n + '건</b><span class="dlt">순번 기준</span></div>';
       html += '<div class="tile"><span class="lab">순합계</span><b>' + U.man(k.sum) + '원</b><span class="dlt">공급가액+세액</span></div>';
+      html += '<div class="tile"><span class="lab">일반 매입</span><b>' + U.man(k.normalSum) + '원</b><span class="dlt">' + k.normalN + '건 · 결재 대상</span></div>';
+      html += '</div>';
+      html += '<div class="tiles" style="margin-bottom:10px">';
       html += '<div class="tile' + (k.noInsp ? ' apx-alert' : '') + '"><span class="lab">미검수</span><b' + (k.noInsp ? ' class="red"' : '') + '>' + k.noInsp + '건</b><span class="dlt">' + (k.noInsp ? '검수 확인 필요' : '모두 검수 완료') + '</span></div>';
+      html += '<div class="tile"><span class="lab">통장발행 N</span><b>' + k.noBank + '건</b><span class="dlt">' + (k.noBank ? '통장 미발행' : '모두 발행') + '</span></div>';
       html += '</div>';
     } else if (canUpload()) {
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed">엑셀을 올리면 <b>건수·합계·미검수</b>가 자동으로 채워집니다. 파일 없이도 특이사항만 먼저 적어 둘 수 있습니다.</p>';
@@ -5247,7 +5251,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     APP.mode = mode;
     APP.apFilter = 'all';
     APP.taskFilter = 'all';
-    APP.perfTab = 'hospital';
+    APP.perfTab = 'month';
     APP.checkTab = 'check';
     closeModal();
     render();
