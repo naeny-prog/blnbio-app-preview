@@ -1536,19 +1536,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var ROLES = {
     ceo: {
       key: 'ceo', name: '대표', who: '대표', label: '대표',
-      note: '전체 현황 · 출금 결재 승인·보류 · 입금 기록 · 업무 지시·검토 · 실적·월간보고서·근태'
+      note: '전체 현황 · 출금 결재 승인·보류 · 입금 기록 · 업무 지시·검토 · 실적 최종 승인·월간보고서·근태'
     },
     manager: {
       key: 'manager', name: '팀장', who: '팀장', label: '팀장',
-      note: '입출금 조회 · 입금 기록 · 업무 지시·검토 · 출금 결재 요청 · 실적·월간보고서·근태'
+      note: '입출금 조회 · 입금 기록 · 업무 지시·검토 · 출금 결재 요청 · 실적 1차 승인·월간보고서·근태'
     },
     support: {
       key: 'support', name: '지원팀', who: '지원팀', label: '지원팀',
-      note: '출금 결재 요청 · 매입 엑셀 업로드 · 업무 보고 · 실적·월간보고서 열람 · 근태·연차'
+      note: '출금 결재 요청 · 매입 엑셀 업로드 · 업무 보고 · 실적 입력(팀장 승인) · 월간보고서 열람 · 근태·연차'
     },
     sales: {
       key: 'sales', name: '영업부', who: '영업부', label: '영업부',
-      note: '업무 보고·확인 · 실적·월간보고서 열람 · 근태·연차 (입금 기록·결재 승인은 잠금)'
+      note: '업무 보고·확인 · 실적 입력(팀장 승인) · 월간보고서 열람 · 근태·연차 (입금 기록·결재 승인은 잠금)'
     }
   };
   var MODE_ORDER = ['ceo', 'manager', 'support', 'sales'];
