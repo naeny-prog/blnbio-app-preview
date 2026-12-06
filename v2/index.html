@@ -2347,8 +2347,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<label class="field"><span>지시 내용</span><textarea id="ntDesc" placeholder="무엇을, 어디까지, 언제까지 할지 적어 주세요."></textarea></label>';
     html += '<div class="field-2">';
     html += '<label class="field"><span>담당</span><select id="ntAssignee">';
-    people.forEach(function (s, i) {
-      html += '<option value="' + U.esc(s.name) + '"' + (i === 0 ? ' selected' : '') + '>' + U.esc(s.label) + '</option>';
+    var def = '';
+    people.forEach(function (p) { if (!def && (p.role === 'support' || p.role === 'sales')) def = p.name; });
+    if (!def) def = people[0].name;
+    people.forEach(function (s) {
+      html += '<option value="' + U.esc(s.name) + '"' + (s.name === def ? ' selected' : '') + '>' + U.esc(s.label) + '</option>';
     });
     html += '</select></label>';
     html += '<label class="field"><span>기한</span><input id="ntDue" type="date" value="' + APP.today + '"></label>';
