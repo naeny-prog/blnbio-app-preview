@@ -1399,9 +1399,10 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ['검토 요청', ts.review + '건']
       ];
 
+    var todoN = as.pendingCount + ts.review + ts.late;
     var title = U.isOwnScope()
-      ? m.who + ' 화면 <small>오늘 내 업무 ' + ts.open + '건</small>'
-      : m.who + '님, 오늘 처리할 일이 <small>' + (as.pendingCount + ts.review + ts.late) + '건</small> 있어요';
+      ? (ts.open ? m.who + ' 화면 <small>오늘 내 업무 ' + ts.open + '건</small>' : m.who + ' 화면 <small>오늘 내 업무 없음</small>')
+      : (todoN ? m.who + '님, 오늘 처리할 일이 <small>' + todoN + '건</small> 있어요' : m.who + '님, 오늘 처리할 일이 없습니다');
     var sub = U.isOwnScope()
       ? '진행중 ' + ts.doing + '건 · 검토요청 ' + ts.review + '건 · 지연 ' + ts.late + '건'
       : '결재 대기 ' + as.pendingCount + '건 · 검토 요청 ' + ts.review + '건 · 지연 업무 ' + ts.late + '건';
@@ -2108,6 +2109,67 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     return html;
   };
+
+  /* ---------- 출금 결재 요청 모달 ---------- */
+  window.ApprovalModal = function () {
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">출금 결재 요청 · ' + U.me().who + '</div>';
+    html += '<h3 class="sh-title">출금 결재 요청 <span class="pill">출금 (매입)</span></h3>';
+    html += '<div class="form">';
+    html += '<div class="lock-note" style="margin:0">출금은 <b>대표 승인</b>이 필요합니다. 입금(수금)은 <b>＋ 오늘 입금 기록</b>으로 승인 없이 기록합니다.</div>';
+    html += '<label class="field"><span>회차</span><select id="apRound">';
+    APP.rounds.forEach(function (r) {
+      html += '<option value="' + r.key + '">' + r.label + ' (마감 ' + r.cut + ')</option>';
+    });
+    html += '</select></label>';
+    html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약"></label>';
+    html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000"></label>';
+    html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요."></textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-approval">출금 결재 요청</button></div>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 오늘 입금 기록 모달 ---------- */
+  window.DepositModal = function () {
+    var opts = APP.months.map(function (x) { return x.key; });
+    if (opts.indexOf(APP.month) < 0) opts.push(APP.month);
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">오늘 입금 기록 · ' + U.me().who + '</div>';
+    html += '<h3 class="sh-title">입금 기록 <span class="pill dep">입금 (수금)</span></h3>';
+    html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 기록하면 오늘 입출금 내역에 바로 반영됩니다.</p>';
+    html += '<div class="form">';
+    html += '<label class="field"><span>거래처명</span><input id="dpVendor" type="text" placeholder="예: ○○의원"></label>';
+    html += '<label class="field"><span>입금액 (원)</span><input id="dpAmount" type="number" inputmode="numeric" placeholder="예: 6200000"></label>';
+    html += '<div class="field-2">';
+    html += '<label class="field"><span>결제수단</span><select id="dpMethod"><option value="계좌입금">계좌입금</option><option value="카드">카드</option><option value="현금">현금</option></select></label>';
+    html += '<label class="field"><span>처방월</span><select id="dpMonth">';
+    opts.forEach(function (k) {
+      html += '<option value="' + k + '"' + (k === APP.month ? ' selected' : '') + '>' + k.replace('-', '년 ') + '월</option>';
+    });
+    html += '</select></label>';
+    html += '</div>';
+    html += '<label class="field"><span>비고 (선택)</span><textarea id="dpMemo" placeholder="예: 11월 외상잔액 결제"></textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-deposit">입금 기록</button></div>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 검토 의견 모달 ---------- */
+  window.ApNoteModal = function (id) {
+    var a = null;
+    for (var i = 0; i < APP.approvals.length; i++) if (APP.approvals[i].id === id) a = APP.approvals[i];
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">검토 의견 · 팀장</div>';
+    html += '<h3 class="sh-title">' + (a ? U.esc(a.vendor) + ' ' + a.type : '결재 검토') + '</h3>';
+    html += '<div class="form">';
+    html += '<label class="field"><span>검토 의견</span><textarea id="apNoteText" placeholder="예: 단가 확인 완료, 대표 승인 요청드립니다."></textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-ap-note" data-id="' + id + '">의견 등록</button></div>';
+    html += '<p class="notice" style="margin:0">팀장은 의견만 남길 수 있고 <b>최종 승인은 대표</b>가 합니다.</p>';
+    html += '</div>';
+    return html;
+  };
+
 })();
 
 /* =========================================================
@@ -2567,10 +2629,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     html += dropZone(!!rep);
 
-    html += '<div class="rpt-quick">';
-    html += '<button type="button" class="btn primary" data-action="rpt-pick">엑셀 업로드</button>';
-    if (rep) html += '<button type="button" class="btn line" data-action="rpt-clear">파일 지우기</button>';
-    html += '</div>';
+    if (rep) {
+      html += '<div class="rpt-quick">';
+      html += '<button type="button" class="btn line" data-action="rpt-clear">파일 지우기</button>';
+      html += '</div>';
+    }
     html += '<div class="rpt-privacy">🔒 올린 파일은 <b>이 브라우저 안에서만</b> 읽고, 서버로 보내거나 저장하지 않습니다.</div>';
     html += '</div>';
 
@@ -3184,7 +3247,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     var st = APP.purchaseImport;
     var html = '<div class="card apx-card" id="apxCard">';
     html += '<div class="card-head"><h3>매입 엑셀 올리기 <span class="tag info">스카이젯 명세서별조회</span></h3>';
-    html += '<span class="head-act"><span class="tag">대표·팀장·사무직 공용</span></span></div>';
+    html += '<span class="head-act"><span class="tag">대표·팀장·지원팀 공용</span></span></div>';
     html += '<label class="drop-zone compact" id="apxZone">';
     html += '<span class="dz-ico">📥</span>';
     html += '<span class="dz-txt"><b>오늘 매입 엑셀 올리기 (스카이젯 명세서별조회)</b>';
@@ -3192,7 +3255,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     html += '<input type="file" id="apxFile" accept=".xls,.xlsx,.csv">';
     html += '</label>';
     html += '<div class="rpt-privacy">🔒 올린 파일은 <b>이 브라우저 안에서만</b> 읽고 서버로 보내지 않습니다.</div>';
-    html += '<p class="notice" style="margin:8px 0 0">🧾 여기서는 <b>명세서별조회(매입)</b>만 읽습니다. <b>일일매출현황(매출·이익)</b>은 화면 맨 위 <b>「오늘 매출 엑셀 올리기」</b>에서 올립니다.</p>';
+    html += '<p class="notice" style="margin:8px 0 0">🧾 스카이젯 <b>구매관리 → 명세서별조회</b>에서 받은 매입 엑셀을 읽습니다.</p>';
     if (!st) {
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 <b>구매관리 → 명세서별조회</b>에서 받은 엑셀을 그대로 올리면 <b>건수·순합계·미검수·통장발행</b>을 자동으로 계산해 보여 줍니다.<br>올린 파일은 내 브라우저에서만 열리고, 앱 서버로 전송되지 않습니다.</p>';
     } else {
@@ -3270,7 +3333,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   };
   var VIEW_CLASS = {
     home: 'view two-col',
-    approvals: 'view narrow',
+    approvals: 'view wide',
     tasks: 'view wide',
     perf: 'view wide',
     report: 'view wide',
