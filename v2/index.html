@@ -1982,7 +1982,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="tiles tiles-3">';
     ['도매', 'CSO', '요양기관'].forEach(function (c) {
       var s = U.perfSum(APP.perfMonth, c);
-      html += '<div class="tile"><span class="lab">' + c + '</span><b>' + (s.count ? U.man(s.rev) + '원' : '—') + '</b><span class="dlt">' + s.count + '개처</span></div>';
+      html += '<div class="tile"><span class="lab">' + c + '</span><b>' + (s.rev ? U.man(s.rev) + '원' : '—') + '</b><span class="dlt">' + s.count + '개처</span></div>';
     });
     html += '</div>';
     if (!APP.perfRowsAll.length) {
@@ -2430,7 +2430,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var cs = U.perfSum(month, c);
       html += '<button type="button" class="cat-tab ' + (cat === c ? 'on' : '') + ' ' + (c === '도매' ? 'wh' : (c === 'CSO' ? 'cso' : (c === '요양기관' ? 'car' : ''))) + '" data-action="perf-cat" data-cat="' + c + '">';
       html += '<span class="ct-top">' + c + '</span>';
-      html += '<span class="ct-amt">' + (cs.count ? U.man(cs.rev) : '—') + '</span>';
+      html += '<span class="ct-amt">' + (cs.rev ? U.man(cs.rev) : '—') + '</span>';
       html += '<span class="ct-sub">' + (c === '전체' ? '합계' : cs.count + '개처') + '</span>';
       html += '</button>';
     });
@@ -2445,7 +2445,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     /* 요약 */
     html += '<div class="tiles tiles-3" style="margin-bottom:12px">';
-    html += '<div class="tile"><span class="lab">' + U.monthShort(month) + ' 매출</span><b>' + (sum.count ? U.man(sum.rev) + '원' : '—') + '</b><span class="dlt">' + cat + '</span></div>';
+    html += '<div class="tile"><span class="lab">' + U.monthShort(month) + ' 매출</span><b>' + (sum.rev ? U.man(sum.rev) + '원' : '—') + '</b><span class="dlt">' + cat + '</span></div>';
     html += '<div class="tile"><span class="lab">미수금</span><b>' + (sum.count ? U.man(sum.recv) + '원' : '—') + '</b><span class="dlt down">회수 대상</span></div>';
     html += '<div class="tile"><span class="lab">거래처</span><b>' + sum.count + '<small>개처</small></b><span class="dlt">' + U.monthShort(month) + ' 기준</span></div>';
     html += '</div>';
@@ -3288,7 +3288,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function renderSection(sec, idx) {
     var html = '';
     html += '<div class="card rpt-sec" id="rptsec-' + idx + '">';
-    html += '<div class="card-head"><h3>' + U.esc(sec.title) + ' <span class="tag ok">내 파일</span></h3>';
+    html += '<div class="card-head"><h3>' + U.esc(sec.title) + ' <span class="tag ok">' + (APP.reportState && APP.reportState.source === 'db' ? '저장본' : '내 파일') + '</span></h3>';
     html += '<span class="tag">' + sec.rows.length + '행</span></div>';
 
     if (!sec.rows.length) {
@@ -3649,7 +3649,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
         APP.purchaseImport = st;
         APP.render();
-        APP.toast(name + ' · 매입 ' + st.kpi.n + '건 · 순합계 ' + U.won(st.kpi.sum) + ' (브라우저에서만 처리)');
+        APP.toast(name + ' · 매입 ' + st.kpi.n + '건 · 순합계 ' + U.won(st.kpi.sum) + ' (브라우저에서 읽음)');
       } catch (err) {
         APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
       }
