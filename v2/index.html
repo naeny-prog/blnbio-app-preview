@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F4EF">
+<meta name="theme-color" content="#203D32">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bieli N Bio v2">
+<meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1206p">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1206p">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1206p">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1206p">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -482,6 +486,31 @@ svg{display:block}
 .pstat.draft{background:#F0EFE7;color:var(--ink2)}
 .pstat.review{background:var(--info-bg);color:var(--info)}
 .pstat.confirm{background:var(--ok-bg);color:var(--ok)}
+.pstat.wait{background:#FFF6E6;color:#8A5A00}
+.pstat.reject{background:var(--danger-bg);color:#B62B2B}
+
+/* 실적 3단계 승인 (2026-12-06) */
+.pend-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FFFDF7;border:1px solid #F1E7C9;border-radius:12px;padding:9px 11px;margin-bottom:12px}
+.ps-lab{font-size:10px;font-weight:800;color:#8A5A00;letter-spacing:-.1px}
+.ps-item{font-size:10.5px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid #F1E7C9;border-radius:8px;padding:3px 7px}
+.ps-item.wait{color:#8A5A00}
+.ps-item.review{color:var(--info);border-color:#D7E4F7;background:#F7FBFF}
+.ps-item b{font-weight:800}
+.ps-note{font-size:9.5px;font-weight:600;color:var(--ink3)}
+.perf-ap{padding:11px 0;border-top:1px solid var(--line2)}
+.perf-ap:first-of-type{border-top:0;padding-top:2px}
+.perf-ap-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.perf-ap-top b{font-size:12.5px;letter-spacing:-.3px}
+.perf-ap-amt{margin-left:auto;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.perf-ap-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;font-weight:700;color:var(--ink3);margin-top:4px}
+.perf-ap-note{font-size:10px;font-weight:700;color:var(--info);margin-top:4px}
+.perf-ap-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.perf-ap-actions .btn{padding:8px 10px;font-size:11.5px}
+.perf-ap-wait{font-size:10px;font-weight:700;color:var(--ink3);margin-top:6px}
+.perf-flow{font-size:10.5px;font-weight:800;color:var(--brand);background:#F4F7F4;border:1px dashed #D9E2DA;border-radius:10px;padding:9px 11px;line-height:1.55;margin-bottom:11px}
+.perf-flow .pf-now{display:block;font-weight:700;color:var(--ink2);margin-top:3px}
+.ret-meta{font-size:10.5px;color:var(--ink3);font-weight:700;margin-top:2px}
+.ret-why{font-size:10.5px;font-weight:700;color:#B62B2B;margin-top:3px;background:var(--danger-bg);border-radius:7px;padding:5px 7px}
 .tot-row td{background:#FAF9F2;border-top:1px solid var(--line);font-weight:800}
 .mini-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
 .mini-tbl th{font-size:9.5px;color:var(--ink3);font-weight:800;text-align:right;padding:6px 5px;border-bottom:1px solid var(--line2);white-space:nowrap}
@@ -1021,6 +1050,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
       <button type="button" class="sb-item" data-action="go" data-tab="perf">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 20.5v-6M12 20.5V6.5M17.5 20.5v-9"/></svg></span>
         실적관리
+        <span class="sb-badge" id="sbBadgePerf" hidden>0</span>
       </button>
       <button type="button" class="sb-item" data-action="go" data-tab="report">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/><path d="M9.5 16.5v-3M12.5 16.5v-5.5M15.5 16.5v-2"/></svg></span>
@@ -1106,6 +1136,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
     <button type="button" class="tab" data-action="go" data-tab="perf">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5h17"/><path d="M6.5 20.5v-6M12 20.5V6.5M17.5 20.5v-9"/></svg></span>
       실적
+      <span class="badge" id="tabBadgePerf" hidden>0</span>
     </button>
     <button type="button" class="tab" data-action="go" data-tab="report">
       <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h5"/><path d="M9.5 16.5v-3M12.5 16.5v-5.5M15.5 16.5v-2"/></svg></span>
@@ -1220,6 +1251,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     m = String(m || '').trim();
     if (isMissing(e)) return DB_NOT_READY;
+    if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
+      return '실적 승인 SQL이 아직 적용되지 않았습니다. 전달받은 supabase_migration_perf_approval.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
     if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
     if (/Email not confirmed/i.test(m)) return '이메일 확인이 아직 안 됐습니다. 대표에게 계정 확인을 요청해 주세요.';
     if (/Failed to fetch|NetworkError|Load failed|fetch failed|network/i.test(m)) return NET_DOWN;
@@ -1366,10 +1400,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rpc('decide_leave', { p_id: id, p_status: status });
   }
   function addPerf(p) {
-    return rpc('add_perf', {
+    return rpc('submit_perf', {
       p_vendor: p.vendor, p_category: p.category, p_month: p.month,
       p_sales: p.sales || 0, p_ar: p.ar || 0, p_owner: p.owner || null
     });
+  }
+  /* 실적 승인·반려 — decision: 'approve' | 'reject' */
+  function decidePerf(id, decision, reason) {
+    return rpc('decide_perf', { p_id: id, p_decision: decision, p_reason: reason || '' });
   }
   function punch(kind) {
     return rpc('punch', { p_kind: kind });
@@ -1393,6 +1431,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     noteApproval: noteApproval,
     decideLeave: decideLeave,
     addPerf: addPerf,
+    decidePerf: decidePerf,
     punch: punch,
     errMsg: msg,
     isMissing: isMissing,
@@ -1560,7 +1599,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DEPOSITS = [];    /* { id, vendor, amount, method, rxMonth, memo, at, by } */
   var TASKS = [];       /* { id, kind, title, desc, assignee, assigneeRole, assigner, due, priority, status, timeline[] } */
   var LEAVES = [];      /* { id, name, role, type, from, to, startDate, endDate, days, reason, status, by, at } */
-  var PERF_ROWS = [];   /* { id, cat, name, owner, status, recv, months{ 'YYYY-MM': amount } } */
+  var PERF_ROWS = [];   /* { id, cat, name, owner, status, month, amount, recv, submittedBy, managerBy, ceoBy, rejectReason, createdAt } */
+  /* 실적 승인 단계 */
+  var PERF_STATUS = {
+    pending_manager: { label: '팀장 승인 대기', cls: 'wait' },
+    pending_ceo: { label: '대표 최종 승인 대기', cls: 'review' },
+    approved: { label: '최종 승인', cls: 'confirm' },
+    rejected: { label: '반려', cls: 'reject' }
+  };
 
   /* 연차 기준: 매년 1월 1일 15일 (직원별 부여일수는 profiles.annual_leave_total) */
   var LEAVE_POLICY = { base: 15, reset: '1월 1일' };
@@ -1677,22 +1723,68 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!p || p.date !== APP.today) return { date: APP.today, in: '', out: '' };
     return p;
   }
-  function perfRows(month, cat) {
+  function perfStatusLabel(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).label; }
+  function perfStatusClass(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).cls; }
+  function isPerfPending(r) { return r.status === 'pending_manager' || r.status === 'pending_ceo'; }
+  /* 선택한 월·구분의 실적 행 (상태 무관, 입력 순) */
+  function perfList(month, cat) {
     var k = month || APP.perfMonth;
     var c = cat != null ? cat : APP.perfCat;
     return PERF_ROWS.filter(function (r) {
+      if (r.month !== k) return false;
       return !c || c === '전체' || r.cat === c;
-    }).map(function (r) {
-      return {
-        id: r.id, cat: r.cat, name: r.name, owner: r.owner, status: r.status,
-        recv: r.recv || 0, amount: (r.months && r.months[k]) || 0, months: r.months || {}
-      };
     });
   }
+  /* 승인 대기 — 월 구분 없이 전부 (오래된 신청부터) */
+  function perfPending(cat) {
+    var c = cat != null ? cat : APP.perfCat;
+    return PERF_ROWS.filter(function (r) {
+      if (!isPerfPending(r)) return false;
+      return !c || c === '전체' || r.cat === c;
+    });
+  }
+  /* 최종 승인분만 거래처 단위로 합산 (집계 기준 = approved) */
+  function perfApproved(month, cat) {
+    var k = month || APP.perfMonth;
+    var c = cat != null ? cat : APP.perfCat;
+    var byKey = {}, out = [];
+    PERF_ROWS.forEach(function (r) {
+      if (r.status !== 'approved' || r.month !== k) return;
+      if (c && c !== '전체' && r.cat !== c) return;
+      var key = r.cat + '|' + r.name;
+      var row = byKey[key];
+      if (!row) {
+        row = { cat: r.cat, name: r.name, owner: r.owner, amount: 0, recv: 0, count: 0 };
+        byKey[key] = row; out.push(row);
+      }
+      row.amount += r.amount;
+      row.count += 1;
+      if (r.recv > 0) row.recv = r.recv;      /* 가장 최근 입력한 미수금 */
+      if (r.owner) row.owner = r.owner;
+    });
+    return out;
+  }
   function perfSum(month, cat) {
-    var rows = perfRows(month, cat), rev = 0, recv = 0;
+    var rows = perfApproved(month, cat), rev = 0, recv = 0;
     rows.forEach(function (r) { rev += r.amount; recv += r.recv; });
     return { rev: rev, recv: recv, count: rows.length };
+  }
+  /* 대기 건수 — 팀장 1차 승인 / 대표 최종 승인 */
+  function perfPendingStats() {
+    var s = { mgr: 0, ceo: 0, mgrAmount: 0, ceoAmount: 0, total: 0 };
+    PERF_ROWS.forEach(function (r) {
+      if (r.status === 'pending_manager') { s.mgr++; s.mgrAmount += r.amount; }
+      else if (r.status === 'pending_ceo') { s.ceo++; s.ceoAmount += r.amount; }
+    });
+    s.total = s.mgr + s.ceo;
+    return s;
+  }
+  /* 지금 화면 모드에서 내가 처리해야 하는 실적 건수 */
+  function perfMyPending() {
+    var s = perfPendingStats();
+    if (APP.mode === 'ceo') return s.total;
+    if (APP.mode === 'manager') return s.mgr;
+    return 0;
   }
   function monthLabel(k) {
     for (var i = 0; i < APP.months.length; i++) if (APP.months[i].key === k) return APP.months[i].label;
@@ -1752,20 +1844,28 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function staffKey(name) { return String(name || '').trim(); }
-  function addPerfRow(cat, vendor, owner, month, sales, ar, id) {
-    var row = null;
-    PERF_ROWS.forEach(function (r) {
-      if (r.cat === cat && r.name === vendor) row = r;
-    });
-    if (!row) {
-      row = { id: id || '', cat: cat, name: vendor, owner: owner || '', status: '작성중', recv: 0, months: {} };
-      PERF_ROWS.push(row);
-    }
-    row.months[month] = (row.months[month] || 0) + (Number(sales) || 0);
-    if (ar) row.recv = Number(ar) || 0;
-    if (owner) row.owner = owner;
-    if (id) row.id = id;
-    return row;
+  /* DB perf_records 행 → 화면 객체 */
+  function mapPerf(r) {
+    return {
+      id: r.id,
+      cat: r.category || r.cat || '',
+      name: r.vendor || r.name || '',
+      owner: r.owner || '',
+      status: r.status || 'approved',
+      month: r.month || '',
+      amount: Number(r.sales_amount != null ? r.sales_amount : r.amount) || 0,
+      recv: Number(r.ar_amount != null ? r.ar_amount : r.recv) || 0,
+      submittedBy: r.submitted_by_name || r.submittedBy || r.owner || '',
+      submittedAt: r.created_at ? hhmm(r.created_at) : (r.submittedAt || ''),
+      managerBy: r.manager_reviewed_by || '',
+      managerAt: r.manager_reviewed_at ? hhmm(r.manager_reviewed_at) : '',
+      ceoBy: r.ceo_approved_by || '',
+      ceoAt: r.ceo_approved_at ? hhmm(r.ceo_approved_at) : '',
+      rejectedBy: r.rejected_by || '',
+      rejectedAt: r.rejected_at ? hhmm(r.rejected_at) : '',
+      rejectReason: r.reject_reason || '',
+      createdAt: r.created_at || ''
+    };
   }
 
   /* DB에서 불러온 자료를 화면 상태로 반영 */
@@ -1796,12 +1896,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     TASKS.length = 0;
     (d.tasks || []).forEach(function (r) { TASKS.push(mapTask(r)); });
 
-    /* 실적 — 거래처·구분별로 월 금액을 모읍니다 */
+    /* 실적 — 입력 1건이 1행입니다(승인 단계별 상태 유지). 오래된 입력부터 보이게 정렬 */
     PERF_ROWS.length = 0;
     var perfMonths = [];
     (d.perf || []).forEach(function (r) {
-      addPerfRow(r.category, r.vendor, r.owner, r.month, r.sales_amount, r.ar_amount, r.id);
+      PERF_ROWS.push(mapPerf(r));
       if (perfMonths.indexOf(r.month) < 0) perfMonths.push(r.month);
+    });
+    PERF_ROWS.sort(function (a, b) {
+      return String(a.createdAt) < String(b.createdAt) ? -1 : (String(a.createdAt) > String(b.createdAt) ? 1 : 0);
     });
     if (perfMonths.length) {
       var months = recentMonths(3);
@@ -1848,7 +1951,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.perfCats = PERF_CATS;
   APP.map = {
     approval: mapApproval, deposit: mapDeposit, task: mapTask, leave: mapLeave,
-    perf: addPerfRow, staffKey: staffKey
+    perf: mapPerf, staffKey: staffKey
   };
   APP.util = {
     num: num, won: won, man: man, wonShort: wonShort, esc: esc, pct: pct,
@@ -1857,7 +1960,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     taskStats: taskStats, approvalStats: approvalStats, roundStats: roundStats,
     depositStats: depositStats, leaveInfo: leaveInfo, punchFor: punchFor,
     dueLabel: dueLabel, dueClass: dueClass, isLate: isLate, visibleTasks: visibleTasks,
-    perfRows: perfRows, perfSum: perfSum, roundLabel: roundLabel,
+    perfRows: perfList, perfList: perfList, perfPending: perfPending, perfApproved: perfApproved,
+    perfSum: perfSum, perfPendingStats: perfPendingStats, perfMyPending: perfMyPending,
+    perfStatusLabel: perfStatusLabel, perfStatusClass: perfStatusClass, isPerfPending: isPerfPending,
+    PERF_STATUS: PERF_STATUS, roundLabel: roundLabel,
     me: me, isCeo: isCeo, isManager: isManager, canApprove: canApprove, canReview: canReview,
     canDeposit: canDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
     isOwnScope: isOwnScope, canSwitchMode: canSwitchMode,
@@ -1909,13 +2015,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         ['검토 요청', ts.review + '건']
       ];
 
-    var todoN = as.pendingCount + ts.review + ts.late;
+    var todoN = as.pendingCount + ts.review + ts.late + U.perfMyPending();
     var title = U.isOwnScope()
       ? (ts.open ? U.esc(U.userName()) + '님, 오늘 내 업무 <small>' + ts.open + '건</small>' : U.esc(U.userName()) + '님, 오늘 내 업무가 없습니다')
       : (todoN ? U.esc(U.userName()) + '님, 오늘 처리할 일이 <small>' + todoN + '건</small> 있어요' : U.esc(U.userName()) + '님, 오늘 처리할 일이 없습니다');
     var sub = U.isOwnScope()
       ? '진행중 ' + ts.doing + '건 · 검토요청 ' + ts.review + '건 · 지연 ' + ts.late + '건'
-      : '결재 대기 ' + as.pendingCount + '건 · 검토 요청 ' + ts.review + '건 · 지연 업무 ' + ts.late + '건';
+      : '결재 대기 ' + as.pendingCount + '건 · 검토 요청 ' + ts.review + '건 · 지연 업무 ' + ts.late + '건' + (U.perfMyPending() ? ' · 실적 승인 ' + U.perfMyPending() + '건' : '');
 
     var html = '';
 
@@ -1985,6 +2091,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="tile"><span class="lab">' + c + '</span><b>' + (s.rev ? U.man(s.rev) + '원' : '—') + '</b><span class="dlt">' + s.count + '개처</span></div>';
     });
     html += '</div>';
+    var perfPend = U.perfPendingStats();
+    if (perfPend.total) {
+      html += '<div class="pend-strip" style="margin-top:9px">';
+      html += '<span class="ps-lab">실적 승인</span>';
+      if (perfPend.mgr) html += '<span class="ps-item wait">팀장 1차 승인 대기 <b>' + perfPend.mgr + '건</b></span>';
+      if (perfPend.ceo) html += '<span class="ps-item review">대표 최종 승인 대기 <b>' + perfPend.ceo + '건</b></span>';
+      html += '</div>';
+    }
     if (!APP.perfRowsAll.length) {
       html += '<div class="card-foot"><span>등록된 실적이 없습니다. 실적관리에서 입력하세요.</span></div>';
     }
@@ -2400,41 +2514,82 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 /* =========================================================
    4) 실적관리 — 도매 / CSO / 요양기관
+   - 직원 입력 → 팀장 1차 승인 → 대표 최종 승인 (3단계)
+   - 상단 합계는 최종 승인(approved) 건만 집계합니다.
    ========================================================= */
 (function () {
   'use strict';
   var U = APP.util;
 
   function statusPill(s) {
-    var c = s === '확정' ? 'confirm' : (s === '검토중' ? 'review' : 'draft');
-    return '<span class="pstat ' + c + '">' + s + '</span>';
+    return '<span class="pstat ' + U.perfStatusClass(s) + '">' + U.perfStatusLabel(s) + '</span>';
   }
   function catPill(c) {
     var cls = c === '도매' ? 'cat-wh' : (c === 'CSO' ? 'cat-cso' : 'cat-car');
     return '<span class="cat-pill ' + cls + '">' + c + '</span>';
   }
+  function canDecide(r) {
+    if (APP.mode === 'manager') return r.status === 'pending_manager';
+    if (APP.mode === 'ceo') return U.isPerfPending(r);
+    return false;
+  }
+
+  /* 승인 대기 1건 */
+  function pendingItem(r) {
+    var html = '<article class="perf-ap">';
+    html += '<div class="perf-ap-top">';
+    html += statusPill(r.status) + catPill(r.cat);
+    html += '<b>' + U.esc(r.name) + '</b>';
+    html += '<span class="perf-ap-amt">' + U.won(r.amount) + '</span>';
+    html += '</div>';
+    html += '<div class="perf-ap-meta">';
+    html += '<span>' + U.esc(U.monthLabel(r.month)) + '</span>';
+    html += '<span>담당 ' + U.esc(r.owner || '-') + '</span>';
+    html += '<span>제출 ' + U.esc(r.submittedBy || '-') + (r.submittedAt ? ' · ' + r.submittedAt : '') + '</span>';
+    if (r.recv) html += '<span>미수 ' + U.man(r.recv) + '</span>';
+    html += '</div>';
+    if (r.managerBy && r.status === 'pending_ceo') {
+      html += '<div class="perf-ap-note">팀장 1차 승인 · ' + U.esc(r.managerBy) + (r.managerAt ? ' ' + r.managerAt : '') + '</div>';
+    }
+    if (canDecide(r)) {
+      html += '<div class="perf-ap-actions">';
+      html += '<button type="button" class="btn ok" data-action="perf-decide" data-id="' + r.id + '" data-decision="approve">' +
+        (r.status === 'pending_manager' ? (APP.mode === 'ceo' ? '최종 승인' : '1차 승인') : '최종 승인') + '</button>';
+      html += '<button type="button" class="btn hold" data-action="perf-decide" data-id="' + r.id + '" data-decision="reject">반려</button>';
+      html += '</div>';
+    } else {
+      var wait = r.status === 'pending_manager' ? '팀장 1차 승인을 기다리고 있습니다.' : '대표 최종 승인을 기다리고 있습니다.';
+      html += '<div class="perf-ap-wait">⏳ ' + wait + '</div>';
+    }
+    html += '</article>';
+    return html;
+  }
 
   window.ViewPerf = function () {
     var month = APP.perfMonth;
     var cat = APP.perfCat;
-    var rows = U.perfRows(month, cat);
     var sum = U.perfSum(month, cat);
+    var approved = U.perfApproved(month, cat);
+    var pending = U.perfPending(cat);
+    var ps = U.perfPendingStats();
+    var all = U.perfList(month, cat);
+    var rejected = all.filter(function (r) { return r.status === 'rejected'; });
     var html = '';
 
     html += '<div class="subtabs">';
-    [['list', '월별 실적'], ['input', '실적 입력']].forEach(function (t) {
+    [['list', '월별 실적'], ['input', '실적 등록']].forEach(function (t) {
       html += '<button type="button" class="' + (APP.perfTab === t[0] ? 'on' : '') + '" data-action="perf-tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
     });
     html += '</div>';
 
-    /* 카테고리 3축 */
+    /* 카테고리 3축 — 최종 승인 기준 */
     html += '<div class="cat-tabs">';
     APP.perfCats.forEach(function (c) {
       var cs = U.perfSum(month, c);
       html += '<button type="button" class="cat-tab ' + (cat === c ? 'on' : '') + ' ' + (c === '도매' ? 'wh' : (c === 'CSO' ? 'cso' : (c === '요양기관' ? 'car' : ''))) + '" data-action="perf-cat" data-cat="' + c + '">';
       html += '<span class="ct-top">' + c + '</span>';
       html += '<span class="ct-amt">' + (cs.rev ? U.man(cs.rev) : '—') + '</span>';
-      html += '<span class="ct-sub">' + (c === '전체' ? '합계' : cs.count + '개처') + '</span>';
+      html += '<span class="ct-sub">' + (c === '전체' ? '승인 합계' : cs.count + '개처') + '</span>';
       html += '</button>';
     });
     html += '</div>';
@@ -2446,33 +2601,51 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     html += '</div>';
 
-    /* 요약 */
-    html += '<div class="tiles tiles-3" style="margin-bottom:12px">';
-    html += '<div class="tile"><span class="lab">' + U.monthShort(month) + ' 매출</span><b>' + (sum.rev ? U.man(sum.rev) + '원' : '—') + '</b><span class="dlt">' + cat + '</span></div>';
+    /* 요약 — 최종 승인 기준 */
+    html += '<div class="tiles tiles-3" style="margin-bottom:10px">';
+    html += '<div class="tile"><span class="lab">' + U.monthShort(month) + ' 매출</span><b>' + (sum.rev ? U.man(sum.rev) + '원' : '—') + '</b><span class="dlt">최종 승인 · ' + cat + '</span></div>';
     html += '<div class="tile"><span class="lab">미수금</span><b>' + (sum.count ? U.man(sum.recv) + '원' : '—') + '</b><span class="dlt down">회수 대상</span></div>';
-    html += '<div class="tile"><span class="lab">거래처</span><b>' + sum.count + '<small>개처</small></b><span class="dlt">' + U.monthShort(month) + ' 기준</span></div>';
+    html += '<div class="tile"><span class="lab">거래처</span><b>' + sum.count + '<small>개처</small></b><span class="dlt">' + U.monthShort(month) + ' 승인분</span></div>';
     html += '</div>';
 
+    /* 승인 대기 알림 */
+    if (ps.total) {
+      html += '<div class="pend-strip">';
+      html += '<span class="ps-lab">승인 대기</span>';
+      if (ps.mgr) html += '<span class="ps-item wait">팀장 1차 승인 <b>' + ps.mgr + '건</b> · ' + U.won(ps.mgrAmount) + '</span>';
+      if (ps.ceo) html += '<span class="ps-item review">대표 최종 승인 <b>' + ps.ceo + '건</b> · ' + U.won(ps.ceoAmount) + '</span>';
+      html += '<span class="ps-note">승인 전 금액은 위 합계에 포함되지 않습니다.</span>';
+      html += '</div>';
+    }
+
     if (APP.perfTab === 'list') {
-      html += '<div class="card"><div class="card-head"><h3>' + cat + ' 실적</h3><span class="tag">' + U.monthLabel(month) + '</span></div>';
-      if (!rows.length) {
+      /* 승인 대기 목록 */
+      if (pending.length) {
+        html += '<div class="card"><div class="card-head"><h3>승인 대기</h3><span class="tag">' + pending.length + '건 · ' + U.won(ps.mgrAmount + ps.ceoAmount) + '</span></div>';
+        pending.forEach(function (r) { html += pendingItem(r); });
+        html += '</div>';
+      }
+
+      /* 최종 승인 실적 */
+      html += '<div class="card"><div class="card-head"><h3>' + cat + ' 실적</h3><span class="tag">' + U.monthLabel(month) + ' · 최종 승인</span></div>';
+      if (!approved.length) {
         html += '<div style="text-align:center;padding:26px 8px">';
-        html += '<div style="font-size:13px;font-weight:800;color:var(--ink2)">등록된 실적이 없습니다.</div>';
-        html += '<div style="font-size:11px;font-weight:600;color:var(--ink3);margin-top:5px;line-height:1.6">실적 입력에서 거래처·금액을 등록하면 여기에 표시됩니다.</div>';
-        if (U.canReview() || APP.mode === 'sales') html += '<button type="button" class="btn primary" style="margin-top:12px" data-action="perf-tab" data-tab="input">＋ 실적 입력</button>';
+        html += '<div style="font-size:13px;font-weight:800;color:var(--ink2)">최종 승인된 실적이 없습니다.</div>';
+        html += '<div style="font-size:11px;font-weight:600;color:var(--ink3);margin-top:5px;line-height:1.6">직원이 등록한 실적은 팀장 1차 승인 → 대표 최종 승인 뒤에 이 표에 반영됩니다.</div>';
+        if (!pending.length) html += '<button type="button" class="btn primary" style="margin-top:12px" data-action="perf-tab" data-tab="input">＋ 실적 등록</button>';
         html += '</div>';
       } else {
         html += '<div class="tbl-wrap"><table class="ptable perf-table"><thead><tr>';
         html += '<th>거래처</th><th>구분</th><th>담당</th><th>' + U.monthShort(month) + ' 매출</th><th>미수금</th><th>상태</th>';
         html += '</tr></thead><tbody>';
-        rows.forEach(function (r) {
+        approved.forEach(function (r) {
           html += '<tr>';
           html += '<td data-label="거래처">' + U.esc(r.name) + '</td>';
           html += '<td data-label="구분">' + catPill(r.cat) + '</td>';
           html += '<td data-label="담당" class="owner">' + U.esc(r.owner || '-') + '</td>';
           html += '<td data-label="' + U.monthShort(month) + ' 매출">' + (r.amount ? U.man(r.amount) : '—') + '</td>';
           html += '<td data-label="미수금">' + (r.recv ? U.man(r.recv) : '—') + '</td>';
-          html += '<td data-label="상태">' + statusPill(r.status) + '</td>';
+          html += '<td data-label="상태">' + statusPill('approved') + '</td>';
           html += '</tr>';
         });
         html += '<tr class="tot-row"><td>합계</td><td></td><td></td>';
@@ -2482,31 +2655,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         html += '<div class="card-foot"><span>금액은 만원 단위 표기입니다.</span><span>매입단가·매출총이익은 표시하지 않습니다.</span></div>';
       }
       html += '</div>';
+
+      /* 반려된 실적 */
+      if (rejected.length) {
+        html += '<div class="card"><div class="card-head"><h3>반려된 실적</h3><span class="tag">' + U.monthLabel(month) + '</span></div>';
+        rejected.forEach(function (r) {
+          html += '<div class="ret-row"><div class="ret-main">';
+          html += '<b style="font-size:12px">' + U.esc(r.name) + '</b>' + catPill(r.cat);
+          html += '<div class="ret-meta">' + U.man(r.amount) + '원 · 제출 ' + U.esc(r.submittedBy || '-') +
+            (r.rejectedBy ? ' · 반려 ' + U.esc(r.rejectedBy) : '') + '</div>';
+          if (r.rejectReason) html += '<div class="ret-why">사유 · ' + U.esc(r.rejectReason) + '</div>';
+          html += '</div></div>';
+        });
+        html += '</div>';
+      }
     }
 
     if (APP.perfTab === 'input') {
-      if (!U.canReview() && APP.mode !== 'sales') {
-        html += '<div class="card"><div class="fin-lock"><span class="lk">🔒</span><span>실적 입력은 대표·팀장·영업부만 할 수 있습니다.</span></div></div>';
-      } else {
-        html += '<div class="card"><div class="card-head"><h3>실적 입력</h3><span class="tag">' + U.monthLabel(month) + '</span></div>';
-        html += '<div class="form">';
-        html += '<div class="field-2">';
-        html += '<label class="field"><span>구분</span><select id="pfCat"><option>도매</option><option>CSO</option><option>요양기관</option></select></label>';
-        html += '<label class="field"><span>담당</span><input id="pfOwner" type="text" value="' + U.esc(U.userName()) + '"></label>';
-        html += '</div>';
-        html += '<label class="field"><span>거래처명</span><input id="pfName" type="text" placeholder="예: ○○약국"></label>';
-        html += '<div class="field-2">';
-        html += '<label class="field"><span>귀속월</span><select id="pfMonth">';
-        APP.months.forEach(function (m) {
-          html += '<option value="' + m.key + '"' + (m.key === month ? ' selected' : '') + '>' + m.label + '</option>';
-        });
-        html += '</select></label>';
-        html += '<label class="field"><span>매출 (원)</span><input id="pfAmount" type="number" inputmode="numeric" placeholder="예: 12500000"></label>';
-        html += '</div>';
-        html += '<label class="field"><span>미수금 (원)</span><input id="pfRecv" type="number" inputmode="numeric" placeholder="없으면 비워 두세요"></label>';
-        html += '<button type="button" class="btn primary wide" data-action="submit-perf-entry">실적 등록</button>';
-        html += '</div></div>';
-      }
+      var flow = APP.mode === 'ceo'
+        ? '대표가 등록한 실적은 바로 <b>최종 승인</b>으로 집계됩니다.'
+        : (APP.mode === 'manager'
+          ? '등록하면 <b>대표 최종 승인 대기</b>로 올라갑니다.'
+          : '등록하면 <b>팀장 1차 승인 → 대표 최종 승인</b>을 거쳐 집계에 반영됩니다.');
+
+      html += '<div class="card"><div class="card-head"><h3>실적 등록</h3><span class="tag">' + U.monthLabel(month) + '</span></div>';
+      html += '<div class="form">';
+      html += '<div class="perf-flow">직원 입력 → 팀장 1차 승인 → 대표 최종 승인<span class="pf-now">' + flow + '</span></div>';
+      html += '<div class="field-2">';
+      html += '<label class="field"><span>구분</span><select id="pfCat"><option>도매</option><option>CSO</option><option>요양기관</option></select></label>';
+      html += '<label class="field"><span>담당</span><input id="pfOwner" type="text" value="' + U.esc(U.userName()) + '"></label>';
+      html += '</div>';
+      html += '<label class="field"><span>거래처명</span><input id="pfName" type="text" placeholder="예: ○○약국"></label>';
+      html += '<div class="field-2">';
+      html += '<label class="field"><span>귀속월</span><select id="pfMonth">';
+      APP.months.forEach(function (m) {
+        html += '<option value="' + m.key + '"' + (m.key === month ? ' selected' : '') + '>' + m.label + '</option>';
+      });
+      html += '</select></label>';
+      html += '<label class="field"><span>매출 (원)</span><input id="pfAmount" type="number" inputmode="numeric" placeholder="예: 12500000"></label>';
+      html += '</div>';
+      html += '<label class="field"><span>미수금 (원)</span><input id="pfRecv" type="number" inputmode="numeric" placeholder="없으면 비워 두세요"></label>';
+      html += '<button type="button" class="btn primary wide" data-action="submit-perf-entry">실적 등록</button>';
+      html += '</div></div>';
     }
 
     return html;
@@ -3975,6 +4165,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     setBadge('tabBadgeAp', as.pendingCount);
     setBadge('sbBadgeTask', ts.review + ts.late);
     setBadge('tabBadgeTask', ts.review + ts.late);
+    setBadge('sbBadgePerf', U.perfMyPending());
+    setBadge('tabBadgePerf', U.perfMyPending());
 
     var lvPending = APP.leaves.filter(function (l) {
       return l.status === '대기' && (!U.isOwnScope() || l.name === U.userName());
@@ -4054,6 +4246,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (APP.modal.type === 'approval') html = ApprovalModal();
     else if (APP.modal.type === 'deposit') html = DepositModal();
     else if (APP.modal.type === 'ap-note') html = ApNoteModal(APP.modal.id);
+    else if (APP.modal.type === 'perf-reject') html = PerfRejectModal(APP.modal.id);
     else if (APP.modal.type === 'account' && window.AccountModal) html = AccountModal();
     el('sheet').innerHTML = html;
   }
@@ -4335,7 +4528,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } finally { unlock(); }
   }
 
-  /* 실적 입력 */
+  /* 실적 등록 — 직원은 팀장 승인 대기로, 팀장은 대표 대기로, 대표는 바로 승인 */
   async function submitPerf() {
     var pcat = el('pfCat').value;
     var pname = (el('pfName').value || '').trim();
@@ -4352,7 +4545,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         sales: pamt, ar: prevc, owner: powner
       });
       if (!r.ok) { handleFail(r); return; }
-      APP.map.perf(pcat, pname, powner, pmonth, pamt, prevc, r.row && r.row.id);
+      var row = APP.map.perf(r.row || {});
+      APP.perfRowsAll.push(row);
       if (APP.months.every(function (m) { return m.key !== pmonth; })) {
         APP.months.push({ key: pmonth, label: pmonth.replace('-', '년 ') + '월', short: Number(pmonth.split('-')[1]) + '월' });
         APP.months.sort(function (a, b) { return a.key < b.key ? -1 : 1; });
@@ -4361,7 +4555,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       APP.perfCat = '전체';
       APP.perfTab = 'list';
       render();
-      toast(pname + ' ' + U.monthShort(pmonth) + ' 실적을 등록했습니다.');
+      var st = row.status;
+      if (st === 'pending_manager') toast(pname + ' 실적을 등록했습니다. 팀장 승인 대기로 올렸습니다.');
+      else if (st === 'pending_ceo') toast(pname + ' 실적을 등록했습니다. 대표 최종 승인 대기로 올렸습니다.');
+      else toast(pname + ' ' + U.monthShort(pmonth) + ' 실적을 최종 승인으로 등록했습니다.');
+    } finally { unlock(); }
+  }
+
+  /* 실적 행을 DB 응답으로 교체 */
+  function applyPerfRow(dbRow) {
+    if (!dbRow) return;
+    var m = APP.map.perf(dbRow);
+    for (var i = 0; i < APP.perfRowsAll.length; i++) {
+      if (APP.perfRowsAll[i].id === m.id) { APP.perfRowsAll[i] = m; return; }
+    }
+    APP.perfRowsAll.push(m);
+  }
+
+  /* 실적 승인(팀장 1차 · 대표 최종) / 반려 */
+  async function decidePerf(id, decision) {
+    if (APP.mode !== 'ceo' && APP.mode !== 'manager') { toast('실적 승인은 팀장·대표만 할 수 있습니다.'); return; }
+    var row = null;
+    APP.perfRowsAll.forEach(function (x) { if (x.id === id) row = x; });
+    if (!row) return;
+    if (!U.isPerfPending(row)) { toast('이미 처리된 실적입니다.'); return; }
+    if (decision === 'reject') { openModal('perf-reject', id); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.decidePerf(id, 'approve', '');
+      if (!r.ok) { handleFail(r); return; }
+      applyPerfRow(r.row);
+      render();
+      toast(APP.mode === 'ceo' ? '실적을 최종 승인했습니다.' : '1차 승인했습니다. 대표 최종 승인으로 올렸습니다.');
+    } finally { unlock(); }
+  }
+
+  /* 실적 반려 (사유 필수) */
+  async function submitPerfReject(id) {
+    var reason = (el('prReason').value || '').trim();
+    if (!reason) { toast('반려 사유를 입력해 주세요.'); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.decidePerf(id, 'reject', reason);
+      if (!r.ok) { handleFail(r); return; }
+      applyPerfRow(r.row);
+      closeModal();
+      render();
+      toast('실적을 반려했습니다.');
     } finally { unlock(); }
   }
 
@@ -4498,6 +4738,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     if (action === 'submit-perf-entry') { submitPerf(); return; }
+    if (action === 'perf-decide') { decidePerf(id, ds.decision); return; }
+    if (action === 'submit-perf-reject') { submitPerfReject(id); return; }
     if (action === 'punch') { doPunch(ds.kind); return; }
     if (action === 'leave-decide') { decideLeave(id, ds.status); return; }
     if (action === 'submit-leave') { submitLeave(); return; }
@@ -4546,6 +4788,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html += '<div class="submit-row"><button type="button" class="btn ghost wide" data-action="close-modal">닫기</button>';
     html += '<button type="button" class="btn danger wide" data-action="logout">로그아웃</button></div>';
+    return html;
+  };
+
+  /* ---------------- 실적 반려 모달 ---------------- */
+  window.PerfRejectModal = function (id) {
+    var r = null;
+    APP.perfRowsAll.forEach(function (x) { if (x.id === id) r = x; });
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">실적 반려</div>';
+    html += '<h3 class="sh-title">' + (r ? U.esc(r.name) + ' · ' + U.won(r.amount) : '실적 반려') + '</h3>';
+    html += '<div class="form">';
+    html += '<label class="field"><span>반려 사유</span><textarea id="prReason" placeholder="예: 거래처명이 다릅니다. 11월 실적은 이미 마감했습니다."></textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn danger" data-action="submit-perf-reject" data-id="' + id + '">반려</button></div>';
+    html += '<p class="notice" style="margin:0">반려한 실적은 집계에서 빠지고, 직원 화면에 사유가 보입니다.</p>';
+    html += '</div>';
     return html;
   };
 
