@@ -1323,10 +1323,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   async function insertMany(table, rows, opts) {
     try {
       opts = opts || {};
-      var cfg = {};
-      if (opts.onConflict) cfg.onConflict = opts.onConflict;
-      if (opts.ignoreDuplicates) cfg.ignoreDuplicates = true;
-      var r = await init().from(table).insert(rows, cfg).select();
+      var q;
+      if (opts.onConflict) {
+        /* 중복 키는 건너뛰기(ignore-duplicates) */
+        q = init().from(table).upsert(rows, {
+          onConflict: opts.onConflict,
+          ignoreDuplicates: !!opts.ignoreDuplicates
+        });
+      } else {
+        q = init().from(table).insert(rows);
+      }
+      var r = await q.select();
       if (r.error) return fail(r.error);
       return { ok: true, rows: r.data || [] };
     } catch (e) { return fail(e); }
@@ -4575,8 +4582,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var mo = el('modal');
     if (mo) mo.hidden = true;
     render();
-    setInterval(tickClock, 1000);
-    APP.booted = true;
+    if (!APP.booted) {
+      setInterval(tickClock, 1000);
+      APP.booted = true;
+    }
   };
 })();
 
