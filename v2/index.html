@@ -504,8 +504,8 @@ svg{display:block}
 .perf-ap-amt{margin-left:auto;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
 .perf-ap-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;font-weight:700;color:var(--ink3);margin-top:4px}
 .perf-ap-note{font-size:10px;font-weight:700;color:var(--info);margin-top:4px}
-.perf-ap-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
-.perf-ap-actions .btn{padding:8px 10px;font-size:11.5px}
+.perf-ap-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px}
+.perf-ap-actions .btn{padding:7px 16px;font-size:11.5px;min-width:96px}
 .perf-ap-wait{font-size:10px;font-weight:700;color:var(--ink3);margin-top:6px}
 .perf-flow{font-size:10.5px;font-weight:800;color:var(--brand);background:#F4F7F4;border:1px dashed #D9E2DA;border-radius:10px;padding:9px 11px;line-height:1.55;margin-bottom:11px}
 .perf-flow .pf-now{display:block;font-weight:700;color:var(--ink2);margin-top:3px}
@@ -2571,6 +2571,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var sum = U.perfSum(month, cat);
     var approved = U.perfApproved(month, cat);
     var pending = U.perfPending(cat);
+    var pendingSum = 0;
+    pending.forEach(function (r) { pendingSum += r.amount; });
     var ps = U.perfPendingStats();
     var all = U.perfList(month, cat);
     var rejected = all.filter(function (r) { return r.status === 'rejected'; });
@@ -2621,7 +2623,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (APP.perfTab === 'list') {
       /* 승인 대기 목록 */
       if (pending.length) {
-        html += '<div class="card"><div class="card-head"><h3>승인 대기</h3><span class="tag">' + pending.length + '건 · ' + U.won(ps.mgrAmount + ps.ceoAmount) + '</span></div>';
+        html += '<div class="card"><div class="card-head"><h3>승인 대기</h3><span class="tag">' + pending.length + '건 · ' + U.won(pendingSum) + '</span></div>';
         pending.forEach(function (r) { html += pendingItem(r); });
         html += '</div>';
       }
