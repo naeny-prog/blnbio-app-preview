@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1207">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1207">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1207">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1207">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1207b">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1207b">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1207b">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1207b">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -984,6 +984,29 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .sb-foot span{display:block;color:rgba(255,255,255,.5);font-size:10px;font-weight:700;margin-bottom:3px}
 .toast.bad{background:#8E2323}
 
+/* =========================================================
+   비밀번호 변경 (2026-12-07)
+   ========================================================= */
+/* 모바일 헤더 — 사용자 이름 배지 왼쪽의 작은 버튼 */
+.pw-chip{
+  appearance:none;border:1px solid var(--line2);background:#fff;border-radius:9px;
+  padding:6px 8px;font-size:9.5px;font-weight:800;color:var(--brand2);
+  letter-spacing:-.1px;white-space:nowrap;flex:0 0 auto;cursor:pointer;
+  transition:transform .12s ease,background .15s;
+}
+.pw-chip:active{transform:translateY(1px);background:#F7F6EE}
+/* PC — 화면 제목 오른쪽 작은 버튼 */
+.pw-desk{white-space:nowrap}
+/* 모달 안 오류 문구 */
+.pw-err{
+  margin:2px 0 0;font-size:11.5px;font-weight:700;line-height:1.5;
+  color:#B62B2B;background:var(--danger-bg);border-radius:10px;padding:9px 11px;
+}
+.pw-err[hidden]{display:none}
+@media (max-width:360px){
+  .pw-chip{font-size:9px;padding:5px 6px;border-radius:8px}
+}
+
 </style>
 </head>
 <body>
@@ -1092,6 +1115,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
           <b>(주)비엘리엔바이오</b>
           <span>Bieli N Bio 사내시스템 v2</span>
         </div>
+        <button type="button" class="pw-chip" data-action="change-password" aria-label="비밀번호 변경">비번 변경</button>
         <button type="button" class="user-chip" data-action="account" aria-label="내 계정 · 로그아웃">
           <b id="userName">-</b>
           <span id="userRole">-</span>
@@ -1116,6 +1140,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
         <div class="sub" id="deskSub"></div>
       </div>
       <div class="desk-right">
+        <button type="button" class="btn ghost sm pw-desk" data-action="change-password">비밀번호 변경</button>
         <span class="tag" id="deskMode">대표</span>
       </div>
     </div>
@@ -1301,6 +1326,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     try { init().auth.onAuthStateChange(function (event, session) { cb(event, session); }); } catch (e) { /* 무시 */ }
   }
 
+  /* ---------------- 비밀번호 변경 ----------------
+     사내 계정은 @blnbio.com 가상 이메일이라 메일 확인 없이
+     로그인한 본인 세션으로 auth.updateUser({ password })만 호출하면 바로 바뀝니다. */
+  function pwMsg(e) {
+    var m = '';
+    if (e) {
+      m = e.message || e.error_description || e.msg || e.code || '';
+      if (!m && typeof e === 'string') m = e;
+    }
+    m = String(m || '').trim();
+    if (/Password should be at least|Password is too short|password_too_short|at least 6/i.test(m)) {
+      return '비밀번호는 6자 이상으로 정해 주세요.';
+    }
+    if (/should be different from the old password|same_password|New password should be different/i.test(m)) {
+      return '지금 쓰는 비밀번호와 다른 비밀번호로 정해 주세요.';
+    }
+    if (/reauthentication|reauthenticate|JWT expired|not authenticated|Invalid API key|Auth session missing/i.test(m)) {
+      return '로그인이 만료되었습니다. 다시 로그인한 뒤 변경해 주세요.';
+    }
+    if (/weak|strength|pwned|leaked|compromised/i.test(m)) {
+      return '너무 쉬운 비밀번호입니다. 다른 비밀번호로 정해 주세요.';
+    }
+    if (/rate limit|too many requests|429/i.test(m)) {
+      return '시도가 너무 잦습니다. 잠시 뒤 다시 해 주세요.';
+    }
+    if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return NET_DOWN;
+    return m || '비밀번호를 바꾸지 못했습니다.';
+  }
+
+  async function changePassword(newPassword) {
+    var pw = String(newPassword == null ? '' : newPassword);
+    if (pw.length < 6) return { ok: false, msg: '비밀번호는 6자 이상으로 정해 주세요.' };
+    try {
+      var r = await init().auth.updateUser({ password: pw });
+      if (r && r.error) return { ok: false, msg: pwMsg(r.error), raw: r.error };
+      return { ok: true, user: (r && r.data && r.data.user) || null };
+    } catch (e) {
+      return { ok: false, msg: pwMsg(e), raw: e };
+    }
+  }
+
   /* ---------------- 프로필 ---------------- */
   async function profile(userId) {
     try {
@@ -1426,6 +1492,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     signOut: signOut,
     getSession: getSession,
     onChange: onChange,
+    changePassword: changePassword,
     profile: profile,
     loadAll: loadAll,
     insert: insert,
@@ -4252,6 +4319,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (APP.modal.type === 'ap-note') html = ApNoteModal(APP.modal.id);
     else if (APP.modal.type === 'perf-reject') html = PerfRejectModal(APP.modal.id);
     else if (APP.modal.type === 'account' && window.AccountModal) html = AccountModal();
+    else if (APP.modal.type === 'password' && window.PasswordModal) html = PasswordModal();
     el('sheet').innerHTML = html;
   }
 
@@ -4699,6 +4767,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'mode') { setMode(ds.mode); return; }
     if (action === 'close-modal') { closeModal(); return; }
     if (action === 'account') { openModal('account'); return; }
+    if (action === 'change-password') { openModal('password'); return; }
+    if (action === 'submit-password') { submitPassword(); return; }
     if (action === 'logout') {
       if (window.BLN_LOGOUT) window.BLN_LOGOUT();
       return;
@@ -4786,6 +4856,69 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (e.key === 'Escape' && APP.modal) closeModal();
   });
 
+  /* ---------------- 비밀번호 변경 모달 ---------------- */
+  function pwErr(text) {
+    var e = el('pwErr');
+    if (!e) return;
+    if (!text) { e.hidden = true; e.textContent = ''; return; }
+    e.textContent = text;
+    e.hidden = false;
+  }
+
+  async function submitPassword() {
+    var a = el('pwNew'), b = el('pwNew2');
+    if (!a || !b) return;
+    var pw = a.value || '';
+    var pw2 = b.value || '';
+    pwErr('');
+
+    if (!pw) { pwErr('새 비밀번호를 입력해 주세요.'); try { a.focus(); } catch (e) { /* 무시 */ } return; }
+    if (pw.length < 6) { pwErr('비밀번호는 6자 이상으로 입력해 주세요.'); try { a.focus(); } catch (e) { /* 무시 */ } return; }
+    if (!pw2) { pwErr('새 비밀번호를 한 번 더 입력해 주세요.'); try { b.focus(); } catch (e) { /* 무시 */ } return; }
+    if (pw !== pw2) { pwErr('두 비밀번호가 서로 다릅니다. 다시 확인해 주세요.'); try { b.focus(); } catch (e) { /* 무시 */ } return; }
+    if (!dbReady()) return;
+    if (!lock()) return;
+    var btn = el('pwSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = '변경 중…'; }
+    try {
+      var r = await BLN.changePassword(pw);
+      if (!r.ok) {
+        pwErr(r.msg || '비밀번호를 바꾸지 못했습니다.');
+        return;
+      }
+      closeModal();
+      toast('비밀번호가 변경되었습니다.');
+    } catch (e) {
+      pwErr(BLN.errMsg ? BLN.errMsg(e) : '비밀번호를 바꾸지 못했습니다.');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '변경'; }
+      unlock();
+    }
+  }
+  window.BLN_SUBMIT_PASSWORD = submitPassword;
+
+  window.PasswordModal = function () {
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">내 계정</div>';
+    html += '<h3 class="sh-title">비밀번호 변경</h3>';
+    html += '<p class="lock-note" style="margin:0 0 10px">바꾼 비밀번호는 다음 로그인부터 쓰입니다. 6자 이상으로 정해 주세요.</p>';
+    html += '<form class="form" id="pwForm" autocomplete="on" novalidate>';
+    html += '<label class="field"><span>새 비밀번호 (6자 이상)</span>';
+    html += '<input id="pwNew" type="password" autocomplete="new-password" placeholder="6자 이상" spellcheck="false"></label>';
+    html += '<label class="field"><span>새 비밀번호 확인</span>';
+    html += '<input id="pwNew2" type="password" autocomplete="new-password" placeholder="같은 비밀번호를 한 번 더" spellcheck="false"></label>';
+    html += '<p class="pw-err" id="pwErr" hidden></p>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+    html += '<button type="submit" class="btn primary" id="pwSubmit">변경</button></div>';
+    html += '</form>';
+    return html;
+  };
+
+  /* 비밀번호 변경 모달 — Enter로도 제출 */
+  document.addEventListener('submit', function (e) {
+    if (e.target && e.target.id === 'pwForm') { e.preventDefault(); submitPassword(); }
+  });
+
   /* ---------------- 내 계정 모달 ---------------- */
   window.AccountModal = function () {
     var html = '<div class="sheet-grab"></div>';
@@ -4800,6 +4933,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } else {
       html += '<div class="lock-note" style="margin:0 0 10px">' + U.esc(U.roleLabel(U.userRole())) + ' 권한으로 로그인했습니다. 화면은 이 권한으로 고정됩니다.</div>';
     }
+    html += '<div class="submit-row" style="margin-bottom:8px"><button type="button" class="btn ghost wide" data-action="change-password">비밀번호 변경</button></div>';
     html += '<div class="submit-row"><button type="button" class="btn ghost wide" data-action="close-modal">닫기</button>';
     html += '<button type="button" class="btn danger wide" data-action="logout">로그아웃</button></div>';
     return html;
