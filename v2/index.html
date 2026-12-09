@@ -2343,7 +2343,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* 표(섹션) 하나의 기준월 — 저장된 month → 제목 → 시트명 → 표 위 안내문 */
   APP.reportSectionMonth = function (sec, fallbackYear) {
     if (!sec) return '';
-    var keys = ['month', 'title', 'sheet', 'origin', 'pre', 'note'];
+    var keys = ['month', 'title', 'sheet', 'origin', 'pre'];
     for (var i = 0; i < keys.length; i++) {
       if (!sec[keys[i]]) continue;
       var m = sectionMonthIn(sec[keys[i]], fallbackYear);
