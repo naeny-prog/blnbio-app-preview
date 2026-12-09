@@ -1282,6 +1282,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     m = String(m || '').trim();
     if (isMissing(e)) return DB_NOT_READY;
     if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
+      if (/edit_approval|delete_approval/i.test(m)) {
+        return '결재 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재권한_업데이트.sql을 SQL Editor에서 한 번 실행해 주세요.';
+      }
       return '실적 승인 SQL이 아직 적용되지 않았습니다. 전달받은 supabase_migration_perf_approval.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
     if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
@@ -1464,6 +1467,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function decideApproval(id, status) {
     return rpc('decide_approval', { p_id: id, p_status: status });
   }
+  /* 결재 전(pending) 요청 수정 — 요청한 본인 또는 팀장·대표 */
+  function editApproval(id, p) {
+    p = p || {};
+    return rpc('edit_approval', {
+      p_id: id,
+      p_round: p.round || null,
+      p_vendor: p.vendor,
+      p_amount: p.amount,
+      p_reason: p.reason || null
+    });
+  }
+  /* 결재 전(pending) 요청 삭제 — 요청한 본인 또는 팀장·대표 */
+  function deleteApproval(id) {
+    return rpc('delete_approval', { p_id: id });
+  }
   function noteApproval(id, note) {
     return rpc('add_approval_note', { p_id: id, p_note: note });
   }
@@ -1500,6 +1518,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     update: update,
     rpc: rpc,
     decideApproval: decideApproval,
+    editApproval: editApproval,
+    deleteApproval: deleteApproval,
     noteApproval: noteApproval,
     decideLeave: decideLeave,
     addPerf: addPerf,
@@ -1612,7 +1632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     manager: {
       key: 'manager', name: '팀장', who: '팀장', label: '팀장',
-      note: '입출금 조회 · 입금 기록 · 업무 지시·검토 · 출금 결재 요청 · 실적 1차 승인·월간보고서·근태'
+      note: '입출금 조회 · 입금 기록 · 업무 지시·검토 · 출금 결재 요청·승인 · 실적 1차 승인·월간보고서·근태'
     },
     support: {
       key: 'support', name: '지원팀', who: '지원팀', label: '지원팀',
@@ -1659,9 +1679,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* ---------- 결재 회차 (하루 2회) ---------- */
   var ROUNDS = [
     { key: '10:00', label: '1차 10:00', cut: '09:50', note: '출금(매입) 결재' },
-    { key: '14:00', label: '2차 14:00', cut: '13:50', note: '입금 마감 · 팀장 정리' }
+    { key: '13:00', label: '2차 13:00', cut: '12:50', note: '입금 마감 · 팀장 정리' }
   ];
+  /* 예전 회차(2차 14:00)로 저장된 건도 13:00 회차로 보이게 */
+  function normRound(k) {
+    k = String(k == null ? '' : k);
+    if (k === '14:00') return '13:00';
+    return k || '10:00';
+  }
   function roundLabel(k) {
+    k = normRound(k);
     for (var i = 0; i < ROUNDS.length; i++) if (ROUNDS[i].key === k) return ROUNDS[i].label;
     return k;
   }
@@ -1694,8 +1721,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function roleLabel(r) { return (ROLES[r] || ROLES.support).label; }
   function isCeo() { return APP.mode === 'ceo'; }
   function isManager() { return APP.mode === 'manager'; }
-  function canApprove() { return isCeo(); }
+  function canApprove() { return isCeo() || isManager(); }
   function canReview() { return isCeo() || isManager(); }
+  /* 결재 전(pending) 요청 — 요청한 본인 또는 팀장·대표가 수정·삭제 */
+  function canEditApproval(a) {
+    if (!a || a.status !== 'pending') return false;
+    if (canApprove()) return true;
+    return !!(APP.user && a.requesterId && a.requesterId === APP.user.id);
+  }
   function canDeposit() { return isCeo() || isManager(); }
   function canAssign() { return isCeo() || isManager(); }
   function canRequestWithdraw() { return APP.mode !== 'sales'; }
@@ -1875,12 +1908,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      ========================================================= */
   function mapApproval(r) {
     return {
-      id: r.id, round: r.round || '10:00', type: r.type || '출금',
-      requester: r.requester_name || '', vendor: r.vendor || '',
+      id: r.id, round: normRound(r.round), type: r.type || '출금',
+      requester: r.requester_name || '', requesterId: r.requester_id || '',
+      vendor: r.vendor || '',
       amount: Number(r.amount) || 0, reason: r.reason || '',
       status: r.status || 'pending',
-      by: r.approved_by || '',
+      by: r.approved_by || '', byRole: r.approved_role || '',
       at: r.approved_at ? hhmm(r.approved_at) : hhmm(r.created_at),
+      editedBy: r.edited_by || '', editedAt: r.edited_at ? hhmm(r.edited_at) : '',
       note: r.note || '', src: r.source_key || '', createdAt: r.created_at || ''
     };
   }
@@ -2037,6 +2072,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     perfStatusLabel: perfStatusLabel, perfStatusClass: perfStatusClass, isPerfPending: isPerfPending,
     PERF_STATUS: PERF_STATUS, roundLabel: roundLabel,
     me: me, isCeo: isCeo, isManager: isManager, canApprove: canApprove, canReview: canReview,
+    canEditApproval: canEditApproval, normRound: normRound,
     canDeposit: canDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
     isOwnScope: isOwnScope, canSwitchMode: canSwitchMode,
     userName: userName, userRole: userRole, roleLabel: roleLabel,
@@ -2126,7 +2162,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
     html += '<div class="ap-quick">';
     html += U.canRequestWithdraw()
-      ? '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인</span></button>'
+      ? '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 팀장·대표 승인</span></button>'
       : '<button type="button" class="qbtn out locked" disabled><b>🔒 출금 결재 요청</b><span>영업부 잠금</span></button>';
     html += U.canDeposit()
       ? '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 바로 반영</span></button>'
@@ -2248,7 +2284,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     /* 빠른 등록 */
     html += '<div class="ap-quick">';
     html += U.canRequestWithdraw()
-      ? '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 대표 승인</span></button>'
+      ? '<button type="button" class="qbtn out" data-action="new-approval"><b>＋ 출금 결재 요청</b><span>매입 · 팀장·대표 승인</span></button>'
       : '<button type="button" class="qbtn out locked" disabled><b>🔒 출금 결재 요청</b><span>영업부 잠금</span></button>';
     html += U.canDeposit()
       ? '<button type="button" class="qbtn in" data-action="new-deposit"><b>＋ 오늘 입금 기록</b><span>수금 · 바로 반영</span></button>'
@@ -2265,6 +2301,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<button type="button" class="chip ' + (f === c[0] ? 'on' : '') + '" data-action="ap-filter" data-filter="' + c[0] + '">' + c[1] + '<span class="cnt">' + countFor(c[0]) + '</span></button>';
     });
     html += '</div>';
+    if (list.some(function (a) { return U.canEditApproval(a); })) {
+      html += '<p class="notice" style="margin:8px 0 0">결재 전(대기) 요청은 요청한 본인 또는 팀장·대표가 수정·삭제할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.</p>';
+    }
     if (!list.length) {
       html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:24px;line-height:1.6">등록된 결재 내역이 없습니다.<br><span style="font-size:11px;font-weight:600">출금 결재 요청 또는 오늘 입금 기록으로 등록하세요.</span></div>';
     }
@@ -2317,26 +2356,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function approvalCard(a) {
     var done = a.status === 'approved', held = a.status === 'held';
+    var byLabel = a.by ? '처리 ' + U.esc(a.by) + (a.byRole ? ' · ' + U.roleLabel(a.byRole) : '') : '대기 중';
     var html = '<article class="ap-card ' + (a.type === '입금' ? 'deposit' : '') + ' ' + (done || held ? 'done' : '') + '">';
     html += '<div class="ap-top"><span class="pill ' + (a.type === '입금' ? 'dep' : '') + '">' + a.type + '</span><span class="pill round">' + U.roundLabel(a.round) + ' 회차</span>';
     if (done) html += '<span class="stamp ok">승인</span>';
     if (held) html += '<span class="stamp hold">보류</span>';
     html += '<span class="ap-time">' + U.esc(a.requester) + (a.at ? ' · ' + a.at : '') + '</span></div>';
     html += '<div class="ap-vendor">' + U.esc(a.vendor) + ' <span class="ap-amount ' + (a.type === '입금' ? 'dep' : '') + '">' + U.won(a.amount) + '</span></div>';
-    html += '<div class="ap-meta"><span>요청 ' + U.esc(a.requester) + '</span><span>' + (a.by ? '처리 ' + U.esc(a.by) : '대기 중') + '</span></div>';
+    html += '<div class="ap-meta"><span>요청 ' + U.esc(a.requester) + '</span><span>' + byLabel + '</span>'
+      + (a.editedAt ? '<span>수정 ' + U.esc(a.editedBy || '') + ' ' + a.editedAt + '</span>' : '') + '</div>';
     html += '<p class="ap-reason">' + U.esc(a.reason) + '</p>';
     if (a.note) html += '<p class="ap-reason" style="background:#FFF8E8">검토 의견 · ' + U.esc(a.note) + '</p>';
     if (a.status === 'pending') {
       if (U.canApprove()) {
         html += '<div class="ap-actions"><button type="button" class="btn ok" data-action="ap-decide" data-id="' + a.id + '" data-status="approved">승인</button>';
         html += '<button type="button" class="btn hold" data-action="ap-decide" data-id="' + a.id + '" data-status="held">보류</button></div>';
-      } else if (U.isManager()) {
-        html += '<div class="ap-actions"><button type="button" class="btn ghost" data-action="ap-note" data-id="' + a.id + '">검토 의견 남기기</button></div>';
-      } else {
-        html += '<div class="lock-note" style="margin-top:9px">⏳ 대표 승인을 기다리고 있습니다.</div>';
+      }
+      var acts = '';
+      if (U.canEditApproval(a)) {
+        acts += '<button type="button" class="btn ghost" data-action="edit-approval" data-id="' + a.id + '">수정</button>';
+        acts += '<button type="button" class="btn ghost" data-action="delete-approval" data-id="' + a.id + '">삭제</button>';
+      }
+      if (U.canReview()) {
+        acts += '<button type="button" class="btn ghost" data-action="ap-note" data-id="' + a.id + '">검토 의견</button>';
+      }
+      if (acts) html += '<div class="ap-actions">' + acts + '</div>';
+      if (!U.canApprove() && !U.canEditApproval(a)) {
+        html += '<div class="lock-note" style="margin-top:9px">⏳ 팀장·대표 승인을 기다리고 있습니다.</div>';
       }
     } else {
-      html += '<div class="ap-status"><span class="dim" style="font-size:11px;font-weight:700">' + (done ? '승인 완료' : '보류 처리') + ' · ' + U.esc(a.by || '') + ' ' + U.esc(a.at || '') + '</span></div>';
+      html += '<div class="ap-status"><span class="dim" style="font-size:11px;font-weight:700">' + (done ? '승인 완료' : '보류 처리') + ' · ' + (a.by ? U.esc(a.by) + (a.byRole ? ' · ' + U.roleLabel(a.byRole) : '') : '') + ' ' + U.esc(a.at || '') + '</span></div>';
     }
     html += '</article>';
     return html;
@@ -2893,22 +2942,58 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   };
 
-  /* ---------- 출금 결재 요청 모달 ---------- */
-  window.ApprovalModal = function () {
+  /* ---------- 출금 결재 요청·수정 모달 ---------- */
+  function findApproval(id) {
+    if (!id) return null;
+    for (var i = 0; i < APP.approvals.length; i++) if (APP.approvals[i].id === id) return APP.approvals[i];
+    return null;
+  }
+
+  window.ApprovalModal = function (id) {
+    var a = findApproval(id);
+    var edit = !!a;
     var html = '<div class="sheet-grab"></div>';
-    html += '<div class="sh-kicker">출금 결재 요청 · ' + U.esc(U.userName()) + '</div>';
-    html += '<h3 class="sh-title">출금 결재 요청 <span class="pill">출금 (매입)</span></h3>';
+    html += '<div class="sh-kicker">' + (edit ? '출금 결재 수정 · ' : '출금 결재 요청 · ') + U.esc(U.userName()) + '</div>';
+    html += '<h3 class="sh-title">' + (edit ? '출금 결재 수정' : '출금 결재 요청') + ' <span class="pill">출금 (매입)</span></h3>';
     html += '<div class="form">';
-    html += '<div class="lock-note" style="margin:0">출금은 <b>대표 승인</b>이 필요합니다. 입금(수금)은 <b>＋ 오늘 입금 기록</b>으로 승인 없이 기록합니다.</div>';
+    if (edit) {
+      html += '<div class="lock-note" style="margin:0">결재 <b>전(대기)</b> 요청만 수정할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.</div>';
+    } else {
+      html += '<div class="lock-note" style="margin:0">출금은 <b>팀장 또는 대표 승인</b>이 필요합니다. 입금(수금)은 <b>＋ 오늘 입금 기록</b>으로 승인 없이 기록합니다.</div>';
+    }
     html += '<label class="field"><span>회차</span><select id="apRound">';
     APP.rounds.forEach(function (r) {
-      html += '<option value="' + r.key + '">' + r.label + ' (마감 ' + r.cut + ')</option>';
+      var on = edit ? (U.normRound(a.round) === r.key) : false;
+      html += '<option value="' + r.key + '"' + (on ? ' selected' : '') + '>' + r.label + ' (마감 ' + r.cut + ')</option>';
     });
     html += '</select></label>';
-    html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약"></label>';
-    html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000"></label>';
-    html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요."></textarea></label>';
-    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-approval">출금 결재 요청</button></div>';
+    html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약" value="' + (edit ? U.esc(a.vendor) : '') + '"></label>';
+    html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000" value="' + (edit && a.amount ? a.amount : '') + '"></label>';
+    html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요.">' + (edit ? U.esc(a.reason) : '') + '</textarea></label>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+    html += edit
+      ? '<button type="button" class="btn primary" data-action="submit-approval-edit" data-id="' + a.id + '">수정 저장</button>'
+      : '<button type="button" class="btn primary" data-action="submit-approval">출금 결재 요청</button>';
+    html += '</div>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 출금 결재 요청 삭제 확인 모달 ---------- */
+  window.ApprovalDeleteModal = function (id) {
+    var a = findApproval(id);
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">출금 결재 요청 삭제</div>';
+    html += '<h3 class="sh-title">' + (a ? U.esc(a.vendor) + ' ' + U.won(a.amount) : '결재 요청') + '</h3>';
+    html += '<div class="form">';
+    if (!a) {
+      html += '<p class="notice" style="margin:0">이미 삭제되었거나 찾을 수 없는 결재입니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">닫기</button></div>';
+    } else {
+      html += '<p class="notice" style="margin:0">이 요청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 결재 전(대기) 요청만 삭제할 수 있습니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+      html += '<button type="button" class="btn danger" data-action="submit-approval-delete" data-id="' + a.id + '">삭제</button></div>';
+    }
     html += '</div>';
     return html;
   };
@@ -2943,12 +3028,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var a = null;
     for (var i = 0; i < APP.approvals.length; i++) if (APP.approvals[i].id === id) a = APP.approvals[i];
     var html = '<div class="sheet-grab"></div>';
-    html += '<div class="sh-kicker">검토 의견 · 팀장</div>';
+    html += '<div class="sh-kicker">검토 의견 · 팀장·대표</div>';
     html += '<h3 class="sh-title">' + (a ? U.esc(a.vendor) + ' ' + a.type : '결재 검토') + '</h3>';
     html += '<div class="form">';
     html += '<label class="field"><span>검토 의견</span><textarea id="apNoteText" placeholder="예: 단가 확인 완료, 대표 승인 요청드립니다."></textarea></label>';
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-ap-note" data-id="' + id + '">의견 등록</button></div>';
-    html += '<p class="notice" style="margin:0">팀장은 의견만 남길 수 있고 <b>최종 승인은 대표</b>가 합니다.</p>';
+    html += '<p class="notice" style="margin:0">검토 의견은 처리 기록으로 남습니다. 승인·보류는 팀장·대표 모두 할 수 있습니다.</p>';
     html += '</div>';
     return html;
   };
@@ -3924,7 +4009,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- 결재 대기 목록 등록 ---------- */
   function currentRound() {
-    return new Date().getHours() < 12 ? '10:00' : '14:00';
+    return new Date().getHours() < 12 ? '10:00' : '13:00';
   }
   function registerPending() {
     var st = APP.purchaseImport;
@@ -4314,7 +4399,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (APP.modal.type === 'task') html = TaskModal(APP.modal.id);
     else if (APP.modal.type === 'new-task') html = NewTaskModal();
     else if (APP.modal.type === 'new-report') html = ReportModal();
-    else if (APP.modal.type === 'approval') html = ApprovalModal();
+    else if (APP.modal.type === 'approval') html = ApprovalModal(APP.modal.id);
+    else if (APP.modal.type === 'ap-delete' && window.ApprovalDeleteModal) html = ApprovalDeleteModal(APP.modal.id);
     else if (APP.modal.type === 'deposit') html = DepositModal();
     else if (APP.modal.type === 'ap-note') html = ApNoteModal(APP.modal.id);
     else if (APP.modal.type === 'perf-reject') html = PerfRejectModal(APP.modal.id);
@@ -4332,20 +4418,68 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      DB 저장 동작
      ========================================================= */
 
-  /* 출금 결재 승인·보류 (대표) */
+  /* 출금 결재 승인·보류 (팀장·대표) */
   async function decideApproval(id, status) {
-    if (!U.canApprove()) { toast('결재 승인·보류는 대표만 할 수 있습니다.'); return; }
+    if (!U.canApprove()) { toast('결재 승인·보류는 팀장·대표만 할 수 있습니다.'); return; }
     var ap = APP.approvals.filter(function (x) { return x.id === id; })[0];
     if (!ap) return;
+    if (ap.status !== 'pending') { toast('이미 처리된 결재입니다.'); return; }
     if (!lock()) return;
     try {
       var r = await BLN.decideApproval(id, status);
       if (!r.ok) { handleFail(r); return; }
       ap.status = status;
       ap.by = (r.row && r.row.approved_by) || U.userName();
+      ap.byRole = (r.row && r.row.approved_role) || U.userRole();
       ap.at = U.hhmm(r.row && r.row.approved_at) || U.nowHM();
       render();
       toast(status === 'approved' ? '승인 처리했습니다.' : '보류 처리했습니다.');
+    } finally { unlock(); }
+  }
+
+  /* 결재 전(pending) 요청 수정 — 요청한 본인 또는 팀장·대표 */
+  async function saveApprovalEdit(id) {
+    if (!dbReady()) return;
+    var ap = APP.approvals.filter(function (x) { return x.id === id; })[0];
+    if (!ap) { toast('결재를 찾을 수 없습니다.'); return; }
+    if (!U.canEditApproval(ap)) { toast('결재 전 요청만 수정할 수 있습니다.'); return; }
+    var vendor = (el('apVendor').value || '').trim();
+    var amount = Number(el('apAmount').value) || 0;
+    var reason = (el('apReason').value || '').trim();
+    var round = el('apRound').value;
+    if (!vendor) { toast('거래처를 입력해 주세요.'); return; }
+    if (!amount) { toast('금액을 입력해 주세요.'); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.editApproval(id, { round: round, vendor: vendor, amount: amount, reason: reason });
+      if (!r.ok) { handleFail(r); return; }
+      var row = r.row || {};
+      ap.round = U.normRound(row.round || round);
+      ap.vendor = row.vendor || vendor;
+      ap.amount = Number(row.amount || amount);
+      ap.reason = row.reason || reason || '내용 미입력';
+      ap.editedBy = row.edited_by || U.userName();
+      ap.editedAt = U.hhmm(row.edited_at) || U.nowHM();
+      closeModal();
+      render();
+      toast('출금 결재 요청을 수정했습니다.');
+    } finally { unlock(); }
+  }
+
+  /* 결재 전(pending) 요청 삭제 — 요청한 본인 또는 팀장·대표 */
+  async function removeApproval(id) {
+    var ap = APP.approvals.filter(function (x) { return x.id === id; })[0];
+    if (!ap) { closeModal(); return; }
+    if (!U.canEditApproval(ap)) { toast('결재 전 요청만 삭제할 수 있습니다.'); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.deleteApproval(id);
+      if (!r.ok) { handleFail(r); return; }
+      var i = APP.approvals.indexOf(ap);
+      if (i >= 0) APP.approvals.splice(i, 1);
+      closeModal();
+      render();
+      toast('출금 결재 요청을 삭제했습니다.');
     } finally { unlock(); }
   }
 
@@ -4794,6 +4928,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       return;
     }
     if (action === 'submit-approval') { submitApproval(); return; }
+    if (action === 'edit-approval') {
+      var ea = null;
+      for (var ai = 0; ai < APP.approvals.length; ai++) if (APP.approvals[ai].id === id) ea = APP.approvals[ai];
+      if (!ea || !U.canEditApproval(ea)) { toast('결재 전 요청만 수정할 수 있습니다.'); return; }
+      openModal('approval', id);
+      return;
+    }
+    if (action === 'delete-approval') {
+      var da = null;
+      for (var di = 0; di < APP.approvals.length; di++) if (APP.approvals[di].id === id) da = APP.approvals[di];
+      if (!da || !U.canEditApproval(da)) { toast('결재 전 요청만 삭제할 수 있습니다.'); return; }
+      openModal('ap-delete', id);
+      return;
+    }
+    if (action === 'submit-approval-edit') { saveApprovalEdit(id); return; }
+    if (action === 'submit-approval-delete') { removeApproval(id); return; }
     if (action === 'new-deposit') {
       if (!U.canDeposit()) { toast('입금 기록은 팀장·대표만 할 수 있습니다.'); return; }
       openModal('deposit');
