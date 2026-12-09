@@ -1437,7 +1437,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ['perf', c.from('perf_records').select('*').order('created_at', { ascending: false }).limit(2000)],
       ['attendance', c.from('attendance').select('*').eq('work_date', today)],
       ['leaves', c.from('leaves').select('*').order('created_at', { ascending: false }).limit(500)],
-      ['reports', c.from('monthly_reports').select('*').order('created_at', { ascending: false }).limit(12)]
+      ['reports', c.from('monthly_reports').select('*').order('created_at', { ascending: false }).limit(8)]
     ];
     var res = await Promise.all(qs.map(function (q) { return q[1]; }));
     res.forEach(function (r, i) {
