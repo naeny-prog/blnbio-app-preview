@@ -407,6 +407,12 @@ svg{display:block}
 .fitem .fico{width:18px;height:18px;flex:0 0 18px;border-radius:5px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:9px;font-weight:800}
 .tl-files .fitem{padding:3px 7px;font-size:10px;border-radius:6px}
 .tl-files .fitem .fico{width:14px;height:14px;flex:0 0 14px;font-size:8px;border-radius:4px}
+/* 서버에 올라간 첨부 — 눌러서 내려받기 */
+button.fitem{appearance:none;text-align:left;font-family:inherit;font-weight:700;cursor:pointer}
+button.fitem:hover{background:#FFFCF0;border-color:var(--brand)}
+button.fitem .fico{color:var(--brand)}
+button.fitem.off{cursor:default;opacity:.72}
+button.fitem.off:hover{background:#F7F6EE;border-color:var(--line2)}
 
 /* ---------- 폼 ---------- */
 .form{display:flex;flex-direction:column;gap:10px}
@@ -1607,9 +1613,86 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rpc('delete_perf', { p_id: id });
   }
 
+  /* ---------------- 파일 첨부 (Storage · task-files 비공개 버킷) --------------
+     - 업로드 경로는 영문·숫자만 씁니다. 한글 파일명은 Storage 키 검증에서
+       거부될 수 있어 'tasks/시각_난수.확장자' 로 저장하고, 원래 파일명은
+       화면(tasks.comments.files[].name)에 남겨 내려받을 때 그 이름을 씁니다.
+     - 버킷·권한 SQL이 아직 없으면 그 사실을 한국어로 알려 줍니다. */
+  var FILE_BUCKET = 'task-files';
+  var FILE_MAX = 20 * 1024 * 1024;
+  var FILE_SQL = '비엘리엔바이오_파일첨부_스토리지.sql';
+  var FILE_READY_MSG = '첨부 저장소가 아직 준비되지 않았습니다. 전달받은 ' + FILE_SQL + '을 Supabase SQL Editor에서 한 번 실행해 주세요.';
+
+  function fileExt(name) {
+    var m = /\.[A-Za-z0-9]{1,8}$/.exec(String(name == null ? '' : name));
+    return m ? '.' + String(m[0]).slice(1).toLowerCase() : '';
+  }
+  /* Storage 키로 안전한 경로 — 항상 영문·숫자·_·. 만 남습니다. */
+  function filePath(name) {
+    return 'tasks/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + fileExt(name);
+  }
+
+  function fileMsg(e) {
+    var m = '';
+    if (e) {
+      m = e.message || e.error_description || e.error || e.code || '';
+      if (!m && typeof e === 'string') m = e;
+    }
+    m = String(m || '').trim();
+    if (/Bucket not found|bucket.*not.*found|NoSuchBucket/i.test(m)) return FILE_READY_MSG;
+    if (/row-level security|policy|permission denied|not authorized|Unauthorized|403/i.test(m)) return FILE_READY_MSG;
+    if (/already exists|Duplicate|23505/i.test(m)) return '같은 이름의 파일이 이미 있습니다. 다시 시도해 주세요.';
+    if (/Payload too large|exceeded the maximum allowed size|too large|413/i.test(m)) return '파일이 너무 큽니다(최대 20MB).';
+    if (/JWT expired|not authenticated|Auth session missing/i.test(m)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
+    if (/Failed to fetch|NetworkError|Load failed|fetch failed|network/i.test(m)) return NET_DOWN;
+    return m || '파일을 올리지 못했습니다.';
+  }
+
+  /* 파일 하나 올리기 → { ok, path } */
+  async function uploadFile(file) {
+    if (!file) return { ok: false, msg: '첨부할 파일이 없습니다.' };
+    if (file.size > FILE_MAX) return { ok: false, msg: '파일이 너무 큽니다(최대 20MB).', tooBig: true };
+    var path = filePath(file.name);
+    try {
+      var r = await init().storage.from(FILE_BUCKET).upload(path, file, {
+        upsert: false,
+        contentType: file.type || 'application/octet-stream',
+        cacheControl: '3600'
+      });
+      if (r.error) return { ok: false, msg: fileMsg(r.error), raw: r.error };
+      return { ok: true, path: path };
+    } catch (e) { return { ok: false, msg: fileMsg(e), raw: e }; }
+  }
+
+  /* 파일 하나 내려받기 → { ok, blob } */
+  async function downloadFile(path) {
+    if (!path) return { ok: false, msg: '서버 업로드 적용 전에 등록된 파일입니다.' };
+    try {
+      var r = await init().storage.from(FILE_BUCKET).download(path);
+      if (r.error) return { ok: false, msg: fileMsg(r.error), raw: r.error };
+      return { ok: true, blob: r.data };
+    } catch (e) { return { ok: false, msg: fileMsg(e), raw: e }; }
+  }
+
+  /* 파일 하나 지우기 (업무 삭제·첨부 취소) → { ok } */
+  async function deleteFile(path) {
+    if (!path) return { ok: false, msg: '지울 파일 경로가 없습니다.' };
+    try {
+      var r = await init().storage.from(FILE_BUCKET).remove([path]);
+      if (r.error) return { ok: false, msg: fileMsg(r.error), raw: r.error };
+      return { ok: true };
+    } catch (e) { return { ok: false, msg: fileMsg(e), raw: e }; }
+  }
+
   window.BLN = {
     url: SUPABASE_URL,
     init: init,
+    FILE_BUCKET: FILE_BUCKET,
+    FILE_MAX: FILE_MAX,
+    filePath: filePath,
+    uploadFile: uploadFile,
+    downloadFile: downloadFile,
+    deleteFile: deleteFile,
     state: S,
     signIn: signIn,
     signOut: signOut,
@@ -1778,6 +1861,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     today: isoDate(today),
     month: monthKey(today),
     taskDraftFiles: [],
+    taskCommentFiles: [],
     taskReportDraft: '',
     taskCommentDraft: '',
     reportState: { source: '', fileName: '', data: null, at: '' },
@@ -2687,8 +2771,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
     return html;
   }
+  /* 첨부 파일 칩.
+     서버에 올라간 파일(path 있음)은 눌러서 내려받습니다. 원래 한글 파일명을
+     그대로 붙여 저장하므로 내려받으면 첨부했을 때 이름 그대로 떨어집니다. */
   function fileChip(f) {
-    return '<span class="fitem"><span class="fico">첨</span><span class="fname">' + U.esc(f.name) + '</span><span class="fsize">' + U.fmtSize(f.size) + '</span></span>';
+    var name = U.esc(f.name);
+    var size = U.fmtSize(f.size || 0);
+    if (f.path) {
+      return '<button type="button" class="fitem dl" data-action="download-file" data-path="' + U.esc(f.path) + '" data-name="' + name + '" title="눌러서 내려받기">' +
+        '<span class="fico">↓</span><span class="fname">' + name + '</span><span class="fsize">' + size + '</span></button>';
+    }
+    /* 서버 업로드 기능 전에 등록된 예전 기록 — 파일명·용량만 남아 있습니다. */
+    return '<button type="button" class="fitem dl off" data-action="download-file" data-name="' + name + '" title="서버 업로드 적용 전에 등록된 파일입니다.">' +
+      '<span class="fico">첨</span><span class="fname">' + name + '</span><span class="fsize">' + size + '</span></button>';
+  }
+
+  /* 등록 전 첨부 목록(아직 서버에 안 올라간 파일) */
+  function draftFilesHtml(list, listKey) {
+    if (!list.length) return '';
+    var html = '<div class="file-list">';
+    list.forEach(function (f, i) {
+      html += '<div class="fitem"><span class="fico">첨</span><span class="fname">' + U.esc(f.name) + '</span><span class="fsize">' + U.fmtSize(f.size) + '</span>';
+      html += '<button type="button" class="fx" data-action="drop-file" data-idx="' + i + '"' + (listKey ? ' data-list="' + listKey + '"' : '') + ' aria-label="첨부 삭제">✕</button></div>';
+    });
+    html += '</div>';
+    return html;
   }
 
   function filteredTasks() {
@@ -2815,15 +2922,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="form">';
       html += '<div class="field"><textarea id="reportText" placeholder="진행 결과·특이사항을 적어 주세요.">' + U.esc(APP.taskReportDraft) + '</textarea></div>';
       html += '<label class="file-drop"><span class="plus">＋</span>파일 첨부하기 <span class="dim" style="font-weight:600">(여러 개 선택 가능)</span><input type="file" id="taskFileInput" multiple></label>';
-      if (APP.taskDraftFiles.length) {
-        html += '<div class="file-list">';
-        APP.taskDraftFiles.forEach(function (f, i) {
-          html += '<div class="fitem"><span class="fico">첨</span><span class="fname">' + U.esc(f.name) + '</span><span class="fsize">' + U.fmtSize(f.size) + '</span><button type="button" class="fx" data-action="drop-file" data-idx="' + i + '" aria-label="첨부 삭제">✕</button></div>';
-        });
-        html += '</div>';
-      }
+      html += draftFilesHtml(APP.taskDraftFiles, '');
       html += '<button type="button" class="btn primary wide" data-action="submit-report" data-id="' + t.id + '">보고 등록</button>';
-      html += '<p class="notice" style="margin:0">첨부는 파일명·용량만 표시되고 서버로 전송되지 않습니다.</p>';
+      html += '<p class="notice" style="margin:0">파일은 최대 20MB까지 첨부할 수 있고, 등록 후 바로 내려받을 수 있습니다.</p>';
       html += '</div>';
     }
 
@@ -2832,7 +2933,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="sh-sec">검토 의견</div>';
       html += '<div class="form">';
       html += '<div class="field"><textarea id="commentText" placeholder="담당자에게 전달할 검토 의견을 적어 주세요.">' + U.esc(APP.taskCommentDraft) + '</textarea></div>';
+      html += '<label class="file-drop"><span class="plus">＋</span>파일 첨부하기 <span class="dim" style="font-weight:600">(여러 개 선택 가능)</span><input type="file" id="cmFile" multiple></label>';
+      html += draftFilesHtml(APP.taskCommentFiles, 'comment');
       html += '<button type="button" class="btn ghost wide" data-action="submit-comment" data-id="' + t.id + '">의견 등록</button>';
+      html += '<p class="notice" style="margin:0">파일은 최대 20MB까지 첨부할 수 있습니다.</p>';
       html += '</div>';
     }
 
@@ -2843,7 +2947,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var cls = e.type === '지시' ? 'dir' : (e.type === '보고' ? 'rep' : (e.type === '검토' ? 'chk' : 'mod'));
       html += '<li class="' + cls + '"><div class="tl-top"><span class="tl-type ' + cls + '">' + e.type + '</span><span class="tl-who">' + U.esc(e.who) + '</span><span class="tl-time">' + U.esc(e.at) + '</span></div>';
       html += '<p class="tl-body">' + U.esc(e.text) + '</p>';
-      if (e.files && e.files.length) html += '<div class="tl-files">' + e.files.map(fileChip).join('') + '</div>';
+      if (e.files && e.files.length) html += '<div class="tl-files">' + e.files.map(function (f) { return fileChip(f); }).join('') + '</div>';
       html += '</li>';
     });
     html += '</ul>';
@@ -2960,7 +3064,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<label><input type="radio" name="ntPri" value="' + p + '" ' + (p === '보통' ? 'checked' : '') + '><span class="opt">' + p + '</span></label>';
     });
     html += '</div></div>';
+    html += '<label class="file-drop"><span class="plus">＋</span>지시에 파일 첨부 <span class="dim" style="font-weight:600">(여러 개 선택 가능)</span><input type="file" id="ntFile" multiple></label>';
+    html += draftFilesHtml(APP.taskDraftFiles, '');
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-task">업무 지시</button></div>';
+    html += '<p class="notice" style="margin:0">파일은 최대 20MB까지 첨부할 수 있습니다.</p>';
     html += '</div>';
     return html;
   };
@@ -2983,15 +3090,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<label class="field"><span>보고 제목 <span class="dim" style="font-weight:600">(새 보고일 때)</span></span><input id="qrTitle" type="text" placeholder="예: 12월 1주차 수금 현황 보고"></label>';
     html += '<div class="field"><span>보고 내용</span><textarea id="reportText" placeholder="완료한 일·진행 상황·특이사항을 적어 주세요.">' + U.esc(APP.taskReportDraft) + '</textarea></div>';
     html += '<label class="file-drop"><span class="plus">＋</span>파일 첨부하기 <span class="dim" style="font-weight:600">(여러 개 선택 가능)</span><input type="file" id="qrFile" multiple></label>';
-    if (APP.taskDraftFiles.length) {
-      html += '<div class="file-list">';
-      APP.taskDraftFiles.forEach(function (f, i) {
-        html += '<div class="fitem"><span class="fico">첨</span><span class="fname">' + U.esc(f.name) + '</span><span class="fsize">' + U.fmtSize(f.size) + '</span><button type="button" class="fx" data-action="drop-file" data-idx="' + i + '" aria-label="첨부 삭제">✕</button></div>';
-      });
-      html += '</div>';
-    }
+    html += draftFilesHtml(APP.taskDraftFiles, '');
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button><button type="button" class="btn primary" data-action="submit-quick-report">보고 등록</button></div>';
-    html += '<p class="notice" style="margin:0">업무를 고르면 그 업무의 이력에 쌓이고 <b>검토 요청</b>으로 올라갑니다. 고르지 않으면 새 보고로 등록됩니다.</p>';
+    html += '<p class="notice" style="margin:0">업무를 고르면 그 업무의 이력에 쌓이고 <b>검토 요청</b>으로 올라갑니다. 고르지 않으면 새 보고로 등록됩니다. 파일은 최대 20MB까지 첨부할 수 있습니다.</p>';
     html += '</div>';
     return html;
   };
@@ -5484,6 +5585,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.modal = { type: type, id: id || null };
     APP.modalDraft = {};
     APP.taskDraftFiles = [];
+    APP.taskCommentFiles = [];
     APP.taskReportDraft = '';
     APP.taskCommentDraft = '';
     renderModal();
@@ -5569,6 +5671,52 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function findLeaveRow(id) {
     for (var i = 0; i < APP.leaves.length; i++) if (APP.leaves[i].id === id) return APP.leaves[i];
     return null;
+  }
+
+  /* =========================================================
+     첨부 파일 — Storage 업로드·다운로드
+     ========================================================= */
+  var FILE_MAX = 20 * 1024 * 1024;
+
+  /* 등록 전 첨부(초안)를 서버에 올리고, 저장할 { name, size, path } 배열을 돌려줍니다.
+     이미 올라간 파일(f.path)은 다시 올리지 않아 재시도해도 중복되지 않습니다. */
+  async function uploadDrafts(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (f.path) { out.push({ name: f.name, size: f.size, path: f.path }); continue; }
+      if (!f.file) { out.push({ name: f.name, size: f.size }); continue; }
+      var r = await BLN.uploadFile(f.file);
+      if (!r.ok) return { ok: false, msg: r.msg || '파일을 올리지 못했습니다.' };
+      f.path = r.path;   /* 성공한 파일은 경로를 남겨 두 번 올리지 않습니다 */
+      f.file = null;
+      out.push({ name: f.name, size: f.size, path: r.path });
+    }
+    return { ok: true, files: out };
+  }
+
+  /* Storage에 있는 첨부 파일을 원래 파일명으로 내려받습니다. */
+  async function downloadTaskFile(path, name) {
+    if (!path) { toast('서버 업로드 적용 전에 등록된 파일입니다.'); return; }
+    if (!dbReady()) return;
+    try {
+      toast('파일을 내려받는 중입니다…');
+      var r = await BLN.downloadFile(path);
+      if (!r.ok) { toastErr(r.msg || '파일을 내려받지 못했습니다.'); return; }
+      var url = URL.createObjectURL(r.blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name || '첨부파일';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) { /* 무시 */ }
+      }, 2000);
+      toast('파일을 내려받았습니다.');
+    } catch (e) {
+      toastErr('파일을 내려받지 못했습니다.');
+    }
   }
 
   /* =========================================================
@@ -5889,9 +6037,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var assignee = el('ntAssignee').value;
     var person = U.staffByName(assignee);
     var now = '오늘 ' + U.nowHM();
-    var timeline = [{ type: '지시', who: U.userName(), at: now, text: desc || title }];
     if (!lock()) return;
     try {
+      var up = await uploadDrafts(APP.taskDraftFiles);
+      if (!up.ok) { toastErr(up.msg); return; }
+      var first = { type: '지시', who: U.userName(), at: now, text: desc || title };
+      if (up.files.length) first.files = up.files;
       var r = await BLN.insert('tasks', {
         title: title,
         detail: desc,
@@ -5901,13 +6052,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         priority: pri,
         due_date: el('ntDue').value || null,
         status: '대기',
-        comments: timeline,
+        comments: [first],
         created_by_id: APP.user.id,
         created_by_name: U.userName()
       });
       if (!r.ok) { handleFail(r); return; }
       APP.tasks.unshift(APP.map.task(r.row));
       APP.taskFilter = 'all';
+      APP.taskDraftFiles = [];
+      APP.taskReportDraft = '';
       closeModal();
       render();
       toast(assignee + '에 업무를 지시했습니다.');
@@ -5942,15 +6095,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   async function submitReport(id) {
     var tk = findTask(id);
     if (!tk) return;
+    if (!dbReady()) return;
     var rtext = (el('reportText').value || '').trim();
     if (!rtext && !APP.taskDraftFiles.length) { toast('결과 내용이나 첨부 파일을 넣어 주세요.'); return; }
-    var tl = tk.timeline.slice();
-    tl.push({
-      type: '보고', who: U.userName(), at: '오늘 ' + U.nowHM(),
-      text: rtext || '결과 파일을 첨부했습니다.', files: APP.taskDraftFiles.slice()
-    });
     if (!lock()) return;
     try {
+      if (APP.taskDraftFiles.length) toast('첨부 파일을 올리는 중입니다…');
+      var up = await uploadDrafts(APP.taskDraftFiles);
+      if (!up.ok) { toastErr(up.msg); return; }
+      var entry = {
+        type: '보고', who: U.userName(), at: '오늘 ' + U.nowHM(),
+        text: rtext || '결과 파일을 첨부했습니다.'
+      };
+      if (up.files.length) entry.files = up.files;
+      var tl = tk.timeline.slice();
+      tl.push(entry);
       var r = await BLN.update('tasks', id, {
         comments: tl,
         reporter_name: U.userName(),
@@ -5972,15 +6131,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   async function submitComment(id) {
     var tc = findTask(id);
     if (!tc) return;
+    if (!dbReady()) return;
     var cm = (el('commentText').value || '').trim();
-    if (!cm) { toast('검토 의견을 입력해 주세요.'); return; }
-    var tl = tc.timeline.slice();
-    tl.push({ type: '검토', who: U.userName(), at: '오늘 ' + U.nowHM(), text: cm });
+    if (!cm && !APP.taskCommentFiles.length) { toast('검토 의견을 입력해 주세요.'); return; }
     if (!lock()) return;
     try {
+      if (APP.taskCommentFiles.length) toast('첨부 파일을 올리는 중입니다…');
+      var up = await uploadDrafts(APP.taskCommentFiles);
+      if (!up.ok) { toastErr(up.msg); return; }
+      var entry = { type: '검토', who: U.userName(), at: '오늘 ' + U.nowHM(), text: cm || '검토 의견 파일을 첨부했습니다.' };
+      if (up.files.length) entry.files = up.files;
+      var tl = tc.timeline.slice();
+      tl.push(entry);
       var r = await BLN.update('tasks', id, { comments: tl });
       if (!r.ok) { handleFail(r); return; }
       tc.timeline = tl;
+      APP.taskCommentFiles = [];
       APP.taskCommentDraft = '';
       renderModal();
       render();
@@ -5990,24 +6156,33 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* 업무 보고 등록 (＋ 업무 보고) */
   async function submitQuickReport() {
+    if (!dbReady()) return;
     var text = (el('reportText').value || '').trim();
-    var files = APP.taskDraftFiles.slice();
     var tid = el('qrTask') ? el('qrTask').value : '';
+    var rTitle = el('qrTitle') ? (el('qrTitle').value || '').trim() : '';
     var now = '오늘 ' + U.nowHM();
+    var qrTask = tid ? findTask(tid) : null;
 
-    if (tid) {
-      var qrTask = findTask(tid);
-      if (!qrTask) { toast('보고할 업무를 찾을 수 없습니다.'); return; }
-      if (!text && !files.length) { toast('보고 내용이나 첨부 파일을 넣어 주세요.'); return; }
-      var tl = qrTask.timeline.slice();
-      tl.push({ type: '보고', who: U.userName(), at: now, text: text || '결과 파일을 첨부했습니다.', files: files });
-      var next = qrTask.status;
-      if (next !== '완료') {
-        tl.push({ type: '상태', who: U.userName(), at: now, text: qrTask.status + ' → 검토요청' });
-        next = '검토요청';
-      }
-      if (!lock()) return;
-      try {
+    if (tid && !qrTask) { toast('보고할 업무를 찾을 수 없습니다.'); return; }
+    if (!text && !APP.taskDraftFiles.length) { toast('보고 내용이나 첨부 파일을 넣어 주세요.'); return; }
+    if (!tid && !rTitle) { toast('보고 제목을 입력해 주세요.'); return; }
+    if (!lock()) return;
+    try {
+      if (APP.taskDraftFiles.length) toast('첨부 파일을 올리는 중입니다…');
+      var up = await uploadDrafts(APP.taskDraftFiles);
+      if (!up.ok) { toastErr(up.msg); return; }
+      var files = up.files;
+
+      if (tid) {
+        var entry = { type: '보고', who: U.userName(), at: now, text: text || '결과 파일을 첨부했습니다.' };
+        if (files.length) entry.files = files;
+        var tl = qrTask.timeline.slice();
+        tl.push(entry);
+        var next = qrTask.status;
+        if (next !== '완료') {
+          tl.push({ type: '상태', who: U.userName(), at: now, text: qrTask.status + ' → 검토요청' });
+          next = '검토요청';
+        }
         var r1 = await BLN.update('tasks', tid, {
           comments: tl, status: next, reporter_name: U.userName(), report_note: text
         });
@@ -6022,15 +6197,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         closeModal();
         render();
         toast('업무 보고를 등록했습니다.');
-      } finally { unlock(); }
-      return;
-    }
+        return;
+      }
 
-    var rTitle = (el('qrTitle').value || '').trim();
-    if (!rTitle) { toast('보고 제목을 입력해 주세요.'); return; }
-    if (!text && !files.length) { toast('보고 내용이나 첨부 파일을 넣어 주세요.'); return; }
-    if (!lock()) return;
-    try {
+      var first = { type: '보고', who: U.userName(), at: now, text: text || '결과 파일을 첨부했습니다.' };
+      if (files.length) first.files = files;
       var r2 = await BLN.insert('tasks', {
         title: rTitle,
         detail: text,
@@ -6042,7 +6213,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         status: '검토요청',
         reporter_name: U.userName(),
         report_note: text,
-        comments: [{ type: '보고', who: U.userName(), at: now, text: text || '결과 파일을 첨부했습니다.', files: files }],
+        comments: [first],
         created_by_id: APP.user.id,
         created_by_name: U.userName()
       });
@@ -6363,10 +6534,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'drop-file') {
       snapshotModal();
       saveDrafts();
-      APP.taskDraftFiles.splice(Number(ds.idx), 1);
+      var dl0 = ds.list === 'comment' ? APP.taskCommentFiles : APP.taskDraftFiles;
+      dl0.splice(Number(ds.idx), 1);
       renderModal();
       return;
     }
+
+    if (action === 'download-file') { downloadTaskFile(ds.path, ds.name); return; }
 
     if (action === 'submit-perf-entry') { submitPerf(); return; }
     if (action === 'perf-decide') { decidePerf(id, ds.decision); return; }
@@ -6417,15 +6591,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   document.addEventListener('change', function (e) {
     var t = e.target;
     if (!t) return;
-    if (t.id === 'taskFileInput' || t.id === 'qrFile') {
+    if (t.id === 'taskFileInput' || t.id === 'qrFile' || t.id === 'ntFile' || t.id === 'cmFile') {
       snapshotModal();
       saveDrafts();
+      var list = (t.id === 'cmFile') ? APP.taskCommentFiles : APP.taskDraftFiles;
       var files = t.files || [];
+      var added = 0, big = [];
       for (var i = 0; i < files.length; i++) {
-        APP.taskDraftFiles.push({ name: files[i].name, size: files[i].size });
+        if (files[i].size > FILE_MAX) { big.push(files[i].name); continue; }
+        /* File 객체를 그대로 담아 둡니다 — 화면을 다시 그려도 사라지지 않습니다. */
+        list.push({ name: files[i].name, size: files[i].size, file: files[i] });
+        added++;
       }
       renderModal();
-      toast(files.length + '개 파일을 첨부 목록에 추가했습니다.');
+      if (big.length) {
+        var bmsg = big.length + '개 파일이 20MB를 넘어 첨부하지 않았습니다' + (added ? ' (나머지 ' + added + '개는 추가됨)' : '') + ': ' + big.join(', ');
+        toast(bmsg, true);
+      } else if (added) {
+        toast(added + '개 파일을 첨부 목록에 추가했습니다. 등록을 누르면 서버에 올라갑니다.');
+      }
       return;
     }
   });
