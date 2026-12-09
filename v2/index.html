@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210b">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210b">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210b">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210b">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210c">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210c">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210c">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210c">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -2323,6 +2323,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* ---------- 월간 보고서 — 달별 저장본 ---------- */
+  /* 글 안에 적힌 기준월 — 2026.10 / 2026-10 / 2026년 10월 / 10월 */
+  function sectionMonthIn(text, fallbackYear) {
+    var s = String(text || '');
+    if (!s) return '';
+    var m = s.match(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*월?/);
+    if (m) {
+      var mm = Number(m[2]);
+      if (mm >= 1 && mm <= 12) return m[1] + '-' + pad(mm);
+    }
+    m = s.match(/(?:^|[^\d])(\d{1,2})\s*월/);
+    if (m) {
+      var m2 = Number(m[1]);
+      var y = Number(fallbackYear) || new Date().getFullYear();
+      if (m2 >= 1 && m2 <= 12) return y + '-' + pad(m2);
+    }
+    return '';
+  }
+  /* 표(섹션) 하나의 기준월 — 저장된 month → 제목 → 시트명 → 표 위 안내문 */
+  APP.reportSectionMonth = function (sec, fallbackYear) {
+    if (!sec) return '';
+    var keys = ['month', 'title', 'sheet', 'origin', 'pre', 'note'];
+    for (var i = 0; i < keys.length; i++) {
+      if (!sec[keys[i]]) continue;
+      var m = sectionMonthIn(sec[keys[i]], fallbackYear);
+      if (m) return m;
+    }
+    return '';
+  };
+  /* 한 보고서가 품고 있는 달들 — 파일 하나에 여러 달 표가 들어 있을 수 있습니다 */
+  APP.reportMonthsIn = function (rep) {
+    var out = [];
+    if (!rep) return out;
+    var rm = String(rep.month || '').slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(rm)) out.push(rm);
+    var fy = rm.slice(0, 4) || String(new Date().getFullYear());
+    (rep.sections || []).forEach(function (sec) {
+      var m = APP.reportSectionMonth(sec, fy);
+      if (m && out.indexOf(m) < 0) out.push(m);
+    });
+    return out.sort();
+  };
   function reportMonthKeyOf(data, row) {
     var mk = (data && data.month) || (row && row.month) || seoulDate(row && row.created_at).slice(0, 7) || '';
     mk = String(mk || '').slice(0, 7);
@@ -2346,17 +2387,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     };
     reportRebuildMonths();
   };
-  /* 지금 보는 달 바꾸기 — 그 달 저장본을 화면 상태로 올립니다 */
+  /* 지금 보는 달 바꾸기 — 그 달 저장본을 화면 상태로 올립니다.
+     그 달 저장본이 따로 없어도, 여러 달 표를 품은 파일이 있으면 그 파일을 올려
+     화면에서 그 달 표만 골라 보여 줍니다(필터는 app7). */
   APP.reportSelectMonth = function (key) {
-    var rec = (APP.monthlyByMonth || {})[key] || null;
-    APP.reportMonth = key || '';
+    key = key || '';
+    APP.reportMonth = key;
     APP.reportExtraOpen = false;
     APP.reportRawOpen = false;
+    var rec = (APP.monthlyByMonth || {})[key] || null;
     if (rec && rec.data) {
       APP.reportState = { source: 'db', fileName: rec.fileName, data: rec.data, at: rec.at || '' };
-    } else {
-      APP.reportState = { source: '', fileName: '', data: null, at: '' };
+      return APP.reportState;
     }
+    var holder = null;
+    Object.keys(APP.monthlyByMonth || {}).sort().forEach(function (k) {
+      if (holder) return;
+      var r = APP.monthlyByMonth[k];
+      if (!r || !r.data) return;
+      if (APP.reportMonthsIn(r.data).indexOf(key) >= 0) holder = r;
+    });
+    if (holder) {
+      APP.reportState = { source: 'db', fileName: holder.fileName, data: holder.data, at: holder.at || '' };
+      return APP.reportState;
+    }
+    if (APP.reportState && APP.reportState.data && APP.reportMonthsIn(APP.reportState.data).indexOf(key) >= 0) {
+      return APP.reportState;   /* 방금 올린 파일에 그 달 표가 들어 있음 */
+    }
+    APP.reportState = { source: '', fileName: '', data: null, at: '' };
     return APP.reportState;
   };
 
@@ -3940,7 +3998,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       kind: kind, title: title, cols: cols, rows: rows || [],
       totals: opts.totals || null, note: opts.note || '',
       excl: opts.excl || null, exclLabel: opts.exclLabel || '',
-      origin: opts.origin || ''
+      origin: opts.origin || '', pre: opts.pre || '', sheet: opts.sheet || ''
     };
   }
   function goalRate(r) {
@@ -4016,10 +4074,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
   }
 
+  /* '2026.10' · '2026년 9월' · '10월' 처럼 달만 적힌 줄 — 표가 바뀌는 자리 */
+  function isMonthLabel(s) {
+    var t = clean(s);
+    if (!t || t.length > 20) return false;
+    if (!/(20\d{2}\s*[.\-\/년]\s*\d{1,2}\s*월?|\d{1,2}\s*월)/.test(t)) return false;
+    var rest = t.replace(/(20\d{2})\s*[.\-\/년]\s*(\d{1,2})\s*월?/g, '').replace(/(\d{1,2})\s*월/g, '');
+    return !/\d/.test(rest) && rest.length <= 12;
+  }
+
   function isTitleRow(cells) {
     var ne = cells.filter(function (c) { return c !== ''; });
     if (!ne.length || ne.length > 2) return false;
     var s = ne.join(' ');
+    if (isMonthLabel(s)) return true;
     if (s.length < 4) return false;
     if (/\d{3,}/.test(s)) return false;
     return /(보고|내역|현황|실적|채권|수수료|할인|이자|폐기|품의|근태|연차|마감|목표|정산)/.test(s);
@@ -4117,7 +4185,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function buildSection(block, sheetName) {
     var headerCells = block.header.map(function (c) { return clean(c); });
     var cols = mapHeader(headerCells);
-    var kind = classKind(block.title + ' ' + (block.pre || ''), headerCells);
+    var pre = clean(block.pre || '');
+    var kind = classKind(block.title + ' ' + pre, headerCells);
     var rows = [], totals = null;
 
     block.rows.forEach(function (cells) {
@@ -4177,9 +4246,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (c.num && /액|금|이자|대출금|잔액|매출|매입|수금/.test(c.label) && !c.pct) c.money = 1;
     });
 
-    return section(kind, block.title || sheetName || '표', cols, rows, {
+    /* 제목이 시트명뿐이면 표 위에 적힌 달·이름(예: 2026.10)을 제목으로 씁니다 */
+    var own = clean(block.title || '');
+    var stitle = own || clean(sheetName || '') || '표';
+    if (pre && pre.length <= 24 && (!own || own === clean(sheetName || '')) && isMonthLabel(pre)) stitle = pre;
+
+    return section(kind, stitle, cols, rows, {
       totals: totals,
-      origin: sheetName || ''
+      origin: sheetName || '',
+      pre: pre,
+      sheet: sheetName || ''
     });
   }
 
@@ -4322,11 +4398,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return state().data;
   }
 
-  /* ---- 월 이동 (달별 저장본) ---- */
+  /* ---- 월 이동 — 저장본이 있는 달 + 올린 파일 안에 적힌 달 ---- */
   function monthKeys(withKey) {
     var keys = (APP.monthlyMonths || []).map(function (m) { return m.key; });
-    var k = withKey || APP.reportMonth;
-    if (k && keys.indexOf(k) < 0) { keys.push(k); keys.sort(); }
+    function add(k) { if (k && /^\d{4}-\d{2}$/.test(k) && keys.indexOf(k) < 0) keys.push(k); }
+    add(withKey); add(APP.reportMonth);
+    var st = state();
+    if (st && st.data && APP.reportMonthsIn) APP.reportMonthsIn(st.data).forEach(add);
+    Object.keys(APP.monthlyByMonth || {}).forEach(function (k) {
+      var r = APP.monthlyByMonth[k];
+      if (r && r.data && APP.reportMonthsIn) APP.reportMonthsIn(r.data).forEach(add);
+    });
+    keys.sort();
     return keys;
   }
   function keyLabel(k) {
@@ -4336,9 +4419,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function monthBar(rep) {
     var keys = monthKeys();
-    if (!keys.length) return '';
+    if (!keys.length) {
+      /* 달을 알 수 없어도 보고서가 떠 있으면 지금 기준을 보여 줍니다 */
+      if (!rep) return '';
+      return '<div class="rpt-month">' +
+        '<button type="button" class="rm-btn" data-action="rpt-month-prev" aria-label="이전 달" disabled>‹</button>' +
+        '<span class="rm-lab">기준월 미지정</span>' +
+        '<button type="button" class="rm-btn" data-action="rpt-month-next" aria-label="다음 달" disabled>›</button>' +
+        '</div>';
+    }
     if (!rep && keys.length < 2) return '';
-    var curKey = APP.reportMonth || keys[keys.length - 1];
+    var curKey = APP.reportMonth && keys.indexOf(APP.reportMonth) >= 0 ? APP.reportMonth : keys[keys.length - 1];
     var i = keys.indexOf(curKey);
     if (i < 0) i = keys.length - 1;
     var html = '';
@@ -4364,20 +4455,65 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   APP.reportStepMonth = stepMonth;
 
-  /* ---- 기본으로 보이는 핵심 표 3종 / 나머지는 접기 ---- */
+  /* ---- 표(섹션)마다의 기준월 ---- */
+  function yearOf(rep) {
+    var m = String((rep && rep.month) || APP.reportMonth || '').match(/^(\d{4})/);
+    return m ? m[1] : String(new Date().getFullYear());
+  }
+  function extractMonthFromSection(sec, fallbackYear) {
+    if (APP.reportSectionMonth) return APP.reportSectionMonth(sec, fallbackYear || '');
+    return '';
+  }
+  APP.reportExtractMonth = extractMonthFromSection;
+
+  /* 한 파일에 여러 달 표가 들어 있으면 지금 고른 달 표만 남긴 보고서를 만듭니다.
+     달이 적히지 않은 표는 세부 표(secondary)로 내려 기본 화면을 가볍게 둡니다. */
+  function viewReport(rep) {
+    if (!rep || !rep.sections || !rep.sections.length) return { rep: rep, months: [], undated: [], filtered: false };
+    var fy = yearOf(rep);
+    var tags = rep.sections.map(function (sec) { return extractMonthFromSection(sec, fy); });
+    var months = [];
+    tags.forEach(function (m) { if (m && months.indexOf(m) < 0) months.push(m); });
+    months.sort();
+    if (months.length < 2) return { rep: rep, months: months, undated: [], filtered: false };
+    var pick = APP.reportMonth;
+    if (months.indexOf(pick) < 0) pick = months.indexOf(rep.month) >= 0 ? rep.month : months[months.length - 1];
+    var keep = [], undated = [];
+    rep.sections.forEach(function (sec, i) {
+      if (!tags[i]) undated.push(sec);
+      else if (tags[i] === pick) keep.push(sec);
+    });
+    if (!keep.length) return { rep: rep, months: months, undated: [], filtered: false };
+    var view = {};
+    Object.keys(rep).forEach(function (k) { view[k] = rep[k]; });
+    view.sections = keep.concat(undated);
+    view.month = pick;
+    return { rep: view, months: months, undated: undated, filtered: true, selMonth: pick, shown: view.sections.length, total: rep.sections.length };
+  }
+  APP.reportView = function () { return viewReport(state().data).rep; };
+
+  /* ---- 기본으로 보이는 핵심 표 3종 / 나머지는 접기 ----
+     같은 종류 표가 여러 개면 첫 표만 보이고 나머지는 세부 표로 내립니다. */
   var CORE_KINDS = ['goal', 'collection', 'agencyFee'];
-  function sectionPlan(rep) {
-    var core = [], extra = [];
+  function sectionPlan(rep, undated) {
+    var core = [], extra = [], perKind = {};
+    undated = undated || [];
     if (rep && rep.sections) {
       rep.sections.forEach(function (sec, i) {
-        (CORE_KINDS.indexOf(sec.kind) >= 0 ? core : extra).push({ sec: sec, idx: i });
+        var isCore = CORE_KINDS.indexOf(sec.kind) >= 0 && undated.indexOf(sec) < 0;
+        if (isCore) {
+          var n = perKind[sec.kind] || 0;
+          perKind[sec.kind] = n + 1;
+          if (n >= 1) isCore = false;
+        }
+        (isCore ? core : extra).push({ sec: sec, idx: i });
       });
     }
     /* 핵심 3종이 하나도 없는 파일이면 빈 화면이 되지 않도록 전부 보여 줍니다 */
     if (!core.length) return { core: extra, extra: [], fallback: true };
     return { core: core, extra: extra, fallback: false };
   }
-  APP.reportSectionPlan = function () { return sectionPlan(state().data); };
+  APP.reportSectionPlan = function () { var v = viewReport(state().data); return sectionPlan(v.rep, v.undated); };
 
   /* 표로 이동 — 접혀 있는 세부 표면 펼친 뒤 이동 */
   function jumpTo(tid) {
@@ -4385,8 +4521,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var m = /^rptsec-(\d+)$/.exec(String(tid || ''));
     if (rep && m) {
       var idx = Number(m[1]);
+      var v = viewReport(rep);
       var hidden = false;
-      sectionPlan(rep).extra.forEach(function (it) { if (it.idx === idx) hidden = true; });
+      sectionPlan(v.rep, v.undated).extra.forEach(function (it) { if (it.idx === idx) hidden = true; });
       if (hidden && !APP.reportExtraOpen) { APP.reportExtraOpen = true; APP.render(); }
     }
     var target = el(tid);
@@ -4438,9 +4575,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function monthlyView() {
     var st = state();
     var rep = st.data;
+    var v = viewReport(rep);
+    var vrep = v.rep;
     var html = '';
 
-    /* ---- 월 선택 (저장된 달만) ---- */
+    /* ---- 월 선택 (저장된 달 · 파일 안에 적힌 달) ---- */
     html += monthBar(rep);
 
     /* ---- 업로드 / 파일 카드 ---- */
@@ -4455,6 +4594,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="rpt-file-meta">시트 ' + (rep.sheets ? rep.sheets.length : 0) + '개 · 표 ' + rep.sections.length + '개 인식';
       if (rep.month) html += ' · 기준월 ' + rep.month;
       html += '</div>';
+      if (v.filtered) {
+        html += '<div class="rpt-file-meta">이 파일에는 ' + U.esc(v.months.map(keyLabel).join(' · ')) + ' 표가 함께 있습니다 — 지금은 <b>' + U.esc(keyLabel(v.selMonth)) + '</b> 표만 보입니다.</div>';
+      }
     }
 
     html += dropZone(!!rep);
@@ -4470,8 +4612,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     if (!rep) return html;
 
-    var sum = summaryOf(rep);
-    var warns = warningsOf(rep);
+    var sum = summaryOf(vrep);
+    var warns = warningsOf(vrep);
 
     /* ---- 요약 ---- */
     html += '<div class="tiles tiles-4" style="margin-top:12px">';
@@ -4502,19 +4644,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     /* ---- 섹션 바로가기 (화면에 보이는 표만) ---- */
-    var plan = sectionPlan(rep);
+    var plan = sectionPlan(vrep, v.undated);
     var openExtra = !!APP.reportExtraOpen;
     var navItems = plan.core.concat(openExtra ? plan.extra : []);
     if (navItems.length) {
+      var usedLab = {};
       html += '<div class="chips rpt-nav">';
       navItems.forEach(function (it) {
-        html += '<button type="button" class="chip" data-action="rpt-jump" data-target="rptsec-' + it.idx + '">' + U.esc(shortTitle(it.sec)) + '</button>';
+        var lab = shortTitle(it.sec);
+        if (usedLab[lab]) { usedLab[lab]++; lab = lab + ' ' + usedLab[lab]; }
+        else usedLab[lab] = 1;
+        html += '<button type="button" class="chip" data-action="rpt-jump" data-target="rptsec-' + it.idx + '">' + U.esc(lab) + '</button>';
       });
       html += '</div>';
     }
 
     /* ---- 핵심 표 3종 — 목표/실적 · 수금·회전일 · 판매대행수수료 ---- */
-    if (!rep.sections.length) {
+    if (!vrep.sections.length) {
       html += '<div class="card" style="text-align:center;padding:26px;color:var(--ink3);font-size:12px;font-weight:700">표를 찾지 못했습니다. 첫 행에 열 이름(거래처명·매출액·수금액 등)이 있는지 확인해 주세요.</div>';
     }
     plan.core.forEach(function (it) { html += renderSection(it.sec, it.idx); });
@@ -4562,22 +4708,47 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   };
 
+  /* 칩 이름 — 표에 적힌 제목이 쓸 만하면 그대로, 아니면 종류 이름 */
+  var KIND_LABEL = {
+    goal: '목표/실적', clients: '거래처 실적', collection: '수금·회전일', salesAr: '외상매출',
+    purchaseAp: '외상매입', badDebtSale: '매출 부동채권', badDebtPurchase: '매입 부동채권',
+    agencyFee: '판매대행수수료', purchaseDiscount: '매입할인', loan: '대출이자',
+    disposal: '의약품 폐기', hr: '근태·연차'
+  };
+  function kindLabel(kind) { return KIND_LABEL[kind] || ''; }
+  /* 제목이 사실상 종류 이름뿐인 경우 — 제목 대신 종류 이름을 씁니다 */
+  var GENERIC_TITLES = ['수금', '수금현황', '수금내역', '수금표', '회전일', '수금회전일', '목표', '실적', '목표실적',
+    '판매대행', '수수료', '판매대행수수료', '거래처', '거래처별', '거래처실적', '거래처별실적', '매출', '매입',
+    '현황', '내역', '표', '기본', '데이터', '시트1', 'sheet1'];
+  function cleanTitle(t) {
+    return String(t || '').replace(/\[[^\]]*\]/g, '').replace(/보고서|내역서|내역|보고/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function monthLeadAndRest(t) {
+    var m = String(t || '').match(/^(20\d{2}\s*[.\-\/년]\s*\d{1,2}\s*월?|\d{1,2}\s*월)/);
+    if (!m) return null;
+    return { lead: m[0].replace(/\s+/g, ''), rest: String(t).slice(m[0].length).replace(/\s+/g, ' ').trim() };
+  }
   function shortTitle(sec) {
-    var t = sec.title || '';
-    t = t.replace(/\[[^\]]*\]/g, '').replace(/보고서|내역서|내역|보고/g, '').trim();
-    if (sec.kind === 'goal') t = '목표/실적';
-    if (sec.kind === 'clients') t = '거래처 실적';
-    if (sec.kind === 'collection') t = '수금·회전일';
-    if (sec.kind === 'salesAr') t = '외상매출';
-    if (sec.kind === 'purchaseAp') t = '외상매입';
-    if (sec.kind === 'badDebtSale') t = '매출 부동채권';
-    if (sec.kind === 'badDebtPurchase') t = '매입 부동채권';
-    if (sec.kind === 'agencyFee') t = '판매대행수수료';
-    if (sec.kind === 'purchaseDiscount') t = '매입할인';
-    if (sec.kind === 'loan') t = '대출이자';
-    if (sec.kind === 'disposal') t = '의약품 폐기';
-    if (sec.kind === 'hr') t = '근태·연차';
-    return t || '표';
+    var generic = kindLabel(sec.kind) || '표';
+    var t = cleanTitle(sec.title);
+    var bare = t.replace(/\s/g, '');
+    var gen = !t || GENERIC_TITLES.indexOf(bare.toLowerCase()) >= 0 || bare === generic.replace(/\s/g, '');
+    var ml = monthLeadAndRest(t);
+    if (ml) {
+      /* 달만 적힌 제목(예: 2026.10)은 종류를 붙여 칩이 겹치지 않게 합니다 */
+      t = ml.lead + (ml.rest ? ' ' + ml.rest : ' ' + generic);
+    } else if (gen) {
+      var p = cleanTitle(sec.pre);
+      if (p && p !== t && p.length <= 18 && !/^\d+$/.test(p)) t = p;
+      else t = '';
+    }
+    if (!t) {
+      /* 시트명이 '2026.10' 처럼 달을 알려 주면 달 + 종류로 */
+      var mo = monthLeadAndRest(cleanTitle(sec.sheet || sec.origin));
+      t = mo ? mo.lead + ' ' + generic : generic;
+    }
+    if (t.length > 16) t = t.slice(0, 15) + '…';
+    return t;
   }
 
   function cellVal(sec, row, col) {
