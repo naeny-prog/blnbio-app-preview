@@ -4799,6 +4799,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         savedAt: st.savedAt,
         data: payload
       });
+      if (APP.view === 'report') APP.render();
       APP.toast('보고서를 회사 DB에 저장했습니다.');
     });
   }
