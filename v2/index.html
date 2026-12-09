@@ -1029,7 +1029,8 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .today-out-line b{font-size:12px;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .today-out-line b.pend{color:var(--danger)}
 .today-out-line .tol-sum{margin-left:auto;padding-left:8px;border-left:1px solid var(--line)}
-.io-row{flex-wrap:wrap}
+.io-row{flex-wrap:nowrap}
+.io-row .io-time{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .io-act{display:flex;gap:1px;flex:0 0 auto;margin-left:2px}
 .io-act .mini-link{font-size:10px;padding:2px 4px;border-radius:6px}
 .io-act .mini-link.plain{color:var(--ink3)}
