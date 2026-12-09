@@ -1037,6 +1037,8 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .rep-tabs::-webkit-scrollbar{display:none}
 .rep-tabs button{flex:1 0 auto;padding-left:8px;padding-right:8px}
 .book-tbl{min-width:520px}
+.book-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:8px}
+.book-kpi .tile b{font-size:15px}
 
 </style>
 </head>
@@ -4689,14 +4691,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   function tilesHtml(st) {
-    var html = '<div class="tiles tiles-3" style="margin-top:10px">';
+    var html = '<div class="book-kpi" style="margin-top:10px">';
     html += '<div class="tile"><span class="lab">행</span><b>' + U.num(st.rows.length) + '<small>건</small></b><span class="dlt">' + U.esc(st.sheet || '') + ' 시트</span></div>';
     html += '<div class="tile"><span class="lab">거래처</span><b>' + U.num(st.vendors) + '<small>곳</small></b><span class="dlt">열 이름으로 자동 인식</span></div>';
     (st.sums || []).forEach(function (s) {
-      html += '<div class="tile"><span class="lab">' + U.esc(s.label) + ' 합계</span><b>' + U.man(s.value) + '원</b><span class="dlt">자동 계산</span></div>';
+      html += '<div class="tile"><span class="lab">' + U.esc(s.label) + ' 합계</span><b>' + tileValue(s.label, s.value) + '</b><span class="dlt">자동 계산</span></div>';
     });
     html += '</div>';
     return html;
+  }
+  /* 수량은 개수로, 금액은 만원 단위로 */
+  function tileValue(label, v) {
+    v = Number(v) || 0;
+    if (/수량|건수|개수|박스|병|포/.test(label)) return U.num(v) + '개';
+    if (Math.abs(v) < 10000) return U.num(v) + '원';
+    return U.man(v) + '원';
   }
 
   function historyHtml(kind) {
