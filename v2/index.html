@@ -565,6 +565,16 @@ svg{display:block}
 .att-main > b{font-size:12.5px;letter-spacing:-.3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .att-main > span{font-size:10.5px;color:var(--ink3);font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .att-right{text-align:right;flex:0 0 auto}
+/* 오늘 직원 출퇴근 현황 */
+.pb-main{flex:1;min-width:0}
+.pb-main > b{font-size:12.5px;letter-spacing:-.3px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.pb-main > span{font-size:10.5px;color:var(--ink3);font-weight:600;display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb-me{font-size:9.5px;font-weight:800;color:var(--brand);background:var(--soft);border-radius:5px;padding:1px 5px}
+.pb-times{display:flex;gap:9px;flex:0 0 auto;text-align:right}
+.pb-times > span{min-width:34px}
+.pb-times i{display:block;font-style:normal;font-size:9px;font-weight:800;color:var(--ink3);letter-spacing:.2px}
+.pb-times em{display:block;font-style:normal;font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.att-row .sbadge{flex:0 0 auto;text-align:center;min-width:44px}
 .sbadge{font-size:10px;font-weight:800;padding:3px 7px;border-radius:6px;display:inline-block}
 .sbadge.in{background:var(--soft);color:var(--brand)}
 .sbadge.wh{background:#DFE9E1;color:var(--navy)}
@@ -1488,6 +1498,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function decideLeave(id, status) {
     return rpc('decide_leave', { p_id: id, p_status: status });
   }
+  /* 연차 신청 수정 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  function editLeave(id, p) {
+    p = p || {};
+    return rpc('edit_leave', {
+      p_id: id,
+      p_type: p.type || null,
+      p_days: p.days || null,
+      p_start: p.startDate || null,
+      p_end: p.endDate || null,
+      p_reason: p.reason || null
+    });
+  }
+  /* 연차 신청 삭제 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  function deleteLeave(id) {
+    return rpc('delete_leave', { p_id: id });
+  }
   function addPerf(p) {
     return rpc('submit_perf', {
       p_vendor: p.vendor, p_category: p.category, p_month: p.month,
@@ -1522,6 +1548,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     deleteApproval: deleteApproval,
     noteApproval: noteApproval,
     decideLeave: decideLeave,
+    editLeave: editLeave,
+    deleteLeave: deleteLeave,
     addPerf: addPerf,
     decidePerf: decidePerf,
     punch: punch,
@@ -1828,6 +1856,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!p || p.date !== APP.today) return { date: APP.today, in: '', out: '' };
     return p;
   }
+  /* 오늘 승인된 연차·휴가 (없으면 null) */
+  function leaveOnToday(name) {
+    for (var i = 0; i < LEAVES.length; i++) {
+      var l = LEAVES[i];
+      if (l.name !== name || l.status !== '승인') continue;
+      if (!l.startDate || !l.endDate) continue;
+      if (l.startDate <= APP.today && APP.today <= l.endDate) return l;
+    }
+    return null;
+  }
+  function leaveTag(l) {
+    if (!l) return '';
+    var t = String(l.type || '연차');
+    return t.indexOf('반차') === 0 ? '반차' : t;
+  }
+  /* 오늘 전 직원 출퇴근 현황 — 대표·팀장 화면 */
+  function punchBoard() {
+    var b = { rows: [], total: 0, in: 0, working: 0, done: 0, leave: 0, before: 0 };
+    STAFF.forEach(function (s) {
+      var p = punchFor(s.name);
+      var lv = leaveOnToday(s.name);
+      var st = p.out ? 'done' : (p.in ? 'working' : (lv ? 'leave' : 'before'));
+      b.rows.push({ name: s.name, role: s.role, in: p.in || '', out: p.out || '', leave: lv, status: st });
+      b.total++;
+      b[st]++;
+      if (p.in) b.in++;
+    });
+    return b;
+  }
+  /* 연차 신청 수정·삭제 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  function canEditLeave(l) {
+    if (!l || (l.status !== '대기' && l.status !== 'pending')) return false;
+    if (canReview()) return true;
+    return l.name === userName();
+  }
   function perfStatusLabel(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).label; }
   function perfStatusClass(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).cls; }
   function isPerfPending(r) { return r.status === 'pending_manager' || r.status === 'pending_ceo'; }
@@ -2066,6 +2129,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     isoDate: isoDate, todayLabel: todayLabel, monthLabel: monthLabel, monthShort: monthShort,
     taskStats: taskStats, approvalStats: approvalStats, roundStats: roundStats,
     depositStats: depositStats, leaveInfo: leaveInfo, punchFor: punchFor,
+    leaveOnToday: leaveOnToday, leaveTag: leaveTag, punchBoard: punchBoard, canEditLeave: canEditLeave,
     dueLabel: dueLabel, dueClass: dueClass, isLate: isLate, visibleTasks: visibleTasks,
     perfRows: perfList, perfList: perfList, perfPending: perfPending, perfApproved: perfApproved,
     perfSum: perfSum, perfPendingStats: perfPendingStats, perfMyPending: perfMyPending,
@@ -2217,6 +2281,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="sec"><h2>④ 근태·연차</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card att-top">';
     html += '<div class="att-top-line big">🖥️ ' + (pf.in ? '출근 ' + pf.in : '아직 출근 체크 전') + (pf.out ? ' · 퇴근 ' + pf.out : '') + ' · 잔여 연차 <b>' + li.left + '일</b> / ' + li.total + '일</div>';
+    if (!U.isOwnScope()) {
+      var pb = U.punchBoard();
+      html += '<div class="att-sum" style="margin-top:9px;margin-bottom:0">';
+      html += '<span><b>오늘 출근 ' + pb.in + ' / ' + pb.total + '명</b></span>';
+      if (pb.working) html += '<span>근무중 ' + pb.working + '</span>';
+      if (pb.done) html += '<span>퇴근 완료 ' + pb.done + '</span>';
+      if (pb.leave) html += '<span>연차 ' + pb.leave + '</span>';
+      if (pb.before) html += '<span>출근 전 ' + pb.before + '</span>';
+      html += '</div>';
+    }
     html += '<div class="att-top-line sub">연차는 매년 ' + APP.leavePolicy.reset + ' 기준 ' + APP.leavePolicy.base + '일입니다.' + (li.pending ? ' 승인 대기 ' + li.pending + '일.' : '') + '</div>';
     html += '</div></div>';
 
@@ -2846,6 +2920,35 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     /* ---- 왼쪽 ---- */
     html += '<div class="col">';
 
+    /* 오늘 직원 출퇴근 현황 — 대표·팀장만 (지원팀·영업부는 본인 것만) */
+    if (U.canReview()) {
+      var pb = U.punchBoard();
+      html += '<div class="card">';
+      html += '<div class="card-head"><h3>오늘 직원 출퇴근 현황</h3><span class="tag ' + (pb.in ? 'ok' : '') + '">출근 ' + pb.in + ' / ' + pb.total + '명</span></div>';
+      html += '<div class="att-sum">';
+      html += '<span>근무중 ' + pb.working + '</span>';
+      html += '<span>퇴근 완료 ' + pb.done + '</span>';
+      if (pb.leave) html += '<span>연차 ' + pb.leave + '</span>';
+      html += '<span>출근 전 ' + pb.before + '</span>';
+      html += '</div>';
+      if (!pb.total) {
+        html += '<div class="notice">직원 프로필이 없습니다. profiles 테이블을 확인해 주세요.</div>';
+      }
+      pb.rows.forEach(function (r) {
+        var cls = r.status === 'done' ? 'wh' : (r.status === 'working' ? 'in' : (r.status === 'leave' ? 'del' : 'off'));
+        var lab = r.status === 'done' ? '퇴근 완료' : (r.status === 'working' ? '근무중' : (r.status === 'leave' ? U.leaveTag(r.leave) : '출근 전'));
+        html += '<div class="att-row">';
+        html += '<span class="pav ' + cls + '">' + U.esc(String(r.name).charAt(0)) + '</span>';
+        html += '<span class="pb-main"><b>' + U.esc(r.name) + (r.name === U.userName() ? ' <span class="pb-me">나</span>' : '') +
+          (r.leave && r.status !== 'leave' ? ' <span class="tag info">' + U.esc(U.leaveTag(r.leave)) + '</span>' : '') + '</b>';
+        html += '<span>' + U.esc(U.roleLabel(r.role)) + '</span></span>';
+        html += '<span class="pb-times"><span><i>출근</i><em>' + (r.in || '—') + '</em></span><span><i>퇴근</i><em>' + (r.out || '—') + '</em></span></span>';
+        html += '<span class="sbadge ' + cls + '">' + lab + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
     html += '<div class="card clock-card only-pc">';
     html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + m.who + '</span></div>';
     html += '<div class="clock" id="liveClock">' + U.nowHMS() + '</div>';
@@ -2928,9 +3031,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="lmeta">' + l.type + ' · ' + l.from + ' ~ ' + l.to + ' · ' + l.days + '일</div>';
       html += '<div class="lwhy">' + U.esc(l.reason || '') + '</div>';
       html += '</div>';
-      if (U.canReview() && l.status === '대기') {
-        html += '<div class="leave-act"><button type="button" class="btn ok" data-action="leave-decide" data-id="' + l.id + '" data-status="승인">승인</button>';
-        html += '<button type="button" class="btn danger" data-action="leave-decide" data-id="' + l.id + '" data-status="반려">반려</button></div>';
+      if (l.status === '대기' && U.canEditLeave(l)) {
+        html += '<div class="leave-act">';
+        if (U.canReview()) {
+          html += '<button type="button" class="btn ok" data-action="leave-decide" data-id="' + l.id + '" data-status="승인">승인</button>';
+          html += '<button type="button" class="btn danger" data-action="leave-decide" data-id="' + l.id + '" data-status="반려">반려</button>';
+        }
+        html += '<button type="button" class="btn ghost" data-action="edit-leave" data-id="' + l.id + '">수정</button>';
+        html += '<button type="button" class="btn ghost" data-action="delete-leave" data-id="' + l.id + '">삭제</button>';
+        html += '</div>';
       }
       html += '</div>';
     });
@@ -2993,6 +3102,64 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<p class="notice" style="margin:0">이 요청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 결재 전(대기) 요청만 삭제할 수 있습니다.</p>';
       html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
       html += '<button type="button" class="btn danger" data-action="submit-approval-delete" data-id="' + a.id + '">삭제</button></div>';
+    }
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 연차 신청 수정 모달 (승인 전 대기 건) ---------- */
+  var LEAVE_TYPES = ['연차', '반차(오전)', '반차(오후)', '병가'];
+  function findLeave(id) {
+    if (!id) return null;
+    for (var i = 0; i < APP.leaves.length; i++) if (APP.leaves[i].id === id) return APP.leaves[i];
+    return null;
+  }
+
+  window.LeaveEditModal = function (id) {
+    var lv = findLeave(id);
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">연차 신청 수정 · ' + U.esc(lv ? lv.name : U.userName()) + '</div>';
+    html += '<h3 class="sh-title">연차 신청 수정</h3>';
+    html += '<div class="form">';
+    if (!lv) {
+      html += '<p class="notice" style="margin:0">이미 처리되었거나 찾을 수 없는 신청입니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">닫기</button></div>';
+    } else {
+      html += '<div class="lock-note" style="margin:0">승인·반려 전(<b>대기</b>) 신청만 수정할 수 있습니다. 승인 후에는 바뀌지 않습니다.</div>';
+      html += '<div class="field-2">';
+      html += '<label class="field"><span>종류</span><select id="lvEditType">';
+      LEAVE_TYPES.forEach(function (t) {
+        html += '<option' + (t === lv.type ? ' selected' : '') + '>' + U.esc(t) + '</option>';
+      });
+      html += '</select></label>';
+      html += '<label class="field"><span>사용 일수</span><input id="lvEditDays" type="number" inputmode="decimal" min="0.5" step="0.5" value="' + (Number(lv.days) || 1) + '"></label>';
+      html += '</div>';
+      html += '<div class="field-2">';
+      html += '<label class="field"><span>시작일</span><input id="lvEditFrom" type="date" value="' + U.esc(lv.startDate || APP.today) + '"></label>';
+      html += '<label class="field"><span>종료일</span><input id="lvEditTo" type="date" value="' + U.esc(lv.endDate || APP.today) + '"></label>';
+      html += '</div>';
+      html += '<label class="field"><span>사유</span><input id="lvEditReason" type="text" placeholder="예: 가족 행사" value="' + U.esc(lv.reason === '사유 미입력' ? '' : lv.reason) + '"></label>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+      html += '<button type="button" class="btn primary" data-action="submit-leave-edit" data-id="' + lv.id + '">수정 저장</button></div>';
+    }
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 연차 신청 삭제 확인 모달 ---------- */
+  window.LeaveDeleteModal = function (id) {
+    var lv = findLeave(id);
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">연차 신청 삭제</div>';
+    html += '<h3 class="sh-title">' + (lv ? U.esc(lv.name) + ' · ' + U.esc(lv.type) + ' ' + lv.days + '일' : '연차 신청') + '</h3>';
+    html += '<div class="form">';
+    if (!lv) {
+      html += '<p class="notice" style="margin:0">이미 처리되었거나 찾을 수 없는 신청입니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">닫기</button></div>';
+    } else {
+      html += '<p class="notice" style="margin:0">이 신청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 승인·반려 전(<b>대기</b>) 신청만 삭제할 수 있습니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+      html += '<button type="button" class="btn danger" data-action="submit-leave-delete" data-id="' + lv.id + '">삭제</button></div>';
     }
     html += '</div>';
     return html;
@@ -4373,6 +4540,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function openModal(type, id) {
     APP.modal = { type: type, id: id || null };
+    APP.modalDraft = {};
     APP.taskDraftFiles = [];
     APP.taskReportDraft = '';
     APP.taskCommentDraft = '';
@@ -4393,6 +4561,40 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ct = el('commentText');
     if (ct) APP.taskCommentDraft = ct.value;
   }
+  /* 모달 입력값 보존 — 파일 첨부·첨부 삭제로 모달을 다시 그려도
+     이미 쓴 제목·내용·선택값이 지워지지 않도록 현재 값을 담아 두고 복원합니다. */
+  function snapshotModal() {
+    var sheet = el('sheet');
+    if (!sheet) return;
+    if (!APP.modalDraft) APP.modalDraft = {};
+    var nodes = sheet.querySelectorAll('input, textarea, select');
+    for (var i = 0; i < nodes.length; i++) {
+      var e = nodes[i];
+      if (e.type === 'file') continue;
+      if (e.type === 'radio') { if (e.checked && e.name) APP.modalDraft['#rd:' + e.name] = e.value; continue; }
+      if (e.type === 'checkbox') { if (e.id) APP.modalDraft['#cb:' + e.id] = e.checked ? '1' : ''; continue; }
+      if (e.id) APP.modalDraft[e.id] = e.value;
+    }
+  }
+  function restoreModal() {
+    var d = APP.modalDraft || {};
+    Object.keys(d).forEach(function (k) {
+      if (k.indexOf('#rd:') === 0) {
+        var r = document.querySelector('#sheet input[name="' + k.slice(4) + '"][value="' + d[k] + '"]');
+        if (r) r.checked = true;
+        return;
+      }
+      if (k.indexOf('#cb:') === 0) {
+        var c = el(k.slice(4));
+        if (c) c.checked = !!d[k];
+        return;
+      }
+      var e = el(k);
+      if (!e) return;
+      if (e.tagName === 'INPUT' || e.tagName === 'TEXTAREA' || e.tagName === 'SELECT') e.value = d[k];
+    });
+  }
+
   function renderModal() {
     if (!APP.modal) return;
     var html = '';
@@ -4403,14 +4605,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (APP.modal.type === 'ap-delete' && window.ApprovalDeleteModal) html = ApprovalDeleteModal(APP.modal.id);
     else if (APP.modal.type === 'deposit') html = DepositModal();
     else if (APP.modal.type === 'ap-note') html = ApNoteModal(APP.modal.id);
+    else if (APP.modal.type === 'leave-edit' && window.LeaveEditModal) html = LeaveEditModal(APP.modal.id);
+    else if (APP.modal.type === 'leave-delete' && window.LeaveDeleteModal) html = LeaveDeleteModal(APP.modal.id);
     else if (APP.modal.type === 'perf-reject') html = PerfRejectModal(APP.modal.id);
     else if (APP.modal.type === 'account' && window.AccountModal) html = AccountModal();
     else if (APP.modal.type === 'password' && window.PasswordModal) html = PasswordModal();
     el('sheet').innerHTML = html;
+    restoreModal();
   }
 
   function findTask(id) {
     for (var i = 0; i < APP.tasks.length; i++) if (APP.tasks[i].id === id) return APP.tasks[i];
+    return null;
+  }
+  function findLeaveRow(id) {
+    for (var i = 0; i < APP.leaves.length; i++) if (APP.leaves[i].id === id) return APP.leaves[i];
     return null;
   }
 
@@ -4889,6 +5098,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } finally { unlock(); }
   }
 
+  /* 연차 신청 수정 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  async function saveLeaveEdit(id) {
+    if (!dbReady()) return;
+    var lv = findLeaveRow(id);
+    if (!lv) { toast('연차 신청을 찾을 수 없습니다.'); return; }
+    if (!U.canEditLeave(lv)) { toast('승인 전 신청만 수정할 수 있습니다.'); return; }
+    var type = el('lvEditType').value;
+    var days = Number(el('lvEditDays').value);
+    var from = el('lvEditFrom').value, to = el('lvEditTo').value;
+    if (!from || !to) { toast('기간을 선택해 주세요.'); return; }
+    if (U.dayDiff(from, to) < 0) { toast('종료일이 시작일보다 빠릅니다.'); return; }
+    if (!days || days <= 0) { toast('사용 일수를 입력해 주세요.'); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.editLeave(id, { type: type, days: days, startDate: from, endDate: to, reason: (el('lvEditReason').value || '').trim() });
+      if (!r.ok) { handleFail(r); return; }
+      var row = r.row || {};
+      lv.type = row.leave_type || type;
+      lv.days = Number(row.days != null ? row.days : days);
+      lv.startDate = row.start_date || from;
+      lv.endDate = row.end_date || to;
+      lv.from = U.mdLabel(lv.startDate);
+      lv.to = U.mdLabel(lv.endDate);
+      lv.reason = row.reason || (el('lvEditReason').value || '').trim() || '사유 미입력';
+      closeModal();
+      render();
+      toast('연차 신청을 수정했습니다.');
+    } finally { unlock(); }
+  }
+
+  /* 연차 신청 삭제 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  async function removeLeave(id) {
+    var lv = findLeaveRow(id);
+    if (!lv) { closeModal(); return; }
+    if (!U.canEditLeave(lv)) { toast('승인 전 신청만 삭제할 수 있습니다.'); return; }
+    if (!lock()) return;
+    try {
+      var r = await BLN.deleteLeave(id);
+      if (!r.ok) { handleFail(r); return; }
+      var i = APP.leaves.indexOf(lv);
+      if (i >= 0) APP.leaves.splice(i, 1);
+      closeModal();
+      render();
+      toast('연차 신청을 삭제했습니다.');
+    } finally { unlock(); }
+  }
+
   /* ---------------- 클릭 이벤트 ---------------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
@@ -4965,6 +5221,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'submit-quick-report') { submitQuickReport(); return; }
 
     if (action === 'drop-file') {
+      snapshotModal();
       saveDrafts();
       APP.taskDraftFiles.splice(Number(ds.idx), 1);
       renderModal();
@@ -4977,6 +5234,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'punch') { doPunch(ds.kind); return; }
     if (action === 'leave-decide') { decideLeave(id, ds.status); return; }
     if (action === 'submit-leave') { submitLeave(); return; }
+    if (action === 'edit-leave') {
+      var el_ = findLeaveRow(id);
+      if (!el_ || !U.canEditLeave(el_)) { toast('승인 전 신청만 수정할 수 있습니다.'); return; }
+      openModal('leave-edit', id);
+      return;
+    }
+    if (action === 'delete-leave') {
+      var dlv = findLeaveRow(id);
+      if (!dlv || !U.canEditLeave(dlv)) { toast('승인 전 신청만 삭제할 수 있습니다.'); return; }
+      openModal('leave-delete', id);
+      return;
+    }
+    if (action === 'submit-leave-edit') { saveLeaveEdit(id); return; }
+    if (action === 'submit-leave-delete') { removeLeave(id); return; }
   });
 
   /* ---------------- 입력 이벤트 ---------------- */
@@ -4991,6 +5262,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = e.target;
     if (!t) return;
     if (t.id === 'taskFileInput' || t.id === 'qrFile') {
+      snapshotModal();
       saveDrafts();
       var files = t.files || [];
       for (var i = 0; i < files.length; i++) {
