@@ -2536,6 +2536,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="sum-line"><span>대기 <i>' + as.pendingCount + '건</i></span><span>승인 <i>' + as.approvedCount + '건</i></span><span>보류 <i>' + as.heldCount + '건</i></span><span>전체 <i>' + all.length + '건</i></span></div>';
     html += '</div>';
 
+    /* 오늘 출금 총액 — 대표·팀장만 (지원팀·영업부에는 자금 총액을 보여주지 않음) */
+    if (U.canDeposit()) html += todayOutCard(U.todayOutStats());
+
     /* 회차 */
     html += '<div class="round-strip">';
     APP.rounds.forEach(function (r) {
@@ -2572,9 +2575,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:24px;line-height:1.6">등록된 결재 내역이 없습니다.<br><span style="font-size:11px;font-weight:600">출금 결재 요청 또는 오늘 입금 기록으로 등록하세요.</span></div>';
     }
     list.forEach(function (a) { html += approvalCard(a); });
-
-    /* 오늘 출금 총액 — 대표·팀장만 (지원팀·영업부에는 자금 총액을 보여주지 않음) */
-    if (U.canDeposit()) html += todayOutCard(U.todayOutStats());
 
     /* 오늘 입출금 내역 */
     html += '<div class="card" style="margin-top:16px">';
