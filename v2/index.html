@@ -1292,8 +1292,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     m = String(m || '').trim();
     if (isMissing(e)) return DB_NOT_READY;
     if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
-      if (/edit_approval|delete_approval/i.test(m)) {
-        return '결재 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재권한_업데이트.sql을 SQL Editor에서 한 번 실행해 주세요.';
+      if (/edit_approval|delete_approval|edit_leave|delete_leave/i.test(m)) {
+        return '결재·연차 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재권한_업데이트.sql을 SQL Editor에서 한 번 실행해 주세요.';
       }
       return '실적 승인 SQL이 아직 적용되지 않았습니다. 전달받은 supabase_migration_perf_approval.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
