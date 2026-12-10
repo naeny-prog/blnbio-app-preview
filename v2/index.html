@@ -1378,6 +1378,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/payment_date/i.test(m)) {
       return '출금일 저장 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
+    if (m.indexOf('이미 승인·반려된 신청은 삭제할 수 없습니다.') >= 0) {
+      return '승인·반려된 연차도 삭제하는 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
     if (/payment_method/i.test(m)) {
       return '카드결제 표시 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
