@@ -1066,6 +1066,28 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .daily-out .do-more{display:block;width:100%;margin-top:7px;padding:7px 0;border-radius:9px;background:#F7F6EE;border:1px solid var(--line2);text-align:center;font-size:10.5px;font-weight:800;color:var(--brand);letter-spacing:-.2px;cursor:pointer}
 .daily-out .card-foot b{font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink2)}
 
+/* ---------- 결재: 결제수단(카드) 배지 ---------- */
+.pill.card{background:#FFF4E2;color:#9A5B00;border:1px solid #F3DCB4}
+
+/* ---------- 결재: 일자별 보기 ---------- */
+.ap-date{margin-top:10px}
+.ap-date .card-head h3{font-size:13px}
+.ap-date .chips{margin-top:2px}
+.ap-date-pick{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.ap-date-pick .field{flex:1;min-width:0}
+.ap-date-pick .btn.sm{padding:8px 10px;font-size:11px;white-space:nowrap}
+.ap-date-sum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 10px;border-radius:10px;background:#F7F6EE;border:1px solid var(--line2);font-size:11px;font-weight:700;color:var(--ink2)}
+.ap-date-sum b{font-weight:800;color:var(--ink)}
+.ap-date-sum b.amt{margin-left:auto;color:#B62B2B;font-variant-numeric:tabular-nums}
+.ap-date-hint{margin-top:8px;font-size:10.5px;font-weight:600;color:var(--ink3);line-height:1.5}
+.daily-out button.do-row{width:100%;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}
+.daily-out button.do-row:active{background:#FAF9F2}
+
+/* ---------- 보고서: 달 칩 ---------- */
+.rpt-month-list{display:flex;gap:6px;overflow-x:auto;padding:0 1px 4px;margin:-2px 0 8px;scrollbar-width:none}
+.rpt-month-list::-webkit-scrollbar{display:none}
+.rpt-month-list .chip{flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -1342,12 +1364,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (isMissing(e)) return DB_NOT_READY;
     if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
       if (/edit_approval|delete_approval|edit_leave|delete_leave/i.test(m)) {
-        return '결재·연차 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재권한_업데이트.sql을 SQL Editor에서 한 번 실행해 주세요.';
+        return '결재·연차 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
       }
       if (/edit_deposit|delete_deposit|edit_task|delete_task|edit_perf|delete_perf/i.test(m)) {
-        return '수정·삭제 기능 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_기능확장_업데이트.sql을 SQL Editor에서 한 번 실행해 주세요.';
+        return '수정·삭제 기능 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
       }
       return '실적 승인 SQL이 아직 적용되지 않았습니다. 전달받은 supabase_migration_perf_approval.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
+    if (/deposit_date/i.test(m)) {
+      return '입금일 저장 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
+    if (/payment_method/i.test(m)) {
+      return '카드결제 표시 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
     if (/Invalid login credentials/i.test(m)) return '이메일 또는 비밀번호가 맞지 않습니다.';
     if (/Email not confirmed/i.test(m)) return '이메일 확인이 아직 안 됐습니다. 대표에게 계정 확인을 요청해 주세요.';
@@ -1529,7 +1557,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function decideApproval(id, status) {
     return rpc('decide_approval', { p_id: id, p_status: status });
   }
-  /* 결재 전(pending) 요청 수정 — 요청한 본인 또는 팀장·대표 */
+  /* 결재 요청 수정 — 요청한 본인 또는 팀장·대표 (대표는 승인·보류 건도) */
   function editApproval(id, p) {
     p = p || {};
     return rpc('edit_approval', {
@@ -1537,10 +1565,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p_round: p.round || null,
       p_vendor: p.vendor,
       p_amount: p.amount,
-      p_reason: p.reason || null
+      p_reason: p.reason || null,
+      p_method: p.method || null
     });
   }
-  /* 결재 전(pending) 요청 삭제 — 요청한 본인 또는 팀장·대표 */
+  /* 결재 전(pending) 요청 삭제 — 요청한 본인 또는 팀장·대표 (대표는 승인·보류 건도) */
   function deleteApproval(id) {
     return rpc('delete_approval', { p_id: id });
   }
@@ -1580,7 +1609,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rpc('punch', { p_kind: kind });
   }
 
-  /* 입금 기록 수정·삭제 — 팀장·대표 */
+  /* 입금 기록 수정·삭제 — 팀장·대표 (입금일 포함) */
   function editDeposit(id, p) {
     p = p || {};
     return rpc('edit_deposit', {
@@ -1589,7 +1618,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p_amount: p.amount,
       p_method: p.method || null,
       p_rx_month: p.rxMonth || null,
-      p_memo: p.memo || null
+      p_memo: p.memo || null,
+      p_date: p.date || null
     });
   }
   function deleteDeposit(id) {
@@ -1872,6 +1902,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     view: 'home',
     taskFilter: 'all',
     apFilter: 'all',
+    apDate: '',                 /* 결재 일자 필터 'YYYY-MM-DD' — 빈 값이면 전체 날짜 */
     perfTab: 'list',
     perfCat: '전체',
     perfMonth: monthKey(today),
@@ -1884,12 +1915,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     taskReportDraft: '',
     taskCommentDraft: '',
     reportState: { source: '', fileName: '', data: null, at: '' },
-    reportMonth: '',                  /* 월간 보고서 — 지금 보고 있는 기준월('YYYY-MM') */
-    monthlyByMonth: {},               /* 월간 보고서 — 달별 가장 최근 저장본 { 'YYYY-MM': {key,fileName,at,savedAt,id,data} } */
-    monthlyMonths: [],                /* 월간 보고서 — 저장본이 있는 달 목록(오래된 달 → 최신 달) */
-    reportExtraOpen: false,           /* 월간 보고서 — 세부 표 펼치기 */
-    reportTab: 'monthly',             /* 보고서 탭 안의 4가지 서브 메뉴 */
-    reportBooks: { ar: null, discount: null, disposal: null },
+    reportMonth: '',                  /* 지금 보고 있는 기준월('YYYY-MM') — 현재 서브 메뉴 기준 */
+    reportKindOfState: '',            /* reportState 가 어느 서브 메뉴(perf/collect) 것인지 */
+    monthlyByKind: { perf: {}, collect: {} },   /* { perf: { 'YYYY-MM': rec }, collect: {...} } */
+    monthlyByMonth: {},               /* 호환: 예전 이름(실적보고서 달별 저장본) */
+    monthlyMonths: [],
+    reportMonthBy: { perf: '', collect: '' },   /* 서브 메뉴별로 마지막에 보던 달 */
+    reportExtraOpen: false,           /* 세부 표 펼치기 */
+    reportTab: 'perf',                /* 보고서 서브 메뉴: perf·collect·salesAr·purchaseAp·discount·disposal */
+    reportBooks: { salesAr: null, purchaseAp: null, discount: null, disposal: null },
+    bookMonths: { salesAr: {}, purchaseAp: {}, discount: {}, disposal: {} },  /* 종류별 { 'YYYY-MM': rec } */
+    bookMonth: { salesAr: '', purchaseAp: '', discount: '', disposal: '' },   /* 종류별 지금 보는 달 */
     reportHistory: [],                /* 최근 저장한 보고서(월간·3종 엑셀) */
     purchaseImport: null,
     user: null,                 /* 로그인한 직원 { id, email, name, role } */
@@ -1946,9 +1982,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function isManager() { return APP.mode === 'manager'; }
   function canApprove() { return isCeo() || isManager(); }
   function canReview() { return isCeo() || isManager(); }
-  /* 결재 전(pending) 요청 — 요청한 본인 또는 팀장·대표가 수정·삭제 */
+  /* 결재 요청 수정·삭제 — 대표는 승인·보류된 건도, 그 밖에는 결재 전(대기) 요청만 본인 또는 팀장 */
   function canEditApproval(a) {
-    if (!a || a.status !== 'pending') return false;
+    if (!a) return false;
+    if (isCeo()) return true;
+    if (a.status !== 'pending') return false;
     if (canApprove()) return true;
     return !!(APP.user && a.requesterId && a.requesterId === APP.user.id);
   }
@@ -2091,20 +2129,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     list.sort(function (x, y) { return x.date < y.date ? 1 : (x.date > y.date ? -1 : 0); });
     return list;
   }
-  /* 오늘 입금(수금) — 오늘 기록한 건만 */
+  /* 오늘 입금(수금) — 입금일(deposit_date)이 오늘인 건 (없으면 기록한 날) */
   function todayDepositStats() {
     var s = { count: 0, amount: 0 };
     DEPOSITS.forEach(function (d) {
-      if (!isToday(d.createdAt || d.at)) return;
+      if (!isTodayDeposit(d)) return;
       s.count++; s.amount += d.amount;
     });
     return s;
   }
+  function isTodayDeposit(d) {
+    if (!d) return false;
+    if (d.date) return d.date === APP.today;
+    return isToday(d.createdAt || d.at);
+  }
   function todayDeposits() {
-    return DEPOSITS.filter(function (d) { return isToday(d.createdAt || d.at); });
+    return DEPOSITS.filter(isTodayDeposit);
   }
   function todayApprovals() {
     return APPROVALS.filter(function (a) { return isToday(a.createdAt); });
+  }
+  /* 결재 일자별 묶음 — 승인·보류는 처리일, 대기는 요청일 (Asia/Seoul) */
+  function approvalDates() {
+    var map = {}, list = [];
+    APPROVALS.forEach(function (a) {
+      var k = a.date || seoulDate(a.approvedAt || a.createdAt);
+      if (!k) return;
+      if (!map[k]) { map[k] = { date: k, count: 0, amount: 0, pending: 0, approved: 0, held: 0 }; list.push(map[k]); }
+      var r = map[k];
+      r.count++; r.amount += Number(a.amount) || 0;
+      if (a.status === 'pending') r.pending++;
+      else if (a.status === 'approved') r.approved++;
+      else r.held++;
+    });
+    list.sort(function (x, y) { return x.date < y.date ? 1 : (x.date > y.date ? -1 : 0); });
+    return list;
   }
 
   function roundStats(k) {
@@ -2253,17 +2312,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      DB 행 → 화면용 객체
      ========================================================= */
   function mapApproval(r) {
+    var created = r.created_at || '';
+    var done = r.approved_at || '';
     return {
       id: r.id, round: normRound(r.round), type: r.type || '출금',
       requester: r.requester_name || '', requesterId: r.requester_id || '',
       vendor: r.vendor || '',
       amount: Number(r.amount) || 0, reason: r.reason || '',
       status: r.status || 'pending',
+      paymentMethod: r.payment_method || '계좌이체',     /* 계좌이체 / 카드결제 */
       by: r.approved_by || '', byRole: r.approved_role || '',
-      approvedAt: r.approved_at || '',
-      at: r.approved_at ? hhmm(r.approved_at) : hhmm(r.created_at),
+      approvedAt: done,
+      date: seoulDate(done || created),        /* 일자별 보기 기준일 */
+      at: done ? hhmm(done) : hhmm(created),
       editedBy: r.edited_by || '', editedAt: r.edited_at ? hhmm(r.edited_at) : '',
-      note: r.note || '', src: r.source_key || '', createdAt: r.created_at || ''
+      note: r.note || '', src: r.source_key || '', createdAt: created
     };
   }
   function mapDeposit(r) {
@@ -2271,6 +2334,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       id: r.id, vendor: r.vendor || '', amount: Number(r.amount) || 0,
       method: r.method || '계좌입금', rxMonth: r.rx_month || '',
       memo: r.memo || '', at: hhmm(r.created_at), by: r.created_by_name || '',
+      date: r.deposit_date || seoulDate(r.created_at) || '',   /* 입금일 */
       createdById: r.created_by_id || '', createdAt: r.created_at || ''
     };
   }
@@ -2373,15 +2437,80 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     mk = String(mk || '').slice(0, 7);
     return /^\d{4}-\d{2}$/.test(mk) ? mk : '';
   }
-  function reportRebuildMonths() {
-    var keys = Object.keys(APP.monthlyByMonth || {}).sort();
-    APP.monthlyMonths = keys.map(monthObj);
-    return keys;
+  /* 파일명에 적힌 달 — 2026.11 / 2026-11 / 2026년 11월 / 2611 / 11월 */
+  function monthFromFileName(name) {
+    var s = String(name || '');
+    var m = s.match(/(20\d{2})\s*[.\-년\s]\s*(\d{1,2})\s*월?/);
+    if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) return m[1] + '-' + pad(Number(m[2]));
+    m = s.match(/(?:^|[^\d])(\d{1,2})\s*월/);
+    if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) return new Date().getFullYear() + '-' + pad(Number(m[1]));
+    return '';
   }
-  /* 그 달 저장본 하나 기억하기(업로드 직후) — 그 달의 가장 최근 저장본이 됩니다 */
-  APP.reportRemember = function (key, rec) {
+  APP.monthFromFileName = monthFromFileName;
+
+  /* ---------- 보고서 보관함 ----------
+     · perf(실적보고서) · collect(수금보고서) — monthly_reports 에 data.kind 로 저장
+     · salesAr · purchaseAp · discount · disposal — 엑셀 표 저장본(달별)
+     · 예전 data.kind='monthly' 저장본은 실적·수금 두 곳에 함께 올려 그대로 볼 수 있게 합니다. */
+  var REPORT_KINDS = ['perf', 'collect'];
+  var BOOK_KINDS = ['salesAr', 'purchaseAp', 'discount', 'disposal'];
+  function reportStore(kind) {
+    if (!APP.monthlyByKind) APP.monthlyByKind = { perf: {}, collect: {} };
+    if (!APP.monthlyByKind[kind]) APP.monthlyByKind[kind] = {};
+    return APP.monthlyByKind[kind];
+  }
+  function bookStore(kind) {
+    if (!APP.bookMonths) APP.bookMonths = { salesAr: {}, purchaseAp: {}, discount: {}, disposal: {} };
+    if (!APP.bookMonths[kind]) APP.bookMonths[kind] = {};
+    return APP.bookMonths[kind];
+  }
+  function keysOf(obj) { return Object.keys(obj || {}).sort(); }
+
+  /* 그 서브 메뉴에 저장본이 있는 달 목록(오래된 달 → 최신 달) */
+  APP.reportMonthList = function (kind) { return keysOf(reportStore(kind)); };
+  /* 그 달 저장본을 화면으로 — 없으면 그 달 표를 품은 저장본을 찾아 씁니다 */
+  APP.reportSelectMonth = function (kind, key) {
+    kind = (kind === 'monthly' || !kind) ? 'perf' : kind;
+    var store = reportStore(kind);
+    var keys = keysOf(store);
+    if (!key) key = keys.length ? keys[keys.length - 1] : '';
+    var rec = key ? store[key] : null;
+    if (!rec) {
+      var holder = null;
+      keys.forEach(function (k) {
+        if (holder) return;
+        var r = store[k];
+        if (r && r.data && (!key || APP.reportMonthsIn(r.data).indexOf(key) >= 0)) holder = r;
+      });
+      if (holder) rec = holder;
+    }
+    /* 방금 올린 파일에 그 달 표가 들어 있으면 그 파일을 그대로 보여 줍니다 */
+    if (!rec && APP.reportKindOfState === kind && APP.reportState && APP.reportState.data
+        && (!key || APP.reportMonthsIn(APP.reportState.data).indexOf(key) >= 0)) {
+      if (!APP.reportMonthBy) APP.reportMonthBy = { perf: '', collect: '' };
+      APP.reportMonthBy[kind] = key || '';
+      APP.reportMonth = key || '';
+      APP.reportExtraOpen = false;
+      return APP.reportState;
+    }
+    if (!APP.reportMonthBy) APP.reportMonthBy = { perf: '', collect: '' };
+    APP.reportMonthBy[kind] = key || '';
+    APP.reportKindOfState = kind;
+    APP.reportMonth = key || '';
+    APP.reportExtraOpen = false;
+    APP.reportRawOpen = false;
+    if (rec && rec.data) {
+      APP.reportState = { source: 'db', fileName: rec.fileName, data: rec.data, at: rec.at || '' };
+    } else {
+      APP.reportState = { source: '', fileName: '', data: null, at: '' };
+    }
+    return APP.reportState;
+  };
+  /* 그 달의 최신 저장본으로 기억하기(업로드 직후) */
+  APP.reportRemember = function (kind, key, rec) {
+    kind = (kind === 'monthly' || !kind) ? 'perf' : kind;
     if (!key || !rec || !rec.data) return;
-    APP.monthlyByMonth[key] = {
+    var recRow = {
       key: key,
       fileName: rec.fileName || '저장된 보고서',
       at: rec.at || '',
@@ -2389,37 +2518,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       id: rec.id || '',
       data: rec.data
     };
-    reportRebuildMonths();
-  };
-  /* 지금 보는 달 바꾸기 — 그 달 저장본을 화면 상태로 올립니다.
-     그 달 저장본이 따로 없어도, 여러 달 표를 품은 파일이 있으면 그 파일을 올려
-     화면에서 그 달 표만 골라 보여 줍니다(필터는 app7). */
-  APP.reportSelectMonth = function (key) {
-    key = key || '';
+    reportStore(kind)[key] = recRow;
+    if (kind === 'perf') APP.monthlyByMonth = APP.monthlyByKind.perf;
+    APP.reportMonthBy[kind] = key;
+    APP.reportKindOfState = kind;
     APP.reportMonth = key;
-    APP.reportExtraOpen = false;
-    APP.reportRawOpen = false;
-    var rec = (APP.monthlyByMonth || {})[key] || null;
-    if (rec && rec.data) {
-      APP.reportState = { source: 'db', fileName: rec.fileName, data: rec.data, at: rec.at || '' };
-      return APP.reportState;
-    }
-    var holder = null;
-    Object.keys(APP.monthlyByMonth || {}).sort().forEach(function (k) {
-      if (holder) return;
-      var r = APP.monthlyByMonth[k];
-      if (!r || !r.data) return;
-      if (APP.reportMonthsIn(r.data).indexOf(key) >= 0) holder = r;
-    });
-    if (holder) {
-      APP.reportState = { source: 'db', fileName: holder.fileName, data: holder.data, at: holder.at || '' };
-      return APP.reportState;
-    }
-    if (APP.reportState && APP.reportState.data && APP.reportMonthsIn(APP.reportState.data).indexOf(key) >= 0) {
-      return APP.reportState;   /* 방금 올린 파일에 그 달 표가 들어 있음 */
-    }
-    APP.reportState = { source: '', fileName: '', data: null, at: '' };
-    return APP.reportState;
+    APP.reportState = { source: 'file', fileName: recRow.fileName, data: recRow.data, at: recRow.at };
+  };
+
+  /* ---------- 엑셀 표(외상매출·매입 / 매입할인 / 폐기·반품) 달별 저장본 ---------- */
+  APP.bookMonthList = function (kind) { return keysOf(bookStore(kind)); };
+  APP.bookSelectMonth = function (kind, key) {
+    var store = bookStore(kind);
+    var keys = keysOf(store);
+    if (!key) key = keys.length ? keys[keys.length - 1] : '';
+    var rec = key ? store[key] || null : null;
+    APP.bookMonth[kind] = key || '';
+    APP.reportBooks[kind] = rec && rec.data ? rec.data : null;
+    return rec;
+  };
+  /* 업로드 직후 그 달 저장본으로 기억 */
+  APP.bookRemember = function (kind, key, rec) {
+    if (!key || !rec) return;
+    bookStore(kind)[key] = rec;
+    APP.bookMonth[kind] = key;
+    APP.reportBooks[kind] = rec.data || null;
   };
 
   /* DB에서 불러온 자료를 화면 상태로 반영 */
@@ -2480,51 +2603,67 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     LEAVES.length = 0;
     (d.leaves || []).forEach(function (r) { LEAVES.push(mapLeave(r)); });
 
-    /* 보고서 — 월간 보고서(달별 최근 저장본) + 외상매출·매입 / 매입할인 / 폐기·반품 최근 업로드 */
+    /* 보고서 — 실적·수금(달별 저장본) + 외상매출·매입 / 매입할인 / 폐기·반품 달별 업로드 */
     APP.reportHistory = [];
-    APP.reportBooks = { ar: null, discount: null, disposal: null };
+    APP.reportBooks = { salesAr: null, purchaseAp: null, discount: null, disposal: null };
+    APP.bookMonths = { salesAr: {}, purchaseAp: {}, discount: {}, disposal: {} };
+    APP.bookMonth = { salesAr: '', purchaseAp: '', discount: '', disposal: '' };
     APP.reportState = { source: '', fileName: '', data: null, at: '' };
-    APP.monthlyByMonth = {};
+    APP.reportKindOfState = '';
+    APP.monthlyByKind = { perf: {}, collect: {} };
+    APP.monthlyByMonth = APP.monthlyByKind.perf;
     APP.monthlyMonths = [];
     APP.reportMonth = '';
+    APP.reportMonthBy = { perf: '', collect: '' };
     APP.reportExtraOpen = false;
     (d.reports || []).forEach(function (rep) {
       var data = rep.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
       var kind = (data && data.kind) || 'monthly';
       var at = rep.created_at ? hhmm(rep.created_at) : '';
+      var fileName = rep.file_name || (data && data.fileName) || '보고서';
+      var savedAt = at ? at + ' 저장' : '';
       APP.reportHistory.push({
         id: rep.id,
         kind: kind,
-        fileName: rep.file_name || (data && data.fileName) || '보고서',
+        month: reportMonthKeyOf(data, rep) || monthFromFileName(fileName),
+        fileName: fileName,
         at: at,
-        savedAt: at ? at + ' 저장' : '',
+        savedAt: savedAt,
         data: data || null
       });
       if (!data) return;
-      if (kind === 'monthly') {
-        /* 같은 달에 여러 번 올렸으면 가장 최근 저장본만 — 나머지 로데이터는 DB에 그대로 남습니다 */
-        var mk = reportMonthKeyOf(data, rep);
-        if (!mk || APP.monthlyByMonth[mk]) return;
-        data.at = at ? at + ' 저장' : '';
-        APP.monthlyByMonth[mk] = {
-          key: mk,
-          fileName: rep.file_name || data.fileName || '저장된 보고서',
-          at: data.at,
-          savedAt: at ? at + ' 저장' : '',
-          id: rep.id || '',
-          data: data
-        };
-        return;
+      if (!data.at) data.at = savedAt;
+      var mk = reportMonthKeyOf(data, rep) || monthFromFileName(fileName) || monthFromFileName(data.fileName);
+
+      function putMonthly(kindKey) {
+        if (!mk) return;
+        var store = reportStore(kindKey);
+        if (store[mk]) return;      /* 같은 달은 가장 최근 저장본만 */
+        store[mk] = { key: mk, fileName: fileName, at: data.at || '', savedAt: savedAt, id: rep.id || '', data: data };
       }
-      if (APP.reportBooks[kind] === null) {
-        data.source = 'db';
-        data.savedAt = at ? at + ' 저장' : '';
-        APP.reportBooks[kind] = data;
-      }
+      if (kind === 'monthly') { putMonthly('perf'); putMonthly('collect'); return; }
+      if (kind === 'perf' || kind === 'collect') { putMonthly(kind); return; }
+
+      var bk = kind === 'ar' ? 'salesAr' : kind;      /* 예전 통합 저장본은 외상매출로 */
+      if (BOOK_KINDS.indexOf(bk) < 0) return;
+      var bmk = monthFromFileName(data.fileName) || monthFromFileName(fileName) || reportMonthKeyOf(data, rep);
+      var bstore = bookStore(bk);
+      if (!bmk || bstore[bmk]) return;
+      data.month = bmk;
+      data.source = 'db';
+      data.savedAt = savedAt;
+      var brec = { key: bmk, month: bmk, fileName: fileName, at: data.at || '', savedAt: savedAt, id: rep.id || '', data: data };
+      bstore[bmk] = brec;
+      /* 예전 통합(외상매출·매입) 파일은 외상매입 탭에서도 같이 볼 수 있게 */
+      if (kind === 'ar' && !bookStore('purchaseAp')[bmk]) bookStore('purchaseAp')[bmk] = brec;
     });
-    var mkeys = reportRebuildMonths();
-    if (mkeys.length) APP.reportSelectMonth(mkeys[mkeys.length - 1]);   /* 기본은 가장 최근 달 */
+    REPORT_KINDS.forEach(function (k) {
+      var keys = APP.reportMonthList(k);
+      if (keys.length) APP.reportSelectMonth(k, keys[keys.length - 1]);
+    });
+    BOOK_KINDS.forEach(function (k) { APP.bookSelectMonth(k, ''); });
+    APP.reportTab = (APP.reportTab === 'monthly' || !APP.reportTab) ? 'perf' : APP.reportTab;
   };
 
   APP.staff = STAFF;
@@ -2549,6 +2688,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     taskStats: taskStats, approvalStats: approvalStats, roundStats: roundStats,
     depositStats: depositStats, leaveInfo: leaveInfo, punchFor: punchFor,
     todayOutStats: todayOutStats, todayDepositStats: todayDepositStats,
+    isTodayDeposit: isTodayDeposit, approvalDates: approvalDates,
     dailyApprovedOutStats: dailyApprovedOutStats, seoulDate: seoulDate,
     todayDeposits: todayDeposits, todayApprovals: todayApprovals, isToday: isToday,
     canEditDeposit: canEditDeposit, canEditTask: canEditTask, canEditPerf: canEditPerf,
@@ -2624,19 +2764,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     shown.forEach(function (r) {
       var isToday = r.date === todayKey;
       var bar = max > 0 ? Math.max(3, Math.round(r.amount / max * 100)) : 0;
-      html += '<div class="do-row">';
+      html += '<button type="button" class="do-row" data-action="ap-date" data-date="' + U.esc(r.date) + '" title="이 날짜 결재만 보기">';
       html += '<span class="do-date">' + dayLabel(r.date) + (isToday ? '<em>오늘</em>' : '') + '</span>';
       html += '<span class="do-cnt">' + r.count + '건</span>';
       html += '<span class="do-bar"><i style="width:' + bar + '%"></i></span>';
       html += '<span class="do-amt">' + U.won(r.amount) + '</span>';
-      html += '</div>';
+      html += '</button>';
     });
     html += '</div>';
     if (rows.length > LIMIT) {
       html += '<button type="button" class="do-more" data-action="out-daily-toggle">' +
         (open ? '접기' : '전체 보기 (' + rows.length + '일)') + '</button>';
     }
-    html += '<div class="card-foot"><span>승인 시각 기준 · 승인 ' + cnt + '건</span><b>' + U.won(sum) + '</b></div>';
+    html += '<div class="card-foot"><span>승인 시각 기준 · 승인 ' + cnt + '건 · 날짜를 누르면 그 날 결재만 모아 봅니다</span><b>' + U.won(sum) + '</b></div>';
     html += '</div>';
     return html;
   }
@@ -2803,15 +2943,63 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   };
 
+  /* ---------- 일자별 보기 — 원하는 날짜 건만 모아 보기 ---------- */
+  function apDateBar(dates, sel, list) {
+    var w = ['일', '월', '화', '수', '목', '금', '토'];
+    function lab(k) {
+      var p = String(k || '').split('-');
+      if (p.length < 3) return String(k || '');
+      var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return Number(p[1]) + '/' + Number(p[2]) + ' (' + w[d.getDay()] + ')';
+    }
+    var todayKey = U.seoulDate(new Date().toISOString());
+    var shown = dates.slice(0, 8);
+    if (sel && !dates.some(function (d) { return d.date === sel; })) {
+      shown = [{ date: sel, count: 0, amount: 0, pending: 0, approved: 0, held: 0 }].concat(shown);
+    }
+    var pick = null;
+    dates.forEach(function (d) { if (d.date === sel) pick = d; });
+    var total = 0;
+    dates.forEach(function (d) { total += d.count; });
+
+    var html = '<div class="card ap-date">';
+    html += '<div class="card-head"><h3>일자별 보기</h3><span class="tag' + (sel ? ' ok' : '') + '">' + (sel ? U.esc(sel) : dates.length + '일 · ' + total + '건') + '</span></div>';
+    html += '<div class="chips" style="margin-top:0">';
+    html += '<button type="button" class="chip ' + (!sel ? 'on' : '') + '" data-action="ap-date" data-date="">전체 날짜<span class="cnt">' + total + '</span></button>';
+    shown.forEach(function (d) {
+      html += '<button type="button" class="chip ' + (d.date === sel ? 'on' : '') + '" data-action="ap-date" data-date="' + U.esc(d.date) + '">'
+        + lab(d.date) + (d.date === todayKey ? ' 오늘' : '') + '<span class="cnt">' + d.count + '</span></button>';
+    });
+    html += '</div>';
+    html += '<div class="ap-date-pick">';
+    html += '<label class="field" style="margin:0"><span>날짜 직접 선택</span><input type="date" id="apDatePick" value="' + U.esc(sel || '') + '"></label>';
+    if (sel) html += '<button type="button" class="btn ghost sm" data-action="ap-date" data-date="">전체 날짜로</button>';
+    html += '</div>';
+    if (sel) {
+      var p = pick || { count: 0, amount: 0, pending: 0, approved: 0, held: 0 };
+      html += '<div class="ap-date-sum"><b>' + U.esc(sel) + '</b>';
+      html += '<span>' + (pick ? p.count + '건' : '내역 없음') + '</span>';
+      html += '<span>승인 ' + p.approved + ' · 보류 ' + p.held + ' · 대기 ' + p.pending + '</span>';
+      html += '<b class="amt">' + U.won(p.amount) + '</b></div>';
+    } else {
+      html += '<div class="ap-date-hint">날짜를 고르면 그 날 결재만 모아 봅니다. 승인·보류 건은 <b>처리일</b>, 대기 건은 <b>요청일</b> 기준입니다.</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
   /* ---------- 결재 ---------- */
   window.ViewApprovals = function () {
     var all = APP.approvals.slice();
     var f = APP.apFilter;
+    var dateRows = U.approvalDates();
+    var dateSel = APP.apDate || '';
     var list = all.slice();
     if (f === '출금') list = list.filter(function (a) { return a.type === '출금'; });
     else if (f === 'pending') list = list.filter(function (a) { return a.status === 'pending'; });
     else if (f === 'held') list = list.filter(function (a) { return a.status === 'held'; });
     else if (f === 'approved') list = list.filter(function (a) { return a.status === 'approved'; });
+    if (dateSel) list = list.filter(function (a) { return a.date === dateSel; });
 
     function countFor(k) {
       if (k === 'all') return all.length;
@@ -2858,17 +3046,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
 
     /* 목록 */
-    html += '<div class="sec" style="margin-top:16px"><h2>결재 목록</h2></div>';
+    html += '<div class="sec" style="margin-top:16px"><h2>결재 목록</h2><span class="tag">' + (dateSel ? U.esc(dateSel) + ' · ' : '') + list.length + '건</span></div>';
     html += '<div class="chips" style="margin-top:0">';
     [['all', '전체'], ['출금', '출금(매입)'], ['pending', '대기'], ['held', '보류'], ['approved', '완료']].forEach(function (c) {
       html += '<button type="button" class="chip ' + (f === c[0] ? 'on' : '') + '" data-action="ap-filter" data-filter="' + c[0] + '">' + c[1] + '<span class="cnt">' + countFor(c[0]) + '</span></button>';
     });
     html += '</div>';
+    html += apDateBar(dateRows, dateSel, list);
     if (list.some(function (a) { return U.canEditApproval(a); })) {
-      html += '<p class="notice" style="margin:8px 0 0">결재 전(대기) 요청은 요청한 본인 또는 팀장·대표가 수정·삭제할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.</p>';
+      html += '<p class="notice" style="margin:8px 0 0">' + (U.isCeo()
+        ? '대표는 승인·보류된 건도 수정·삭제할 수 있습니다. 팀장·지원팀은 결재 전(대기) 요청만 수정·삭제할 수 있습니다.'
+        : '결재 전(대기) 요청은 요청한 본인 또는 팀장·대표가 수정·삭제할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.') + '</p>';
     }
     if (!list.length) {
-      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:24px;line-height:1.6">등록된 결재 내역이 없습니다.<br><span style="font-size:11px;font-weight:600">출금 결재 요청 또는 오늘 입금 기록으로 등록하세요.</span></div>';
+      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:24px;line-height:1.6">'
+        + (dateSel ? U.esc(dateSel) + ' 결재 내역이 없습니다.<br><span style="font-size:11px;font-weight:600">다른 날짜를 고르거나 전체 날짜로 보세요.</span>'
+          : '등록된 결재 내역이 없습니다.<br><span style="font-size:11px;font-weight:600">출금 결재 요청 또는 오늘 입금 기록으로 등록하세요.</span>') + '</div>';
     }
     list.forEach(function (a) { html += approvalCard(a); });
 
@@ -2896,7 +3089,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       U.todayApprovals().forEach(function (a) {
         ioRows.push({
           type: '출금', id: a.id, vendor: a.vendor, amount: a.amount, at: a.at || '',
-          meta: U.roundLabel(a.round) + (a.status === 'pending' ? ' · 승인 대기' : (a.status === 'held' ? ' · 보류' : ' · 승인'))
+          meta: U.roundLabel(a.round) + (a.paymentMethod === '카드결제' ? ' · 카드결제' : '') + (a.status === 'pending' ? ' · 승인 대기' : (a.status === 'held' ? ' · 보류' : ' · 승인'))
         });
       });
       ioRows.sort(function (x, y) { return String(y.at) < String(x.at) ? -1 : (String(y.at) > String(x.at) ? 1 : 0); });
@@ -2930,6 +3123,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var byLabel = a.by ? '처리 ' + U.esc(a.by) + (a.byRole ? ' · ' + U.roleLabel(a.byRole) : '') : '대기 중';
     var html = '<article class="ap-card ' + (a.type === '입금' ? 'deposit' : '') + ' ' + (done || held ? 'done' : '') + '">';
     html += '<div class="ap-top"><span class="pill ' + (a.type === '입금' ? 'dep' : '') + '">' + a.type + '</span><span class="pill round">' + U.roundLabel(a.round) + ' 회차</span>';
+    if (a.paymentMethod === '카드결제') html += '<span class="pill card">카드결제</span>';
     if (done) html += '<span class="stamp ok">승인</span>';
     if (held) html += '<span class="stamp hold">보류</span>';
     html += '<span class="ap-time">' + U.esc(a.requester) + (a.at ? ' · ' + a.at : '') + '</span></div>';
@@ -2943,21 +3137,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         html += '<div class="ap-actions"><button type="button" class="btn ok" data-action="ap-decide" data-id="' + a.id + '" data-status="approved">승인</button>';
         html += '<button type="button" class="btn hold" data-action="ap-decide" data-id="' + a.id + '" data-status="held">보류</button></div>';
       }
-      var acts = '';
-      if (U.canEditApproval(a)) {
-        acts += '<button type="button" class="btn ghost" data-action="edit-approval" data-id="' + a.id + '">수정</button>';
-        acts += '<button type="button" class="btn ghost" data-action="delete-approval" data-id="' + a.id + '">삭제</button>';
-      }
-      if (U.canReview()) {
-        acts += '<button type="button" class="btn ghost" data-action="ap-note" data-id="' + a.id + '">검토 의견</button>';
-      }
-      if (acts) html += '<div class="ap-actions">' + acts + '</div>';
       if (!U.canApprove() && !U.canEditApproval(a)) {
         html += '<div class="lock-note" style="margin-top:9px">⏳ 팀장·대표 승인을 기다리고 있습니다.</div>';
       }
     } else {
       html += '<div class="ap-status"><span class="dim" style="font-size:11px;font-weight:700">' + (done ? '승인 완료' : '보류 처리') + ' · ' + (a.by ? U.esc(a.by) + (a.byRole ? ' · ' + U.roleLabel(a.byRole) : '') : '') + ' ' + U.esc(a.at || '') + '</span></div>';
     }
+    /* 수정·삭제 — 대표는 승인·보류 건도, 그 밖에는 결재 전(대기)만 */
+    var acts = '';
+    if (U.canEditApproval(a)) {
+      acts += '<button type="button" class="btn ghost" data-action="edit-approval" data-id="' + a.id + '">수정</button>';
+      acts += '<button type="button" class="btn ghost" data-action="delete-approval" data-id="' + a.id + '">삭제</button>';
+    }
+    if (a.status === 'pending' && U.canReview()) {
+      acts += '<button type="button" class="btn ghost" data-action="ap-note" data-id="' + a.id + '">검토 의견</button>';
+    }
+    if (acts) html += '<div class="ap-actions">' + acts + '</div>';
     html += '</article>';
     return html;
   }
@@ -3780,16 +3975,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<h3 class="sh-title">' + (edit ? '출금 결재 수정' : '출금 결재 요청') + ' <span class="pill">출금 (매입)</span></h3>';
     html += '<div class="form">';
     if (edit) {
-      html += '<div class="lock-note" style="margin:0">결재 <b>전(대기)</b> 요청만 수정할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.</div>';
+      html += '<div class="lock-note" style="margin:0">' + (U.canEditApproval(a)
+        ? (U.isCeo() && a.status !== 'pending'
+          ? '대표는 승인·보류된 건도 수정할 수 있습니다. 결재 기록(승인자·시각)은 그대로 남습니다.'
+          : '결재 전(대기) 요청만 수정할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.')
+        : '결재 전(대기) 요청만 수정할 수 있습니다. 승인·보류 후에는 바뀌지 않습니다.') + '</div>';
     } else {
-      html += '<div class="lock-note" style="margin:0">출금은 <b>팀장 또는 대표 승인</b>이 필요합니다. 입금(수금)은 <b>＋ 오늘 입금 기록</b>으로 승인 없이 기록합니다.</div>';
+      html += '<div class="lock-note" style="margin:0">출금은 <b>팀장 또는 대표 승인</b>이 필요합니다. 카드로 결제한 매입은 <b>결제수단 카드결제</b>로 올리면 목록에 카드결제로 표시됩니다. 입금(수금)은 <b>＋ 오늘 입금 기록</b>으로 승인 없이 기록합니다.</div>';
     }
+    html += '<div class="field-2">';
     html += '<label class="field"><span>회차</span><select id="apRound">';
     APP.rounds.forEach(function (r) {
       var on = edit ? (U.normRound(a.round) === r.key) : false;
       html += '<option value="' + r.key + '"' + (on ? ' selected' : '') + '>' + r.label + ' (마감 ' + r.cut + ')</option>';
     });
     html += '</select></label>';
+    var pays = ['계좌이체', '카드결제'];
+    var pay = edit ? (a.paymentMethod || '계좌이체') : '계좌이체';
+    if (pays.indexOf(pay) < 0) pays.push(pay);
+    html += '<label class="field"><span>결제수단</span><select id="apPay">';
+    pays.forEach(function (p) {
+      html += '<option value="' + U.esc(p) + '"' + (p === pay ? ' selected' : '') + '>' + U.esc(p) + '</option>';
+    });
+    html += '</select></label>';
+    html += '</div>';
     html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약" value="' + (edit ? U.esc(a.vendor) : '') + '"></label>';
     html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000" value="' + (edit && a.amount ? a.amount : '') + '"></label>';
     html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요.">' + (edit ? U.esc(a.reason) : '') + '</textarea></label>';
@@ -3813,7 +4022,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<p class="notice" style="margin:0">이미 삭제되었거나 찾을 수 없는 결재입니다.</p>';
       html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">닫기</button></div>';
     } else {
-      html += '<p class="notice" style="margin:0">이 요청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 결재 전(대기) 요청만 삭제할 수 있습니다.</p>';
+      html += '<p class="notice" style="margin:0">이 요청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. ' + (U.isCeo() && a.status !== 'pending' ? '대표는 승인·보류된 건도 삭제할 수 있습니다. 오늘 출금 합계에서도 빠집니다.' : '결재 전(대기) 요청만 삭제할 수 있습니다.') + '</p>';
       html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
       html += '<button type="button" class="btn danger" data-action="submit-approval-delete" data-id="' + a.id + '">삭제</button></div>';
     }
@@ -3906,25 +4115,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="sh-kicker">' + (edit ? '입금 기록 수정 · ' : '오늘 입금 기록 · ') + U.esc(edit ? (d.by || U.userName()) : U.userName()) + '</div>';
     html += '<h3 class="sh-title">' + (edit ? '입금 기록 수정' : '입금 기록') + ' <span class="pill dep">입금 (수금)</span></h3>';
     if (edit) {
-      html += '<p class="notice" style="margin:0">팀장·대표가 등록한 입금 기록을 고칩니다. 저장하면 오늘 입금 총액에 바로 반영됩니다.</p>';
+      html += '<p class="notice" style="margin:0">팀장·대표가 등록한 입금 기록을 고칩니다. 입금일을 바꾸면 그 날짜의 입금으로 잡힙니다.</p>';
     } else {
-      html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 기록하면 오늘 입출금 내역에 바로 반영됩니다.</p>';
+      html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 퇴근 후에 입금되는 건은 <b>입금일</b>을 직접 골라 기록하세요.</p>';
     }
     html += '<div class="form">';
     html += '<label class="field"><span>거래처명</span><input id="dpVendor" type="text" placeholder="예: ○○의원" value="' + (edit ? U.esc(d.vendor) : '') + '"></label>';
     html += '<label class="field"><span>입금액 (원)</span><input id="dpAmount" type="number" inputmode="numeric" placeholder="예: 6200000" value="' + (edit && d.amount ? d.amount : '') + '"></label>';
     html += '<div class="field-2">';
+    html += '<label class="field"><span>입금일</span><input id="dpDate" type="date" value="' + U.esc(edit ? (d.date || APP.today) : APP.today) + '"></label>';
     html += '<label class="field"><span>결제수단</span><select id="dpMethod">';
     methods.forEach(function (m) {
       html += '<option value="' + U.esc(m) + '"' + (m === method ? ' selected' : '') + '>' + U.esc(m) + '</option>';
     });
     html += '</select></label>';
+    html += '</div>';
     html += '<label class="field"><span>처방월</span><select id="dpMonth">';
     opts.forEach(function (k) {
       html += '<option value="' + k + '"' + (k === rx ? ' selected' : '') + '>' + k.replace('-', '년 ') + '월</option>';
     });
     html += '</select></label>';
-    html += '</div>';
     html += '<label class="field"><span>비고 (선택)</span><textarea id="dpMemo" placeholder="예: 11월 외상잔액 결제">' + (edit ? U.esc(d.memo) : '') + '</textarea></label>';
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
     html += edit
@@ -4356,6 +4566,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     };
   }
 
+  /* 서브 메뉴별 요약 값 — 실적보고서는 매출·목표, 수금보고서는 수금·채권 */
+  function tabSummary(rep, kind) {
+    if (!rep) return null;
+    var goal = findSec(rep, 'goal');
+    var clients = findSec(rep, 'clients');
+    var ar = findSec(rep, 'salesAr');
+    var coll = findSec(rep, 'collection');
+    var bdS = findSec(rep, 'badDebtSale');
+    var bdP = findSec(rep, 'badDebtPurchase');
+    var fee = findSec(rep, 'agencyFee');
+    var sales = goal ? secSum(goal, 'actual') : (clients ? secSum(clients, 'amount') : (ar ? secSum(ar, 'sales') : 0));
+    var target = goal ? secSum(goal, 'target') : 0;
+    var collected = coll ? secSum(coll, 'collected') : (ar ? secSum(ar, 'collected') : 0);
+    var balance = coll ? secSum(coll, 'balance') : (ar ? secSum(ar, 'balance') : 0);
+    var badDebt = (bdS ? secSum(bdS, 'balance') : 0) + (bdP ? secSum(bdP, 'balance') : 0);
+    var unpaid = 0;
+    if (fee) {
+      fee.rows.forEach(function (r) {
+        var inv = toNum(r.invoice) || 0, paid = toNum(r.paid) || 0;
+        if (inv > 0 && paid < inv) unpaid += (inv - paid);
+      });
+    }
+    return {
+      sales: sales, target: target,
+      rate: target ? Math.round(sales / target * 1000) / 10 : 0,
+      collected: collected, balance: balance, badDebt: badDebt, unpaid: unpaid,
+      clientCount: clients ? clients.rows.length : 0
+    };
+  }
+
   function warningsOf(rep) {
     var out = [];
     if (!rep) return out;
@@ -4364,12 +4604,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         sec.rows.forEach(function (r, ri) {
           var d1 = toNum(r.rotate1), d30 = toNum(r.rotate30), bal = toNum(r.balance) || 0;
           if (d1 != null && d1 >= 90 && bal > 0) {
-            out.push({ level: 'danger', target: 'rptsec-' + si, text: (r.name || '거래처') + ' 회전일 ' + d1 + '일 · 채권 ' + money(bal) + '원 — 회수 대책 필요' });
+            out.push({ level: 'danger', kind: sec.kind, target: 'rptsec-' + si, text: (r.name || '거래처') + ' 회전일 ' + d1 + '일 · 채권 ' + money(bal) + '원 — 回수 대책 필요' });
           } else if (d1 != null && d1 >= 60 && bal > 0) {
-            out.push({ level: 'warn', target: 'rptsec-' + si, text: (r.name || '거래처') + ' 회전일 ' + d1 + '일 — 60일 초과 주의' });
+            out.push({ level: 'warn', kind: sec.kind, target: 'rptsec-' + si, text: (r.name || '거래처') + ' 회전일 ' + d1 + '일 — 60일 초과 주의' });
           }
           if (d30 != null && d30 >= 3 && d1 != null && d1 < 60) {
-            out.push({ level: 'warn', target: 'rptsec-' + si, text: (r.name || '거래처') + ' 30일 초과 회전 ' + d30 + '회' });
+            out.push({ level: 'warn', kind: sec.kind, target: 'rptsec-' + si, text: (r.name || '거래처') + ' 30일 초과 회전 ' + d30 + '회' });
           }
         });
       }
@@ -4377,7 +4617,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         sec.rows.forEach(function (r) {
           var inv = toNum(r.invoice) || 0, paid = toNum(r.paid) || 0;
           if (inv > 0 && paid < inv) {
-            out.push({ level: 'danger', target: 'rptsec-' + si, text: '판매대행수수료 미입금 — ' + (r.name || '제약사') + ' ' + money(inv - paid) + '원' });
+            out.push({ level: 'danger', kind: sec.kind, target: 'rptsec-' + si, text: '판매대행수수료 미입금 — ' + (r.name || '제약사') + ' ' + money(inv - paid) + '원' });
           }
         });
       }
@@ -4385,19 +4625,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         sec.rows.forEach(function (r) {
           var rate = r.rate != null && r.rate !== '' ? toNum(r.rate) : goalRate({ target: toNum(r.target), actual: toNum(r.actual) });
           if (rate != null && rate < 100) {
-            out.push({ level: 'warn', target: 'rptsec-' + si, text: (r.cat || r.name || '분야') + ' 목표 미달 — 달성률 ' + rate + '%' });
+            out.push({ level: 'warn', kind: sec.kind, target: 'rptsec-' + si, text: (r.cat || r.name || '분야') + ' 목표 미달 — 달성률 ' + rate + '%' });
           }
         });
       }
       if (sec.kind === 'badDebtSale' || sec.kind === 'badDebtPurchase') {
         var sum = secSum(sec, 'balance');
         if (sum > 0) {
-          out.push({ level: 'danger', target: 'rptsec-' + si, text: sec.title + ' ' + money(sum) + '원 (' + sec.rows.length + '건)' });
+          out.push({ level: 'danger', kind: sec.kind, target: 'rptsec-' + si, text: sec.title + ' ' + money(sum) + '원 (' + sec.rows.length + '건)' });
         }
       }
       if (sec.kind === 'hr') {
         sec.rows.forEach(function (r) {
-          if (toNum(r.leaveLeft) === 0) out.push({ level: 'warn', target: 'rptsec-' + si, text: (r.name || '직원') + ' 잔여 연차 0일 — 근태 화면 자동 경고' });
+          if (toNum(r.leaveLeft) === 0) out.push({ level: 'warn', kind: sec.kind, target: 'rptsec-' + si, text: (r.name || '직원') + ' 잔여 연차 0일 — 근태 화면 자동 경고' });
         });
       }
     });
@@ -4412,17 +4652,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return state().data;
   }
 
-  /* ---- 월 이동 — 저장본이 있는 달 + 올린 파일 안에 적힌 달 ---- */
-  function monthKeys(withKey) {
-    var keys = (APP.monthlyMonths || []).map(function (m) { return m.key; });
+  /* ---- 월 이동 — 그 서브 메뉴에 저장본이 있는 달 + 올린 파일 안에 적힌 달 ---- */
+  function monthKeys(kind, withKey) {
+    var keys = (APP.reportMonthList ? APP.reportMonthList(kind) : []).slice();
     function add(k) { if (k && /^\d{4}-\d{2}$/.test(k) && keys.indexOf(k) < 0) keys.push(k); }
-    add(withKey); add(APP.reportMonth);
+    add(withKey);
+    var sameKind = APP.reportKindOfState === kind;
+    if (sameKind) add(APP.reportMonth);
     var st = state();
-    if (st && st.data && APP.reportMonthsIn) APP.reportMonthsIn(st.data).forEach(add);
-    Object.keys(APP.monthlyByMonth || {}).forEach(function (k) {
-      var r = APP.monthlyByMonth[k];
-      if (r && r.data && APP.reportMonthsIn) APP.reportMonthsIn(r.data).forEach(add);
-    });
+    if (sameKind && st && st.data && APP.reportMonthsIn) APP.reportMonthsIn(st.data).forEach(add);
     keys.sort();
     return keys;
   }
@@ -4431,8 +4669,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (p.length < 2 || !p[0] || !p[1]) return String(k || '');
     return Number(p[0]) + '년 ' + Number(p[1]) + '월';
   }
-  function monthBar(rep) {
-    var keys = monthKeys();
+  function curMonth(kind, keys) {
+    var k = (APP.reportMonthBy || {})[kind] || '';
+    if (k && keys.indexOf(k) >= 0) return k;
+    return keys.length ? keys[keys.length - 1] : '';
+  }
+  function monthBar(kind, rep) {
+    var keys = monthKeys(kind);
     if (!keys.length) {
       /* 달을 알 수 없어도 보고서가 떠 있으면 지금 기준을 보여 줍니다 */
       if (!rep) return '';
@@ -4443,31 +4686,45 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         '</div>';
     }
     if (!rep && keys.length < 2) return '';
-    var curKey = APP.reportMonth && keys.indexOf(APP.reportMonth) >= 0 ? APP.reportMonth : keys[keys.length - 1];
+    var curKey = curMonth(kind, keys);
     var i = keys.indexOf(curKey);
-    if (i < 0) i = keys.length - 1;
     var html = '';
     html += '<div class="rpt-month">';
     html += '<button type="button" class="rm-btn" data-action="rpt-month-prev" aria-label="이전 달"' + (i <= 0 ? ' disabled' : '') + '>‹</button>';
     html += '<span class="rm-lab">' + U.esc(keyLabel(curKey)) + '</span>';
     html += '<button type="button" class="rm-btn" data-action="rpt-month-next" aria-label="다음 달"' + (i >= keys.length - 1 ? ' disabled' : '') + '>›</button>';
     html += '</div>';
+    if (keys.length > 1) {
+      html += '<div class="rpt-month-list">';
+      keys.slice().reverse().forEach(function (k) {
+        html += '<button type="button" class="chip ' + (k === curKey ? 'on' : '') + '" data-action="rpt-month-pick" data-month="' + U.esc(k) + '">' + U.esc(keyLabel(k)) + '</button>';
+      });
+      html += '</div>';
+    }
     return html;
   }
+  function tabKind() { return APP.reportTab === 'collect' ? 'collect' : 'perf'; }
   /* 화살표로 달 바꾸기 — 그 달 저장본만 화면에 올립니다(다른 달 로데이터는 DB에 그대로) */
   function stepMonth(dir) {
-    var keys = monthKeys();
+    var kind = tabKind();
+    var keys = monthKeys(kind);
     if (!keys.length) return '';
-    var i = keys.indexOf(APP.reportMonth);
-    if (i < 0) i = keys.length - 1;
+    var i = keys.indexOf(curMonth(kind, keys));
     var next = i + dir;
-    if (next < 0 || next >= keys.length) return APP.reportMonth || '';
-    APP.reportSelectMonth(keys[next]);
+    if (next < 0 || next >= keys.length) return APP.reportMonthBy[kind] || '';
+    APP.reportSelectMonth(kind, keys[next]);
     APP.render();
     if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
-    return APP.reportMonth || '';
+    return APP.reportMonthBy[kind] || '';
   }
   APP.reportStepMonth = stepMonth;
+  /* 달 칩·달 선택으로 바로 바꾸기 */
+  APP.reportPickMonth = function (kind, key) {
+    kind = kind || tabKind();
+    APP.reportSelectMonth(kind, key);
+    APP.render();
+    if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   /* ---- 표(섹션)마다의 기준월 ---- */
   function yearOf(rep) {
@@ -4506,15 +4763,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   APP.reportView = function () { return viewReport(state().data).rep; };
 
-  /* ---- 기본으로 보이는 핵심 표 3종 / 나머지는 접기 ----
+  /* ---- 기본으로 보이는 핵심 표 — 서브 메뉴별로 나눠 보여 줌 ----
+     실적보고서: 목표/실적 · 거래처 실적 / 수금보고서: 수금·회전일 · 외상매출 · 판매대행수수료 · 부동채권
      같은 종류 표가 여러 개면 첫 표만 보이고 나머지는 세부 표로 내립니다. */
-  var CORE_KINDS = ['goal', 'collection', 'agencyFee'];
-  function sectionPlan(rep, undated) {
+  var CORE_KINDS = {
+    perf: ['goal', 'clients'],
+    collect: ['collection', 'agencyFee', 'salesAr', 'badDebtSale', 'badDebtPurchase', 'loan']
+  };
+  function coreKinds(kind) { return CORE_KINDS[kind === 'collect' ? 'collect' : 'perf']; }
+  function sectionPlan(rep, undated, kind) {
+    var coreList = coreKinds(kind);
     var core = [], extra = [], perKind = {};
     undated = undated || [];
     if (rep && rep.sections) {
       rep.sections.forEach(function (sec, i) {
-        var isCore = CORE_KINDS.indexOf(sec.kind) >= 0 && undated.indexOf(sec) < 0;
+        var isCore = coreList.indexOf(sec.kind) >= 0 && undated.indexOf(sec) < 0;
         if (isCore) {
           var n = perKind[sec.kind] || 0;
           perKind[sec.kind] = n + 1;
@@ -4523,21 +4786,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         (isCore ? core : extra).push({ sec: sec, idx: i });
       });
     }
-    /* 핵심 3종이 하나도 없는 파일이면 빈 화면이 되지 않도록 전부 보여 줍니다 */
+    /* 그 서브 메뉴의 핵심 표가 하나도 없는 파일이면 빈 화면이 되지 않도록 전부 보여 줍니다 */
     if (!core.length) return { core: extra, extra: [], fallback: true };
     return { core: core, extra: extra, fallback: false };
   }
-  APP.reportSectionPlan = function () { var v = viewReport(state().data); return sectionPlan(v.rep, v.undated); };
+  APP.reportSectionPlan = function (kind) { var v = viewReport(state().data); return sectionPlan(v.rep, v.undated, kind || APP.reportTab); };
 
   /* 표로 이동 — 접혀 있는 세부 표면 펼친 뒤 이동 */
   function jumpTo(tid) {
     var rep = state().data;
+    var kind = APP.reportTab;
     var m = /^rptsec-(\d+)$/.exec(String(tid || ''));
     if (rep && m) {
       var idx = Number(m[1]);
       var v = viewReport(rep);
       var hidden = false;
-      sectionPlan(v.rep, v.undated).extra.forEach(function (it) { if (it.idx === idx) hidden = true; });
+      sectionPlan(v.rep, v.undated, kind).extra.forEach(function (it) { if (it.idx === idx) hidden = true; });
       if (hidden && !APP.reportExtraOpen) { APP.reportExtraOpen = true; APP.render(); }
     }
     var target = el(tid);
@@ -4558,15 +4822,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   }
 
-  /* 보고서 탭 안의 네 가지 서브 메뉴 — 탭은 늘리지 않고 여기서 묶습니다 */
+  /* 보고서 탭 안의 서브 메뉴 — 실적·수금은 엑셀 변환 보고서, 나머지는 표 엑셀 */
   var REPORT_TABS = [
-    ['monthly', '월간 보고서'],
-    ['ar', '외상매출·매입'],
+    ['perf', '실적보고서'],
+    ['collect', '수금보고서'],
+    ['salesAr', '외상매출'],
+    ['purchaseAp', '외상매입'],
     ['discount', '매입할인'],
     ['disposal', '폐기·반품']
   ];
   function hasSaved(kind) {
-    if (kind === 'monthly') return !!(APP.reportState && APP.reportState.data);
+    if (kind === 'perf' || kind === 'collect') {
+      var n = APP.reportMonthList ? APP.reportMonthList(kind).length : 0;
+      return n > 0 || (APP.reportKindOfState === kind && !!(APP.reportState && APP.reportState.data));
+    }
     return !!(APP.reportBooks && APP.reportBooks[kind]);
   }
   function reportTabs() {
@@ -4581,24 +4850,44 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   window.ViewReport = function () {
+    var tab = APP.reportTab === 'monthly' ? 'perf' : APP.reportTab;
+    if (!tab) tab = 'perf';
+    var ok = false;
+    REPORT_TABS.forEach(function (t) { if (t[0] === tab) ok = true; });
+    if (!ok) tab = 'perf';
+    APP.reportTab = tab;
     var html = reportTabs();
-    if (APP.reportTab === 'monthly') return html + monthlyView();
-    return html + (window.ReportBooksView ? window.ReportBooksView(APP.reportTab) : '');
+    if (tab === 'perf' || tab === 'collect') {
+      /* 탭을 바꾸면 그 탭에서 마지막에 보던 달로 */
+      if (APP.reportKindOfState !== tab) {
+        var keys = APP.reportMonthList(tab);
+        if (keys.length || (APP.reportState && APP.reportState.data)) {
+          APP.reportSelectMonth(tab, APP.reportMonthBy[tab] || '');
+        } else {
+          APP.reportState = { source: '', fileName: '', data: null, at: '' };
+          APP.reportKindOfState = tab;
+          APP.reportMonth = '';
+        }
+      }
+      return html + monthlyView(tab);
+    }
+    return html + (window.ReportBooksView ? window.ReportBooksView(tab) : '');
   };
 
-  function monthlyView() {
+  function monthlyView(kind) {
+    var isCollect = kind === 'collect';
     var st = state();
     var rep = st.data;
     var v = viewReport(rep);
     var vrep = v.rep;
     var html = '';
 
-    /* ---- 월 선택 (저장된 달 · 파일 안에 적힌 달) ---- */
-    html += monthBar(rep);
+    /* ---- 월 선택 (그 서브 메뉴에 저장된 달 · 파일 안에 적힌 달) ---- */
+    html += monthBar(kind, rep);
 
     /* ---- 업로드 / 파일 카드 ---- */
     html += '<div class="card rpt-up">';
-    html += '<div class="card-head"><h3>월간 보고서 <span class="tag info">스카이젯 엑셀 변환</span></h3>';
+    html += '<div class="card-head"><h3>' + (isCollect ? '수금보고서' : '실적보고서') + ' <span class="tag info">스카이젯 엑셀 변환</span></h3>';
     html += '<span class="' + (rep ? 'tag ok' : 'tag') + '">' + (rep ? (st.source === 'db' ? '저장본' : '내 파일') + ' · ' + U.esc(rep.at || '') : '업로드 전') + '</span></div>';
 
     if (rep) {
@@ -4614,7 +4903,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     html += dropZone(!!rep);
-    if (!rep) html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">스카이젯 엑셀을 올리면 수금·채권·실적 표로 자동 변환합니다.</p>';
+    if (!rep) html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">'
+      + (isCollect
+        ? '수금·회전일 · 외상매출 · 판매대행수수료 · 부동채권 표를 골라 보여 줍니다. 스카이젯 엑셀을 그대로 올리면 됩니다.'
+        : '목표/실적 · 거래처별 실적 표를 골라 보여 줍니다. 스카이젯 엑셀을 그대로 올리면 됩니다.') + '</p>';
 
     if (rep) {
       html += '<div class="rpt-quick">';
@@ -4626,23 +4918,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     if (!rep) return html;
 
-    var sum = summaryOf(vrep);
-    var warns = warningsOf(vrep);
+    var ts = tabSummary(vrep, kind);
+    var warns = warningsOf(vrep).filter(function (w) {
+      return coreKinds(kind).indexOf(w.kind) >= 0 || (w.kind === 'hr' && !isCollect);
+    });
 
     /* ---- 요약 ---- */
     html += '<div class="tiles tiles-4" style="margin-top:12px">';
-    html += '<div class="tile"><span class="lab">매출</span><b>' + U.man(sum.sales) + '원</b><span class="dlt">목표 ' + (sum.target ? sum.rate + '% 달성' : '—') + '</span></div>';
-    html += '<div class="tile"><span class="lab">수금</span><b>' + U.man(sum.collected) + '원</b><span class="dlt">이번 달 수금 합계</span></div>';
-    html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(sum.balance) + '원</b><span class="dlt ' + (sum.balance > 0 ? 'down' : '') + '">회수 관리 대상</span></div>';
-    html += '<div class="tile"><span class="lab">부동채권</span><b>' + U.man(sum.badDebt) + '원</b><span class="dlt down">회수 어려움</span></div>';
+    if (isCollect) {
+      html += '<div class="tile"><span class="lab">수금</span><b>' + U.man(ts.collected) + '원</b><span class="dlt">이번 달 수금 합계</span></div>';
+      html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(ts.balance) + '원</b><span class="dlt ' + (ts.balance > 0 ? 'down' : '') + '">회수 관리 대상</span></div>';
+      html += '<div class="tile"><span class="lab">부동채권</span><b>' + U.man(ts.badDebt) + '원</b><span class="dlt down">회수 어려움</span></div>';
+      html += '<div class="tile"><span class="lab">수수료 미입금</span><b>' + U.man(ts.unpaid) + '원</b><span class="dlt' + (ts.unpaid > 0 ? ' down' : '') + '">판매대행</span></div>';
+    } else {
+      html += '<div class="tile"><span class="lab">매출</span><b>' + U.man(ts.sales) + '원</b><span class="dlt">목표 ' + (ts.target ? ts.rate + '% 달성' : '—') + '</span></div>';
+      html += '<div class="tile"><span class="lab">목표</span><b>' + (ts.target ? U.man(ts.target) + '원' : '—') + '</b><span class="dlt">' + (ts.target ? '달성률 ' + ts.rate + '%' : '목표 미입력') + '</span></div>';
+      html += '<div class="tile"><span class="lab">거래처</span><b>' + (ts.clientCount ? U.num(ts.clientCount) + '곳' : '—') + '</b><span class="dlt">거래처별 실적 표</span></div>';
+      html += '<div class="tile"><span class="lab">실적 표</span><b>' + U.num(vrep.sections.length) + '개</b><span class="dlt">' + (ts.target ? '달성률 ' + ts.rate + '%' : '목표·실적') + '</span></div>';
+    }
     html += '</div>';
 
     /* ---- 주의 항목 — 대표 화면 전용 ---- */
     if (U.isCeo()) {
       html += '<div class="card" style="margin-top:12px">';
-      html += '<div class="card-head"><h3>⚠️ 자동으로 찾은 주의 항목</h3><span class="tag ' + (warns.length ? 'bad' : 'ok') + '">' + warns.length + '건</span></div>';
+      html += '<div class="card-head"><h3>⚠️ ' + (isCollect ? '수금에서' : '실적에서') + ' 찾은 주의 항목</h3><span class="tag ' + (warns.length ? 'bad' : 'ok') + '">' + warns.length + '건</span></div>';
       if (!warns.length) {
-        html += '<div class="notice" style="margin-top:0">회전일 지연·부동채권·미입금 수수료·목표 미달 항목이 없습니다.</div>';
+        html += '<div class="notice" style="margin-top:0">' + (isCollect
+          ? '회전일 지연·부동채권·미입금 수수료 항목이 없습니다.'
+          : '목표 미달 항목이 없습니다.') + '</div>';
       } else {
         html += '<div class="rpt-warn-list">';
         warns.slice(0, 10).forEach(function (w) {
@@ -4658,7 +4961,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     /* ---- 섹션 바로가기 (화면에 보이는 표만) ---- */
-    var plan = sectionPlan(vrep, v.undated);
+    var plan = sectionPlan(vrep, v.undated, kind);
     var openExtra = !!APP.reportExtraOpen;
     var navItems = plan.core.concat(openExtra ? plan.extra : []);
     if (navItems.length) {
@@ -4673,7 +4976,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '</div>';
     }
 
-    /* ---- 핵심 표 3종 — 목표/실적 · 수금·회전일 · 판매대행수수료 ---- */
+    /* ---- 핵심 표 — 서브 메뉴에 맞는 표부터 ---- */
     if (!vrep.sections.length) {
       html += '<div class="card" style="text-align:center;padding:26px;color:var(--ink3);font-size:12px;font-weight:700">표를 찾지 못했습니다. 첫 행에 열 이름(거래처명·매출액·수금액 등)이 있는지 확인해 주세요.</div>';
     }
@@ -4848,22 +5151,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* =========================================================
      E. 파일 처리
      ========================================================= */
-  function setReport(rep) {
+  function setReport(rep, kind) {
+    kind = kind || rep.kind || (APP.reportTab === 'collect' ? 'collect' : 'perf');
+    rep.kind = kind;
     var st = state();
     st.data = rep;
     st.source = rep.source;
     st.fileName = rep.fileName || '';
     st.at = rep.at || '';
-    APP.reportMonth = rep.month || APP.month;
+    APP.reportKindOfState = kind;
+    APP.reportMonth = rep.month || APP.reportMonthBy[kind] || APP.month;
+    APP.reportMonthBy[kind] = APP.reportMonth;
     APP.reportExtraOpen = false;
     APP.reportRawOpen = false;
     APP.render();
   }
 
   /* 변환한 보고서를 회사 DB에 저장 (다음 접속 시 불러오기) */
-  function saveToDb(rep, name) {
+  function saveToDb(rep, name, kind) {
     if (!window.BLN || !APP.user) return;
-    var mk = rep.month || APP.month;
+    kind = kind || rep.kind || 'perf';
+    var mk = rep.month || APP.reportMonthBy[kind] || APP.month;
     BLN.insert('monthly_reports', {
       month: mk,
       file_name: name || rep.fileName || '보고서',
@@ -4875,23 +5183,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return;
       }
       APP.toast('보고서를 회사 DB에 저장했습니다.');
-      /* 올린 달의 최신 저장본으로 기억 → 달 화살표에 바로 나타납니다 */
-      if ((rep.kind || 'monthly') === 'monthly' && APP.reportRemember) {
-        APP.reportRemember(mk, {
+      rep.month = rep.month || mk;
+      /* 그 달의 최신 저장본으로 기억 → 달 화살표에 바로 나타납니다 */
+      if (APP.reportRemember) {
+        APP.reportRemember(kind, mk, {
           fileName: name || rep.fileName || '보고서',
           at: rep.at || '',
           savedAt: rep.at ? rep.at + ' 저장' : '',
           id: (r.row && r.row.id) || '',
           data: rep
         });
-        APP.reportMonth = mk;
         APP.render();
       }
     });
   }
 
-  function readFile(file) {
+  function readFile(file, kind) {
     if (!file) return;
+    kind = (kind === 'collect') ? 'collect' : 'perf';
     var name = file.name || '업로드';
     var ext = (name.split('.').pop() || '').toLowerCase();
     if (['xlsx', 'xls', 'csv'].indexOf(ext) < 0) {
@@ -4908,13 +5217,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           ? XLSX.read(new TextDecoder('utf-8').decode(new Uint8Array(fr.result)), { type: 'string', cellDates: false })
           : XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false });
         var rep = parseWorkbook(wb, name);
-        rep.kind = 'monthly';
+        rep.kind = kind;
         if (!rep.sections.length) {
           APP.toast('표를 찾지 못했습니다. 열 이름이 있는 행을 확인해 주세요.');
         }
-        setReport(rep);
+        setReport(rep, kind);
         APP.toast(name + ' 변환 완료 · 표 ' + rep.sections.length + '개 · ' + U.fmtSize(file.size));
-        saveToDb(rep, name);
+        saveToDb(rep, name, kind);
       } catch (err) {
         APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
       }
@@ -4927,6 +5236,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
      F. 이벤트
      ========================================================= */
   window.mountReport = function () {
+    var kind = tabKind();
     var zone = el('rptZone');
     if (zone) {
       zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('drag'); });
@@ -4935,13 +5245,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         e.preventDefault();
         zone.classList.remove('drag');
         var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (f) readFile(f);
+        if (f) readFile(f, kind);
       });
     }
     var input = el('rptFile');
     if (input) {
       input.addEventListener('change', function () {
-        if (input.files && input.files[0]) readFile(input.files[0]);
+        if (input.files && input.files[0]) readFile(input.files[0], kind);
         input.value = '';
       });
     }
@@ -4966,10 +5276,17 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'rpt-clear') {
       var st = state();
       st.data = null; st.source = ''; st.fileName = ''; st.at = '';
+      APP.reportKindOfState = '';
+      APP.reportMonthBy[tabKind()] = '';
+      APP.reportMonth = '';
       APP.reportRawOpen = false;
       APP.reportExtraOpen = false;
       APP.render();
       APP.toast('화면에서 지웠습니다. (DB에 저장된 보고서는 남아 있습니다)');
+      return;
+    }
+    if (action === 'rpt-month-pick') {
+      APP.reportPickMonth(tabKind(), t.getAttribute('data-month'));
       return;
     }
     if (action === 'rpt-pick') {
@@ -4993,10 +5310,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 })();
 
 /* =========================================================
-   12) 보고서 — 외상매출·매입 / 매입할인 / 폐기·반품 엑셀
-   - 업로드한 엑셀의 첫 표를 자동으로 찾아 표·합계 타일로 보여 줍니다.
-   - 열 머리글이 달라도(거래처/매입처/품목/금액/합계/잔액/할인액 …)
-     첫 시트의 표를 기준으로 인식하고, 숫자 열은 자동으로 합계를 냅니다.
+   12) 보고서 — 외상매출 / 외상매입 / 매입할인 / 폐기·반품 엑셀
+   - 업로드한 엑셀의 첫 표를 자동으로 찾아, 서브 메뉴마다 정해진 열만 골라 보여 줍니다.
+     · 외상매출 : 거래처명 · 매출액 · 수금액 · 외상매출금 · 매출채권
+     · 외상매입 : 거래처명 · 매입액 · 출금액 · 외상매입금 · 매입채무
+     · 매입할인 : 일자 · 거래처 · 금액 · 메모
+     · 폐기·반품 : 일자 · 품목 · 수량 · 금액 · 사유 (수량은 '개'로 표기)
+   - 달별 저장본을 두고 < 2026년 11월 > 처럼 달을 바꿔 볼 수 있습니다.
    - 파싱한 결과는 monthly_reports(data.kind)에 저장해 다른 기기에서도 봅니다.
    ========================================================= */
 (function () {
@@ -5004,27 +5324,81 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var U = APP.util;
 
   var KINDS = {
-    ar: {
-      title: '외상매출·매입',
-      tag: '외상매출·외상매입',
-      hint: '거래처(매출처·매입처) · 일자 · 매출액/매입액 · 잔액(미수금) · 비고',
-      note: '스카이젯 거래처별 외상매출·외상매입 내역이나 거래처에서 받은 엑셀을 그대로 올리면 됩니다.',
-      keys: ['매출', '매입', '잔액', '미수', '합계', '금액']
+    salesAr: {
+      title: '외상매출',
+      tag: '외상매출 내역',
+      hint: '거래처명 · 매출액 · 수금액 · 외상매출금 · 매출채권',
+      note: '스카이젯 거래처별 외상매출 내역이나 거래처에서 받은 엑셀을 올리면 다섯 개 열만 골라 정리합니다.',
+      keys: ['매출', '수금', '채권', '잔액']
+    },
+    purchaseAp: {
+      title: '외상매입',
+      tag: '외상매입 내역',
+      hint: '거래처명 · 매입액 · 출금액 · 외상매입금 · 매입채무',
+      note: '스카이젯 거래처별 외상매입 내역이나 거래처에서 받은 엑셀을 올리면 다섯 개 열만 골라 정리합니다.',
+      keys: ['매입', '출금', '채무', '잔액']
     },
     discount: {
       title: '매입할인',
       tag: '매입할인 내역서',
-      hint: '매입처 · 일자 · 품목 · 매입액 · 할인액 · 합계 · 사유',
-      note: '제약사·도매에서 받은 매입할인 내역서를 올리면 할인액과 거래처별 합계를 정리합니다.',
-      keys: ['할인', '합계', '금액', '매입']
+      hint: '일자 · 거래처 · 금액 · 메모',
+      note: '제약사·도매에서 받은 매입할인 내역서를 올리면 일자·거래처·금액·메모 네 개 열만 남겨 정리합니다.',
+      keys: ['할인', '금액']
     },
     disposal: {
       title: '폐기·반품',
       tag: '폐기·반품 내역',
-      hint: '일자 · 거래처(매입처) · 품목 · 수량 · 금액 · 사유(폐기/반품)',
-      note: '폐기·반품 내역서를 올리면 수량과 금액 합계, 건수를 한눈에 보여 줍니다.',
-      keys: ['수량', '금액', '합계', '폐기', '반품']
+      hint: '일자 · 품목 · 수량 · 금액 · 사유',
+      note: '폐기·반품 내역서를 올리면 일자·품목·수량·금액·사유만 남기고, 수량 합계와 그 달·그해 금액 합계를 보여 줍니다.',
+      keys: ['수량', '금액']
     }
+  };
+
+  /* 서브 메뉴마다 보여 줄 열 — 구체적인 열부터 잡습니다 */
+  var FIELDS = {
+    salesAr: [
+      { key: 'arSales', label: '외상매출금', re: /외상매출금|외상매출/, num: true },
+      { key: 'receivable', label: '매출채권', re: /매출채권|채권잔액|미수금|미수|잔액/, num: true },
+      { key: 'collected', label: '수금액', re: /수금액|수금|회수|입금액|입금/, num: true },
+      { key: 'sales', label: '매출액', re: /매출액|매출|판매액|실적|합계금액/, num: true, prefer: /매출액|매출/ },
+      { key: 'vendor', label: '거래처명', re: /거래처명|거래처|매출처|업체|상호|병원|약국|고객|제약사|도매/ }
+    ],
+    purchaseAp: [
+      { key: 'apPurchase', label: '외상매입금', re: /외상매입금|외상매입/, num: true },
+      { key: 'payable', label: '매입채무', re: /매입채무|채무잔액|미지급|잔액/, num: true },
+      { key: 'paid', label: '출금액', re: /출금액|출금|지급액|지급|결제액/, num: true },
+      { key: 'purchase', label: '매입액', re: /매입액|매입|구입액|합계금액/, num: true, prefer: /매입액|매입/ },
+      { key: 'vendor', label: '거래처명', re: /거래처명|거래처|매입처|업체|상호|제약사|도매|병원|약국/ }
+    ],
+    discount: [
+      { key: 'date', label: '일자', re: /일자|날짜|거래일|등록일|승인일/ },
+      { key: 'vendor', label: '거래처', re: /거래처|매입처|업체|상호|실납처|제약사/ },
+      { key: 'amount', label: '금액', re: /할인액|할인|금액|합계|차액/, num: true, prefer: /할인액|할인/ },
+      { key: 'memo', label: '메모', re: /비고|메모|적요|사유|참고/ }
+    ],
+    disposal: [
+      { key: 'date', label: '일자', re: /일자|날짜|거래일|처리일|등록일/ },
+      { key: 'item', label: '품목', re: /품목명|품목|품명|제품명|제품|상품명|상품/ },
+      { key: 'qty', label: '수량', re: /수량/, num: true },
+      { key: 'amount', label: '금액', re: /금액|합계|매입액|원가액|원가/, num: true, prefer: /금액/ },
+      { key: 'memo', label: '사유', re: /사유|비고|메모|적요|구분|폐기|반품/ }
+    ]
+  };
+
+  /* 서브 메뉴마다 쓰지 않는 열 — 순번·코드·등록자·수정자 같은 열은 표에서 뺍니다 */
+  var DROP = {
+    salesAr: /^(순번|번호|no|코드|등록자|수정자|행)$/i,
+    purchaseAp: /^(순번|번호|no|코드|등록자|수정자|행)$/i,
+    discount: /^(순번|번호|no|코드|실납처|전문일반|전문|일반|카드사명|카드사|카드종류|등록일자|등록자|수정일자|수정자|행)$/i,
+    disposal: /^(순번|번호|no|행|거래처|거래처명|매입처|업체|등록자|수정자)$/i
+  };
+
+  /* 화면에 보여 줄 열 순서 — 찾는 순서(FIELDS)와 별개로 정해진 순서로 보여 줍니다 */
+  var ORDER = {
+    salesAr: ['vendor', 'sales', 'collected', 'arSales', 'receivable'],
+    purchaseAp: ['vendor', 'purchase', 'paid', 'apPurchase', 'payable'],
+    discount: ['date', 'vendor', 'amount', 'memo'],
+    disposal: ['date', 'item', 'qty', 'amount', 'memo']
   };
 
   /* ---------------- 값 유틸 ---------------- */
@@ -5034,7 +5408,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (v == null || v === '') return null;
     if (typeof v === 'number') return isFinite(v) ? v : null;
     if (v instanceof Date) return null;
-    var s = String(v).replace(/[,\s원₩]/g, '');
+    var raw = String(v);
+    /* 날짜(2026-11-01 · 2026.11)는 금액이 아닙니다 */
+    if (/^\s*\d{4}\s*[-.\/년]\s*\d{1,2}/.test(raw)) return null;
+    var s = raw.replace(/[,\s원₩]/g, '').replace(/(개|EA|ea|박스|병|포|매|정|%)$/, '');
     if (!s) return null;
     var neg = /^\(.*\)$/.test(s) || s.charAt(0) === '-';
     s = s.replace(/[()\-]/g, '');
@@ -5044,9 +5421,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return neg ? -n : n;
   }
 
-  var HEAD_RE = /(일자|날짜|거래일|거래처|매입처|매출처|업체|상호|병원|약국|품목|품명|제품|규격|수량|단가|금액|합계|잔액|할인|세액|공급가|부가세|비고|적요|전표|번호|코드|창고|반품|폐기|사유|담당|분류|구분|차변|대변|월)/;
-  var VENDOR_RE = /(거래처|매입처|매출처|업체|상호|병원|약국|고객)/;
-  var DATE_RE = /(일자|날짜|거래일)/;
+  var HEAD_RE = /(일자|날짜|거래일|거래처|매입처|매출처|업체|상호|병원|약국|품목|품명|제품|규격|수량|단가|금액|합계|잔액|할인|세액|공급가|부가세|비고|적요|전표|번호|코드|창고|반품|폐기|사유|담당|분류|구분|차변|대변|월|채권|채무)/;
+  var VENDOR_RE = /(거래처|매입처|매출처|업체|상호|병원|약국|고객|실납처)/;
+  var DATE_RE = /(일자|날짜|거래일|처리일|등록일|승인일)/;
   var TOTAL_RE = /^\[?(합\s*계|총\s*계|소\s*계|계)\]?$/;
 
   /* ---------------- 표 찾기 ---------------- */
@@ -5140,22 +5517,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
     }
 
-    /* 합계 타일 — 금액·할인·수량 등 우선순위 열 */
-    var sums = [];
-    KINDS[kind].keys.forEach(function (k) {
-      cols.forEach(function (col) {
-        if (sums.length >= 3 || !col.num) return;
-        if (sums.some(function (s) { return s.col === col.i; })) return;
-        if (norm(col.label).indexOf(k) >= 0) sums.push({ col: col.i, label: col.label, value: col.sum });
-      });
-    });
-    if (!sums.length) {
-      cols.forEach(function (col) {
-        if (sums.length >= 3 || !col.num) return;
-        sums.push({ col: col.i, label: col.label, value: col.sum });
-      });
-    }
-
     /* 저장·표시용 값으로 정리 (날짜 일련번호 → YYYY-MM-DD) */
     var outRows = rows.map(function (r) {
       return r.map(function (v, i) {
@@ -5173,9 +5534,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       size: size || 0,
       sheet: pick.sheet,
       at: U.nowHM(),
-      cols: cols.map(function (col) { return { label: col.label, num: !!col.num }; }),
+      cols: cols.map(function (col) { return { label: col.label, num: !!col.num, date: !!col.date }; }),
       rows: outRows,
-      sums: sums,
       vendors: vendors,
       rowCount: outRows.length,
       fileTotal: fileTotal ? fileTotal.map(function (v) { return typeof v === 'number' ? v : txt(v); }) : null,
@@ -5183,7 +5543,100 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     };
   }
 
-  /* ---------------- 월 추정 ---------------- */
+  /* ---------------- 정해진 열만 골라내기 ---------------- */
+  function pickField(cols, spec, used) {
+    var cands = [];
+    (cols || []).forEach(function (c) {
+      if (used[c.i]) return;
+      var t = norm(c && c.label);
+      if (!t || !spec.re.test(t)) return;
+      if (spec.num && !c.num) return;        /* 숫자 열만 */
+      if (!spec.num && c.num) return;        /* 글자 열만 */
+      cands.push({ i: c.i, t: t });
+    });
+    if (!cands.length) return -1;
+    if (spec.prefer) {
+      for (var k = 0; k < cands.length; k++) if (spec.prefer.test(cands[k].t)) return cands[k].i;
+    }
+    var want = norm(spec.label);
+    for (var j = 0; j < cands.length; j++) if (cands[j].t === want) return cands[j].i;
+    return cands[0].i;
+  }
+
+  function dateOf(v) {
+    if (typeof v === 'number' && isFinite(v) && v > 20000 && v < 80000) return serialDate(v);
+    var s = txt(v);
+    var m = s.match(/(\d{4})[-.\/년]\s*(\d{1,2})[-.\/월]\s*(\d{1,2})/);
+    if (m) return m[1] + '-' + (Number(m[2]) < 10 ? '0' + Number(m[2]) : Number(m[2])) + '-' + (Number(m[3]) < 10 ? '0' + Number(m[3]) : Number(m[3]));
+    m = s.match(/^(\d{4})[-.\/년]\s*(\d{1,2})\s*월?$/);
+    if (m) return m[1] + '-' + (Number(m[2]) < 10 ? '0' + Number(m[2]) : Number(m[2]));
+    return '';
+  }
+
+  /* 업로드한 표 → 서브 메뉴 열 5개(또는 4개)로 정리 */
+  function normalize(st, kind) {
+    var specs = FIELDS[kind] || [];
+    var dropRe = DROP[kind] || /^$/;
+    var cols = [];
+    ((st && st.cols) || []).forEach(function (c, i) {
+      var t = norm(c && c.label);
+      if (t && dropRe.test(t)) return;       /* 불필요한 열(순번·코드·등록자 등)은 뺍니다 */
+      cols.push({ i: i, label: c.label, num: !!c.num });
+    });
+    var used = {}, map = {};
+    specs.forEach(function (spec) {
+      var i = pickField(cols, spec, used);
+      map[spec.key] = i;
+      if (i >= 0) used[i] = 1;
+    });
+    /* 보여 줄 순서로 정리 */
+    var byKey = {};
+    specs.forEach(function (sp) { byKey[sp.key] = sp; });
+    var ordered = (ORDER[kind] || []).map(function (k) { return byKey[k]; }).filter(function (x) { return !!x; });
+    if (ordered.length !== specs.length) {
+      specs.forEach(function (sp) { if (ordered.indexOf(sp) < 0) ordered.push(sp); });
+    }
+    specs = ordered;
+    var rows = [];
+    ((st && st.rows) || []).forEach(function (r) {
+      var out = {}, has = false;
+      specs.forEach(function (spec) {
+        var v = map[spec.key] >= 0 ? r[map[spec.key]] : '';
+        if (v == null) v = '';
+        if (spec.num) {
+          var n = toNum(v);
+          v = n == null ? '' : n;
+        } else {
+          v = txt(v);
+        }
+        if (v !== '') has = true;
+        out[spec.key] = v;
+      });
+      if (!has) return;
+      var firstTxt = txt(map.vendor >= 0 ? r[map.vendor] : (r && r[0]));
+      if (TOTAL_RE.test(norm(firstTxt))) return;   /* 합계 줄은 뺌 */
+      rows.push(out);
+    });
+    return { specs: specs, map: map, rows: rows };
+  }
+
+  function sumsOf(nm) {
+    var out = {};
+    nm.specs.forEach(function (spec) {
+      if (!spec.num) return;
+      var t = 0;
+      nm.rows.forEach(function (r) { t += Number(r[spec.key]) || 0; });
+      out[spec.key] = t;
+    });
+    return out;
+  }
+
+  /* ---------------- 월 ---------------- */
+  function monthLabel(k) {
+    var p = String(k || '').split('-');
+    if (p.length < 2 || !p[0] || !p[1]) return String(k || '');
+    return Number(p[0]) + '년 ' + Number(p[1]) + '월';
+  }
   function monthFrom(name) {
     var m = String(name || '').match(/(20\d{2})[.\-년\s]*(\d{1,2})\s*월?/);
     if (m && Number(m[2]) >= 1 && Number(m[2]) <= 12) {
@@ -5191,8 +5644,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     return '';
   }
+  /* 표 안의 일자 열에서 그 달을 찾습니다 */
+  function monthFromRows(st, kind) {
+    var specs = FIELDS[kind] || [];
+    var cols = ((st && st.cols) || []).map(function (c, i) { return { i: i, label: c.label, num: !!c.num }; });
+    var used = {}, dcol = -1;
+    specs.forEach(function (spec) {
+      var i = pickField(cols, spec, used);
+      if (i >= 0) used[i] = 1;
+      if (spec.key === 'date') dcol = i;
+    });
+    if (dcol < 0) return '';
+    for (var r = 0; r < (st.rows || []).length; r++) {
+      var d = dateOf(st.rows[r][dcol]);
+      if (d && d.length >= 7) return d.slice(0, 7);
+    }
+    return '';
+  }
 
-  /* ---------------- 화면 ---------------- */
+  /* ---------------- 화면 조각 ---------------- */
   function dropZone(kind, compact) {
     return '<label class="drop-zone ' + (compact ? 'compact' : '') + '" id="bookZone_' + kind + '">' +
       '<input type="file" id="bookFile_' + kind + '" accept=".xlsx,.xls,.csv">' +
@@ -5201,69 +5671,134 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span>클릭해서 파일 선택 · 여기로 끌어다 놓기 · .xls / .xlsx / .csv</span></span></label>';
   }
 
-  function tableHtml(st) {
-    var show = Math.min(st.rows.length, 300);
+  /* 달 전환 — 그 서브 메뉴에 저장된 달만 */
+  function bookMonthBar(kind) {
+    var keys = APP.bookMonthList(kind);
+    if (!keys.length) return '';
+    var cur = APP.bookMonth[kind] || keys[keys.length - 1];
+    var i = keys.indexOf(cur);
+    if (i < 0) i = keys.length - 1;
+    var html = '<div class="rpt-month">';
+    html += '<button type="button" class="rm-btn" data-action="book-month-prev" data-kind="' + kind + '" aria-label="이전 달"' + (i <= 0 ? ' disabled' : '') + '>‹</button>';
+    html += '<span class="rm-lab">' + U.esc(monthLabel(cur)) + '</span>';
+    html += '<button type="button" class="rm-btn" data-action="book-month-next" data-kind="' + kind + '" aria-label="다음 달"' + (i >= keys.length - 1 ? ' disabled' : '') + '>›</button>';
+    html += '</div>';
+    if (keys.length > 1) {
+      html += '<div class="rpt-month-list">';
+      keys.slice().reverse().forEach(function (k) {
+        html += '<button type="button" class="chip ' + (k === cur ? 'on' : '') + '" data-action="book-month-pick" data-kind="' + kind + '" data-month="' + U.esc(k) + '">' + U.esc(monthLabel(k)) + '</button>';
+      });
+      html += '</div>';
+    }
+    return html;
+  }
+
+  function tableHtml(nm) {
+    var show = Math.min(nm.rows.length, 300);
     var html = '<div class="tbl-wrap"><table class="rpt-tbl book-tbl"><thead><tr>';
-    st.cols.forEach(function (c, i) {
-      html += '<th class="' + (c.num ? 'num' : '') + '">' + U.esc(c.label || ('열 ' + (i + 1))) + '</th>';
+    nm.specs.forEach(function (s) {
+      html += '<th class="' + (s.num ? 'num' : '') + '">' + U.esc(s.label) + '</th>';
     });
     html += '</tr></thead><tbody>';
     for (var r = 0; r < show; r++) {
-      var row = st.rows[r] || [];
+      var row = nm.rows[r] || {};
       html += '<tr>';
-      st.cols.forEach(function (c, i) {
-        var v = row[i];
+      nm.specs.forEach(function (s) {
+        var v = row[s.key];
         if (v === '' || v == null) { html += '<td class="empty">—</td>'; return; }
-        if (typeof v === 'number') html += '<td class="num">' + U.num(v) + '</td>';
-        else html += '<td class="' + (c.num ? 'num' : '') + '">' + U.esc(v) + '</td>';
+        if (s.num) html += '<td class="num">' + U.num(v) + (s.key === 'qty' ? '개' : '') + '</td>';
+        else html += '<td>' + U.esc(v) + '</td>';
       });
       html += '</tr>';
     }
     html += '</tbody>';
-    if (st.sums && st.sums.length) {
-      html += '<tfoot><tr>';
-      st.cols.forEach(function (c, i) {
-        var s = null;
-        st.sums.forEach(function (x) { if (x.col === i) s = x; });
-        if (i === 0) html += '<td>합계</td>';
-        else if (s) html += '<td class="num">' + U.num(s.value) + '</td>';
-        else html += '<td></td>';
-      });
-      html += '</tr></tfoot>';
-    }
-    html += '</table></div>';
-    if (st.rows.length > 300) {
-      html += '<div class="rpt-more">표는 앞 300행만 보여 줍니다. 전체 ' + U.num(st.rows.length) + '행은 저장본에 들어 있습니다.</div>';
+    var sums = sumsOf(nm);
+    html += '<tfoot><tr>';
+    nm.specs.forEach(function (s, i) {
+      if (i === 0) html += '<td>합계</td>';
+      else if (s.num) html += '<td class="num">' + U.num(sums[s.key] || 0) + (s.key === 'qty' ? '개' : '') + '</td>';
+      else html += '<td></td>';
+    });
+    html += '</tr></tfoot></table></div>';
+    if (nm.rows.length > 300) {
+      html += '<div class="rpt-more">표는 앞 300행만 보여 줍니다. 전체 ' + U.num(nm.rows.length) + '행은 저장본에 들어 있습니다.</div>';
     }
     return html;
   }
 
-  function tilesHtml(st) {
+  function tile(lab, val, sub) {
+    return '<div class="tile"><span class="lab">' + lab + '</span><b>' + val + '</b><span class="dlt">' + sub + '</span></div>';
+  }
+
+  /* 폐기·반품 — 수량합계 / 그 달 합계 / 그해 합계 */
+  function disposalRollup(selMonth) {
+    var kind = 'disposal';
+    var out = { qty: 0, month: 0, year: 0, monthKey: selMonth || '', yearKey: String(selMonth || '').slice(0, 4) };
+    if (!out.yearKey) out.yearKey = String(new Date().getFullYear());
+    var store = APP.bookMonths[kind] || {};
+    Object.keys(store).forEach(function (mk) {
+      var rec = store[mk];
+      if (!rec || !rec.data) return;
+      var nm = normalize(rec.data, kind);
+      nm.rows.forEach(function (r) {
+        var d = dateOf(r.date);
+        var rowMonth = d && d.length >= 7 ? d.slice(0, 7) : mk;
+        var rowYear = rowMonth.slice(0, 4);
+        if (rowYear !== out.yearKey) return;
+        var amt = Number(r.amount) || 0;
+        out.year += amt;
+        if (rowMonth === out.monthKey) {
+          out.month += amt;
+          out.qty += Number(r.qty) || 0;
+        }
+      });
+    });
+    return out;
+  }
+
+  function tilesHtml(kind, st, nm) {
+    var sums = sumsOf(nm);
     var html = '<div class="book-kpi" style="margin-top:10px">';
-    html += '<div class="tile"><span class="lab">행</span><b>' + U.num(st.rows.length) + '<small>건</small></b><span class="dlt">' + U.esc(st.sheet || '') + ' 시트</span></div>';
-    html += '<div class="tile"><span class="lab">거래처</span><b>' + U.num(st.vendors) + '<small>곳</small></b><span class="dlt">열 이름으로 자동 인식</span></div>';
-    (st.sums || []).forEach(function (s) {
-      html += '<div class="tile"><span class="lab">' + U.esc(s.label) + ' 합계</span><b>' + tileValue(s.label, s.value) + '</b><span class="dlt">자동 계산</span></div>';
+    if (kind === 'disposal') {
+      var roll = disposalRollup(APP.bookMonth[kind]);
+      html += tile('수량합계', U.num(roll.qty) + '개', monthLabel(APP.bookMonth[kind]) + ' 수량');
+      html += tile(monthLabel(APP.bookMonth[kind]) + ' 합계', U.man(roll.month) + '원', '이 달 폐기·반품 금액');
+      html += tile(roll.yearKey + '년 합계', U.man(roll.year) + '원', roll.yearKey + '년 전체');
+      html += '</div>';
+      return html;
+    }
+    if (kind === 'discount') {
+      var dates = [];
+      nm.rows.forEach(function (r) { var d = dateOf(r.date); if (d && dates.indexOf(d) < 0) dates.push(d); });
+      dates.sort();
+      html += tile('금액 합계', U.man(sums.amount || 0) + '원', nm.rows.length + '건');
+      html += tile('거래처', U.num(st.vendors || 0) + '곳', '열 이름으로 자동 인식');
+      if (dates.length) html += tile('기간', U.esc(dates[0] + ' ~ ' + dates[dates.length - 1]), dates.length + '일');
+      html += '</div>';
+      return html;
+    }
+    /* 외상매출 · 외상매입 */
+    var labels = { salesAr: ['매출액', '수금액', '외상매출금', '매출채권'], purchaseAp: ['매입액', '출금액', '외상매입금', '매입채무'] };
+    var keys = { salesAr: ['sales', 'collected', 'arSales', 'receivable'], purchaseAp: ['purchase', 'paid', 'apPurchase', 'payable'] };
+    labels[kind].forEach(function (lab, i) {
+      var k = keys[kind][i];
+      var has = nm.map[k] >= 0;
+      html += tile(lab + ' 합계', has ? U.man(sums[k] || 0) + '원' : '—', has ? '자동 계산' : '엑셀에 이 열이 없습니다');
     });
     html += '</div>';
     return html;
   }
-  /* 수량은 개수로, 금액은 만원 단위로 */
-  function tileValue(label, v) {
-    v = Number(v) || 0;
-    if (/수량|건수|개수|박스|병|포/.test(label)) return U.num(v) + '개';
-    if (Math.abs(v) < 10000) return U.num(v) + '원';
-    return U.man(v) + '원';
-  }
 
   function historyHtml(kind) {
-    var list = (APP.reportHistory || []).filter(function (h) { return h.kind === kind; }).slice(0, 5);
+    var list = (APP.reportHistory || []).filter(function (h) {
+      return h.kind === kind || (kind === 'salesAr' && h.kind === 'ar');
+    }).slice(0, 6);
     if (!list.length) return '';
     var html = '<div class="card" style="margin-top:12px">';
     html += '<div class="card-head"><h3>최근 저장</h3><span class="tag">' + list.length + '건</span></div>';
     html += '<div class="io-list" style="border-top:0;padding-top:0">';
     list.forEach(function (h) {
-      html += '<div class="io-row"><span class="io-name">' + U.esc(h.fileName) + '</span>';
+      html += '<div class="io-row"><span class="io-name">' + U.esc((h.month ? monthLabel(h.month) + ' · ' : '') + h.fileName) + '</span>';
       html += '<span class="io-time">' + U.esc(h.savedAt || '') + '</span>';
       html += '<button type="button" class="mini-link" data-action="book-load" data-kind="' + kind + '" data-id="' + U.esc(h.id) + '">불러오기</button></div>';
     });
@@ -5277,6 +5812,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var st = APP.reportBooks ? APP.reportBooks[kind] : null;
     var html = '';
 
+    html += bookMonthBar(kind);
+
     html += '<div class="card rpt-up">';
     html += '<div class="card-head"><h3>' + K.title + ' <span class="tag info">엑셀 자동 정리</span></h3>';
     html += '<span class="tag' + (st ? ' ok' : '') + '">' +
@@ -5285,14 +5822,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (st) {
       html += '<div class="rpt-file-row"><span class="fico" style="width:24px;height:24px;border-radius:8px">📄</span>';
       html += '<span class="rpt-file-name">' + U.esc(st.fileName) + '</span><span class="tag ok">읽기 완료</span></div>';
-      html += '<div class="rpt-file-meta">시트 ' + U.esc(st.sheet || '-') + ' · ' + st.rows.length + '행 · 열 ' + st.cols.length + '개 인식';
+      html += '<div class="rpt-file-meta">' + (st.month ? monthLabel(st.month) + ' · ' : '') + '시트 ' + U.esc(st.sheet || '-') + ' · ' + ((st.rows || []).length) + '행 · 열 ' + ((st.cols || []).length) + '개 인식';
       if (st.size) html += ' · ' + U.fmtSize(st.size);
       html += '</div>';
     }
 
     html += dropZone(kind, !!st);
     if (!st) {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">' + K.note + '<br><span style="font-size:11px;color:var(--ink3)">열 이름 예: ' + K.hint + '</span></p>';
+      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">' + K.note + '<br><span style="font-size:11px;color:var(--ink3)">표에 이 열이 있으면 자동으로 잡습니다: ' + K.hint + '</span></p>';
     }
     if (st) {
       html += '<div class="rpt-quick"><button type="button" class="btn line" data-action="book-clear" data-kind="' + kind + '">화면에서 지우기</button></div>';
@@ -5302,33 +5839,38 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     if (!st) return html + historyHtml(kind);
 
-    html += tilesHtml(st);
+    var nm = normalize(st, kind);
+    html += tilesHtml(kind, st, nm);
     html += '<div class="card" style="margin-top:12px">';
-    html += '<div class="card-head"><h3>' + K.title + ' 표</h3><span class="tag">' + st.rows.length + '행</span></div>';
-    html += tableHtml(st);
-    html += '<div class="card-foot"><span>머리글 줄을 자동으로 찾아 표로 만들고, 숫자 열은 합계를 계산했습니다. 합계 줄은 개별 건에서 뺐습니다.</span></div>';
+    html += '<div class="card-head"><h3>' + K.title + ' <span class="tag">' + nm.rows.length + '행</span></h3></div>';
+    html += tableHtml(nm);
+    html += '<div class="card-foot"><span>' + (kind === 'disposal'
+      ? '수량은 개수로, 금액은 원으로 표시합니다. 행·거래처 같은 불필요한 열은 뺐습니다.'
+      : (kind === 'discount'
+        ? '일자·거래처·금액·메모 네 열만 남겼습니다. 순번·코드·등록자 같은 열은 뺐습니다.'
+        : '정해진 다섯 개 열만 남겼습니다. 숫자 열은 합계를 계산했습니다.')) + '</span></div>';
     html += '</div>';
     html += historyHtml(kind);
     return html;
   };
 
   /* ---------------- 파일 읽기 · DB 저장 ---------------- */
-  function save(kind, st) {
+  function save(kind, st, mk) {
     if (!window.BLN || !APP.user) return;
     var payload = {
       kind: kind,
+      month: mk,
       fileName: st.fileName,
       sheet: st.sheet,
       at: st.at,
       cols: st.cols,
-      rows: st.rows.slice(0, 3000),
-      sums: st.sums,
+      rows: (st.rows || []).slice(0, 3000),
       vendors: st.vendors,
-      rowCount: st.rows.length,
-      truncated: st.rows.length > 3000
+      rowCount: (st.rows || []).length,
+      truncated: (st.rows || []).length > 3000
     };
     BLN.insert('monthly_reports', {
-      month: monthFrom(st.fileName) || APP.month,
+      month: mk,
       file_name: st.fileName || '보고서',
       data: payload,
       uploaded_by: U.userName()
@@ -5338,9 +5880,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return;
       }
       st.savedAt = U.nowHM() + ' 저장';
+      st.month = mk;
+      st.source = 'file';
+      var rec = { key: mk, month: mk, fileName: st.fileName, at: st.at, savedAt: st.savedAt, id: (r.row && r.row.id) || '', data: st };
+      if (APP.bookRemember) APP.bookRemember(kind, mk, rec);
       APP.reportHistory.unshift({
         id: (r.row && r.row.id) || '',
         kind: kind,
+        month: mk,
         fileName: st.fileName,
         at: st.at,
         savedAt: st.savedAt,
@@ -5380,10 +5927,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false });
         }
         var st = build(wb, name, kind, file.size);
-        APP.reportBooks[kind] = st;
+        /* 그 달 정하기 — 파일명 → 표의 일자 → 지금 보던 달 → 이번 달 */
+        var mk = monthFrom(name) || monthFromRows(st, kind) || APP.bookMonth[kind] || APP.month;
+        st.month = mk;
+        var nm = normalize(st, kind);
+        st.vendors = st.vendors || 0;
+        APP.bookRemember(kind, mk, { key: mk, month: mk, fileName: name, at: st.at, savedAt: '', id: '', data: st });
         APP.render();
-        APP.toast(name + ' · ' + st.rows.length + '행 · 거래처 ' + st.vendors + '곳 (브라우저에서 읽음)');
-        save(kind, st);
+        APP.toast(name + ' · ' + nm.rows.length + '행 (브라우저에서 읽음)');
+        save(kind, st, mk);
       } catch (err) {
         APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
       }
@@ -5414,6 +5966,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   };
 
+  function stepBookMonth(kind, dir) {
+    var keys = APP.bookMonthList(kind);
+    if (!keys.length) return;
+    var i = keys.indexOf(APP.bookMonth[kind]);
+    if (i < 0) i = keys.length - 1;
+    var next = i + dir;
+    if (next < 0 || next >= keys.length) return;
+    APP.bookSelectMonth(kind, keys[next]);
+    APP.render();
+    if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
     if (!t) return;
@@ -5421,8 +5985,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     if (action === 'report-tab') {
       var tab = t.getAttribute('data-tab');
-      if (['monthly', 'ar', 'discount', 'disposal'].indexOf(tab) < 0) return;
+      var okTab = ['perf', 'collect', 'salesAr', 'purchaseAp', 'discount', 'disposal'];
+      if (tab === 'monthly') tab = 'perf';
+      if (tab === 'ar') tab = 'salesAr';
+      if (okTab.indexOf(tab) < 0) return;
       APP.reportTab = tab;
+      APP.render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    if (action === 'book-month-prev' || action === 'book-month-next') {
+      stepBookMonth(t.getAttribute('data-kind') || APP.reportTab, action === 'book-month-prev' ? -1 : 1);
+      return;
+    }
+    if (action === 'book-month-pick') {
+      APP.bookSelectMonth(t.getAttribute('data-kind') || APP.reportTab, t.getAttribute('data-month'));
       APP.render();
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
@@ -5431,6 +6008,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var kind = t.getAttribute('data-kind');
       if (!APP.reportBooks[kind]) return;
       APP.reportBooks[kind] = null;
+      APP.bookMonth[kind] = '';
       APP.render();
       APP.toast('화면에서 지웠습니다. (DB에 저장된 보고서는 남아 있습니다)');
       return;
@@ -5442,20 +6020,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       (APP.reportHistory || []).forEach(function (h) { if (h.id === id) found = h; });
       if (!found || !found.data) { APP.toast('저장본을 불러오지 못했습니다.'); return; }
       var payload = found.data;
-      APP.reportBooks[k] = {
-        kind: k, fileName: payload.fileName || found.fileName, sheet: payload.sheet || '',
-        at: payload.at || '', cols: payload.cols || [], rows: payload.rows || [],
-        sums: payload.sums || [], vendors: payload.vendors || 0,
-        source: 'db', savedAt: found.savedAt || ''
+      var mk = payload.month || found.month || APP.bookMonth[k] || APP.month;
+      var rec = {
+        key: mk, month: mk,
+        fileName: payload.fileName || found.fileName, at: payload.at || '',
+        cols: payload.cols || [], rows: payload.rows || [],
+        vendors: payload.vendors || 0, source: 'db', savedAt: found.savedAt || ''
       };
+      if (APP.bookRemember) {
+        APP.bookRemember(k, mk, { key: mk, month: mk, fileName: rec.fileName, at: rec.at, savedAt: rec.savedAt, id: found.id, data: rec });
+      }
       APP.render();
       APP.toast(found.fileName + ' 저장본을 불러왔습니다.');
       return;
     }
   });
 
-  /* 테스트·재사용용 (엑셀 워크북 → 표) */
+  /* 테스트·재사용용 (엑셀 워크북 → 표 / 열 정리) */
   APP.reportBookParse = build;
+  APP.reportBookNormalize = normalize;
+  APP.reportBookFields = function (kind) { return FIELDS[kind] || []; };
 })();
 
 /* =========================================================
@@ -6013,7 +6597,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     renderChrome();
     if (v === 'report') {
       if (window.mountReport) window.mountReport();
-      if (APP.reportTab !== 'monthly' && window.mountReportBooks) window.mountReportBooks(APP.reportTab);
+      if (APP.reportTab !== 'perf' && APP.reportTab !== 'collect' && window.mountReportBooks) window.mountReportBooks(APP.reportTab);
     }
     if (v === 'approvals' && window.mountApprovalsXls) window.mountApprovalsXls();
   }
@@ -6202,13 +6786,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!amount) { toast('금액을 입력해 주세요.'); return; }
     if (!lock()) return;
     try {
-      var r = await BLN.editApproval(id, { round: round, vendor: vendor, amount: amount, reason: reason });
+      var r = await BLN.editApproval(id, { round: round, vendor: vendor, amount: amount, reason: reason, method: el('apPay') ? el('apPay').value : (ap.paymentMethod || '계좌이체') });
       if (!r.ok) { handleFail(r); return; }
       var row = r.row || {};
       ap.round = U.normRound(row.round || round);
       ap.vendor = row.vendor || vendor;
       ap.amount = Number(row.amount || amount);
       ap.reason = row.reason || reason || '내용 미입력';
+      ap.paymentMethod = row.payment_method || (el('apPay') ? el('apPay').value : ap.paymentMethod);
       ap.editedBy = row.edited_by || U.userName();
       ap.editedAt = U.hhmm(row.edited_at) || U.nowHM();
       closeModal();
@@ -6261,7 +6846,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!amount) { toast('금액을 입력해 주세요.'); return; }
     if (!lock()) return;
     try {
-      var r = await BLN.insert('approvals', {
+      var pay = el('apPay') ? el('apPay').value : '계좌이체';
+      var apRow = {
         round: el('apRound').value,
         type: '출금',
         requester_id: APP.user.id,
@@ -6269,40 +6855,57 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         vendor: vendor,
         amount: amount,
         reason: reason || '내용 미입력',
-        status: 'pending'
-      });
+        status: 'pending',
+        payment_method: pay
+      };
+      var r = await BLN.insert('approvals', apRow);
+      /* 결제수단 열(SQL)이 아직 없으면 — 계좌이체 건만 예전처럼 기록하고 안내합니다 */
+      if (!r.ok && /payment_method/i.test(String(r.msg || '') + String((r.raw && r.raw.message) || '')) && pay !== '카드결제') {
+        var apRow2 = {};
+        Object.keys(apRow).forEach(function (k) { if (k !== 'payment_method') apRow2[k] = apRow[k]; });
+        r = await BLN.insert('approvals', apRow2);
+      }
       if (!r.ok) { handleFail(r); return; }
       APP.approvals.unshift(APP.map.approval(r.row));
       APP.apFilter = 'pending';
       closeModal();
       render();
-      toast('출금 결재를 요청했습니다.');
+      toast('출금 결재를 요청했습니다.' + (pay === '카드결제' ? ' (카드결제)' : ''));
     } finally { unlock(); }
   }
 
-  /* 오늘 입금 기록 — 신규 / 수정 */
+  /* 입금 기록 — 신규 (입금일 지정 가능) */
   async function submitDeposit() {
     if (!U.canDeposit()) { toast('입금 기록은 팀장·대표만 할 수 있습니다.'); return; }
     var dv = (el('dpVendor').value || '').trim();
     var damt = Number(el('dpAmount').value) || 0;
     if (!dv) { toast('거래처명을 입력해 주세요.'); return; }
     if (!damt) { toast('입금액을 입력해 주세요.'); return; }
+    var dpDate = (el('dpDate') && el('dpDate').value) || APP.today;
     if (!lock()) return;
     try {
-      var r = await BLN.insert('deposits', {
+      var row = {
         vendor: dv,
         amount: damt,
         method: el('dpMethod').value,
         rx_month: el('dpMonth').value || APP.month,
         memo: (el('dpMemo').value || '').trim(),
+        deposit_date: dpDate,
         created_by_id: APP.user.id,
         created_by_name: U.userName()
-      });
+      };
+      var r = await BLN.insert('deposits', row);
+      /* 입금일 열(SQL)이 아직 없으면 — 오늘 입금만 예전처럼 기록하고 안내합니다 */
+      if (!r.ok && /deposit_date/i.test(String(r.msg || '') + String((r.raw && r.raw.message) || '')) && dpDate === APP.today) {
+        var row2 = {};
+        Object.keys(row).forEach(function (k) { if (k !== 'deposit_date') row2[k] = row[k]; });
+        r = await BLN.insert('deposits', row2);
+      }
       if (!r.ok) { handleFail(r); return; }
       APP.deposits.unshift(APP.map.deposit(r.row));
       closeModal();
       render();
-      toast(dv + ' ' + U.won(damt) + ' 입금을 기록했습니다.');
+      toast(dv + ' ' + U.won(damt) + ' 입금을 ' + (dpDate === APP.today ? '오늘' : dpDate) + ' 입금으로 기록했습니다.');
     } finally { unlock(); }
   }
 
@@ -6318,17 +6921,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!damt) { toast('입금액을 입력해 주세요.'); return; }
     if (!lock()) return;
     try {
+      var dpDate = (el('dpDate') && el('dpDate').value) || d.date || APP.today;
       var r = await BLN.editDeposit(id, {
         vendor: dv,
         amount: damt,
         method: el('dpMethod').value,
         rxMonth: el('dpMonth').value || APP.month,
-        memo: (el('dpMemo').value || '').trim()
+        memo: (el('dpMemo').value || '').trim(),
+        date: dpDate
       });
       if (!r.ok) { handleFail(r); return; }
       var m = APP.map.deposit(r.row || {});
       d.vendor = m.vendor; d.amount = m.amount; d.method = m.method;
-      d.rxMonth = m.rxMonth; d.memo = m.memo;
+      d.rxMonth = m.rxMonth; d.memo = m.memo; d.date = m.date || dpDate;
       closeModal();
       render();
       toast('입금 기록을 수정했습니다.');
@@ -6901,6 +7506,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     if (action === 'ap-filter') { APP.apFilter = ds.filter; render(); return; }
+    if (action === 'ap-date') { APP.apDate = ds.date || ''; render(); return; }
     if (action === 'out-daily-toggle') { APP.outDailyOpen = !APP.outDailyOpen; render(); return; }
     if (action === 'task-filter') { APP.taskFilter = ds.filter; render(); return; }
     if (action === 'perf-tab') { APP.perfTab = ds.tab; render(); return; }
@@ -6927,14 +7533,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'edit-approval') {
       var ea = null;
       for (var ai = 0; ai < APP.approvals.length; ai++) if (APP.approvals[ai].id === id) ea = APP.approvals[ai];
-      if (!ea || !U.canEditApproval(ea)) { toast('결재 전 요청만 수정할 수 있습니다.'); return; }
+      if (!ea || !U.canEditApproval(ea)) { toast('결재 전(대기) 요청만 수정할 수 있습니다.'); return; }
       openModal('approval', id);
       return;
     }
     if (action === 'delete-approval') {
       var da = null;
       for (var di = 0; di < APP.approvals.length; di++) if (APP.approvals[di].id === id) da = APP.approvals[di];
-      if (!da || !U.canEditApproval(da)) { toast('결재 전 요청만 삭제할 수 있습니다.'); return; }
+      if (!da || !U.canEditApproval(da)) { toast('결재 전(대기) 요청만 삭제할 수 있습니다.'); return; }
       openModal('ap-delete', id);
       return;
     }
@@ -7171,6 +7777,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   };
 
+  /* ---------------- 입력 변경 — 결재 일자 직접 선택 ---------------- */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'apDatePick') {
+      APP.apDate = String(t.value || '');
+      render();
+    }
+  });
+
   /* ---------------- 화면 모드 ---------------- */
   function setMode(mode) {
     if (!APP.roles[mode]) return;
@@ -7181,6 +7797,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (APP.mode === mode) { toast('이미 ' + APP.roles[mode].label + ' 화면입니다.'); return; }
     APP.mode = mode;
     APP.apFilter = 'all';
+    APP.apDate = '';
     APP.taskFilter = 'all';
     APP.perfTab = 'list';
     closeModal();
