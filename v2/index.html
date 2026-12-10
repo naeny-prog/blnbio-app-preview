@@ -2252,6 +2252,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (canReview()) return true;
     return l.name === userName();
   }
+  /* 연차 신청 삭제 — 대표는 승인·반려된 건도 삭제, 그 밖에는 승인 전(대기) 건만 */
+  function canDeleteLeave(l) {
+    if (!l) return false;
+    if (isCeo()) return true;
+    return canEditLeave(l);
+  }
   function perfStatusLabel(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).label; }
   function perfStatusClass(s) { return (PERF_STATUS[s] || PERF_STATUS.approved).cls; }
   function isPerfPending(r) { return r.status === 'pending_manager' || r.status === 'pending_ceo'; }
@@ -2714,6 +2720,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     todayDeposits: todayDeposits, todayApprovals: todayApprovals, isToday: isToday,
     canEditDeposit: canEditDeposit, canEditTask: canEditTask, canEditPerf: canEditPerf,
     leaveOnToday: leaveOnToday, leaveTag: leaveTag, punchBoard: punchBoard, canEditLeave: canEditLeave,
+    canDeleteLeave: canDeleteLeave,
     dueLabel: dueLabel, dueClass: dueClass, isLate: isLate, visibleTasks: visibleTasks,
     perfRows: perfList, perfList: perfList, perfPending: perfPending, perfApproved: perfApproved,
     perfSum: perfSum, perfPendingStats: perfPendingStats, perfMyPending: perfMyPending,
@@ -3952,6 +3959,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     /* 신청 내역 */
     html += '<div class="card">';
     html += '<div class="card-head"><h3>연차 신청 내역</h3><span class="tag ' + (pending.length ? 'warn' : 'ok') + '">대기 ' + pending.length + '건</span></div>';
+    if (U.isCeo()) {
+      html += '<div class="notice" style="margin:0 0 8px">대표는 승인·반려된 연차 신청도 <b>삭제</b>할 수 있습니다. 삭제하면 그 직원의 사용 일수에서 빠져 잔여 연차가 다시 늘어납니다.</div>';
+    }
     if (!mineList.length) {
       html += '<div style="text-align:center;padding:22px 8px;font-size:12px;font-weight:700;color:var(--ink3)">신청 내역이 없습니다.</div>';
     }
@@ -3962,14 +3972,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<div class="lmeta">' + l.type + ' · ' + l.from + ' ~ ' + l.to + ' · ' + l.days + '일</div>';
       html += '<div class="lwhy">' + U.esc(l.reason || '') + '</div>';
       html += '</div>';
-      if (l.status === '대기' && U.canEditLeave(l)) {
+      if ((l.status === '대기' && U.canEditLeave(l)) || U.canDeleteLeave(l)) {
         html += '<div class="leave-act">';
-        if (U.canReview()) {
+        if (l.status === '대기' && U.canReview()) {
           html += '<button type="button" class="btn ok" data-action="leave-decide" data-id="' + l.id + '" data-status="승인">승인</button>';
           html += '<button type="button" class="btn danger" data-action="leave-decide" data-id="' + l.id + '" data-status="반려">반려</button>';
         }
-        html += '<button type="button" class="btn ghost" data-action="edit-leave" data-id="' + l.id + '">수정</button>';
-        html += '<button type="button" class="btn ghost" data-action="delete-leave" data-id="' + l.id + '">삭제</button>';
+        if (l.status === '대기' && U.canEditLeave(l)) {
+          html += '<button type="button" class="btn ghost" data-action="edit-leave" data-id="' + l.id + '">수정</button>';
+        }
+        if (U.canDeleteLeave(l)) {
+          html += '<button type="button" class="btn ghost" data-action="delete-leave" data-id="' + l.id + '">삭제</button>';
+        }
         html += '</div>';
       }
       html += '</div>';
@@ -4105,7 +4119,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<p class="notice" style="margin:0">이미 처리되었거나 찾을 수 없는 신청입니다.</p>';
       html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">닫기</button></div>';
     } else {
-      html += '<p class="notice" style="margin:0">이 신청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 승인·반려 전(<b>대기</b>) 신청만 삭제할 수 있습니다.</p>';
+      var done = lv.status === '승인' || lv.status === '반려';
+      html += '<p class="notice" style="margin:0">' + (done
+        ? '이 신청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 대표는 <b>' + lv.status + '</b>된 신청도 삭제할 수 있으며, 승인된 연차를 삭제하면 <b>' + U.esc(lv.name) + ' 님의 사용 일수에서 빠져 잔여 연차가 ' + (Number(lv.days) || 0) + '일 늘어납니다.'
+        : '이 신청을 삭제하면 목록에서 사라지고 다시 되살릴 수 없습니다. 승인·반려 전(<b>대기</b>) 신청만 삭제할 수 있습니다.') + '</p>';
       html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
       html += '<button type="button" class="btn danger" data-action="submit-leave-delete" data-id="' + lv.id + '">삭제</button></div>';
     }
@@ -7507,20 +7524,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } finally { unlock(); }
   }
 
-  /* 연차 신청 삭제 — 승인 전(대기) 건만, 신청자 본인 또는 팀장·대표 */
+  /* 연차 신청 삭제 — 대표는 승인·반려된 건도, 그 밖에는 승인 전(대기) 건만 */
   async function removeLeave(id) {
     var lv = findLeaveRow(id);
     if (!lv) { closeModal(); return; }
-    if (!U.canEditLeave(lv)) { toast('승인 전 신청만 삭제할 수 있습니다.'); return; }
+    if (!U.canDeleteLeave(lv)) { toast('연차 신청 삭제는 대표 또는 승인 전(대기) 건만 할 수 있습니다.'); return; }
     if (!lock()) return;
     try {
+      var wasUsed = lv.status === '승인';
       var r = await BLN.deleteLeave(id);
       if (!r.ok) { handleFail(r); return; }
       var i = APP.leaves.indexOf(lv);
       if (i >= 0) APP.leaves.splice(i, 1);
       closeModal();
       render();
-      toast('연차 신청을 삭제했습니다.');
+      toast(wasUsed
+        ? '연차 신청을 삭제했습니다. 사용 일수에서 빠져 잔여 연차가 ' + (Number(lv.days) || 0) + '일 늘었습니다.'
+        : '연차 신청을 삭제했습니다.');
     } finally { unlock(); }
   }
 
@@ -7671,7 +7691,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (action === 'delete-leave') {
       var dlv = findLeaveRow(id);
-      if (!dlv || !U.canEditLeave(dlv)) { toast('승인 전 신청만 삭제할 수 있습니다.'); return; }
+      if (!dlv || !U.canDeleteLeave(dlv)) { toast('연차 신청 삭제는 대표 또는 승인 전(대기) 건만 할 수 있습니다.'); return; }
       openModal('leave-delete', id);
       return;
     }
