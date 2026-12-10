@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210d">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210d">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210d">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210d">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210f">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210f">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210f">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210f">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -1068,6 +1068,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 
 /* ---------- 결재: 결제수단(카드) 배지 ---------- */
 .pill.card{background:#FFF4E2;color:#9A5B00;border:1px solid #F3DCB4}
+.pill.pdate{background:#EAF3FF;color:#1B5CA8;border:1px solid #CFE2F7}
 
 /* ---------- 결재: 일자별 보기 ---------- */
 .ap-date{margin-top:10px}
@@ -1374,6 +1375,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (/deposit_date/i.test(m)) {
       return '입금일 저장 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
+    if (/payment_date/i.test(m)) {
+      return '출금일 저장 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
     if (/payment_method/i.test(m)) {
       return '카드결제 표시 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
     }
@@ -1566,7 +1570,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       p_vendor: p.vendor,
       p_amount: p.amount,
       p_reason: p.reason || null,
-      p_method: p.method || null
+      p_method: p.method || null,
+      p_date: p.date || null          /* 출금일 — 비우면 기존 값 유지 */
     });
   }
   /* 결재 전(pending) 요청 삭제 — 요청한 본인 또는 팀장·대표 (대표는 승인·보류 건도) */
@@ -1953,7 +1958,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* ---------- 데이터 (DB에서 채웁니다) ---------- */
-  var APPROVALS = [];   /* { id, round, type, requester, vendor, amount, reason, status, by, at, note, src } */
+  var APPROVALS = [];   /* { id, round, type, requester, vendor, amount, reason, status, by, at, note, src, payDate } */
   var DEPOSITS = [];    /* { id, vendor, amount, method, rxMonth, memo, at, by } */
   var TASKS = [];       /* { id, kind, title, desc, assignee, assigneeRole, assigner, due, priority, status, timeline[] } */
   var LEAVES = [];      /* { id, name, role, type, from, to, startDate, endDate, days, reason, status, by, at } */
@@ -2094,7 +2099,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var k = new Date(d.getTime() + 9 * 3600 * 1000);
     return k.getUTCFullYear() + '-' + pad(k.getUTCMonth() + 1) + '-' + pad(k.getUTCDate());
   }
-  /* 오늘 출금 — 승인분은 승인 시각, 대기·보류분은 요청 시각 기준 */
+  /* 출금일(payment_date)이 적힌 건은 그 날짜 기준, 없으면 승인분은 승인 시각 · 대기·보류분은 요청 시각 기준 */
+  function outDateOf(a, done) {
+    if (!a) return '';
+    if (a.payDate) return a.payDate;
+    return seoulDate(done ? (a.approvedAt || a.createdAt) : a.createdAt);
+  }
   function todayOutStats() {
     var s = {
       approvedAmount: 0, approvedCount: 0,
@@ -2103,11 +2113,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       totalAmount: 0, totalCount: 0
     };
     APPROVALS.forEach(function (a) {
-      if (a.status === 'approved' && isToday(a.approvedAt || a.createdAt)) {
+      if (a.status === 'approved' && outDateOf(a, true) === APP.today) {
         s.approvedCount++; s.approvedAmount += a.amount;
-      } else if (a.status === 'pending' && isToday(a.createdAt)) {
+      } else if (a.status === 'pending' && outDateOf(a, false) === APP.today) {
         s.pendingCount++; s.pendingAmount += a.amount;
-      } else if (a.status === 'held' && isToday(a.createdAt)) {
+      } else if (a.status === 'held' && outDateOf(a, false) === APP.today) {
         s.heldCount++; s.heldAmount += a.amount;
       }
     });
@@ -2115,12 +2125,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     s.totalAmount = s.approvedAmount + s.pendingAmount;
     return s;
   }
-  /* 날짜별 출금 승인 합계 — 승인 완료 건을 승인 시각 날짜(Asia/Seoul)로 묶어 최신 날짜부터 */
+  /* 날짜별 출금 승인 합계 — 승인 완료 건을 출금일(없으면 승인 시각 날짜, Asia/Seoul)로 묶어 최신 날짜부터 */
   function dailyApprovedOutStats() {
     var byDate = {}, list = [];
     APPROVALS.forEach(function (a) {
       if (a.status !== 'approved') return;
-      var k = seoulDate(a.approvedAt || a.createdAt);
+      var k = a.payDate || seoulDate(a.approvedAt || a.createdAt);
       if (!k) return;
       if (!byDate[k]) { byDate[k] = { date: k, count: 0, amount: 0 }; list.push(byDate[k]); }
       byDate[k].count++;
@@ -2138,6 +2148,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     return s;
   }
+  /* 날짜 표시 — '2026-12-11' → '12/11 (금)' */
+  function dateLabel(k) {
+    var m = String(k || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return String(k || '');
+    var w = ['일', '월', '화', '수', '목', '금', '토'];
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Number(m[2]) + '/' + Number(m[3]) + ' (' + w[d.getDay()] + ')';
+  }
   function isTodayDeposit(d) {
     if (!d) return false;
     if (d.date) return d.date === APP.today;
@@ -2146,14 +2164,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function todayDeposits() {
     return DEPOSITS.filter(isTodayDeposit);
   }
+  /* 오늘 출금 내역 — 출금일(없으면 요청일)이 오늘인 건 */
   function todayApprovals() {
-    return APPROVALS.filter(function (a) { return isToday(a.createdAt); });
+    return APPROVALS.filter(function (a) { return outDateOf(a, a.status === 'approved') === APP.today; });
   }
   /* 결재 일자별 묶음 — 승인·보류는 처리일, 대기는 요청일 (Asia/Seoul) */
   function approvalDates() {
     var map = {}, list = [];
     APPROVALS.forEach(function (a) {
-      var k = a.date || seoulDate(a.approvedAt || a.createdAt);
+      var k = a.payDate || a.date || seoulDate(a.approvedAt || a.createdAt);
       if (!k) return;
       if (!map[k]) { map[k] = { date: k, count: 0, amount: 0, pending: 0, approved: 0, held: 0 }; list.push(map[k]); }
       var r = map[k];
@@ -2323,7 +2342,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       paymentMethod: r.payment_method || '계좌이체',     /* 계좌이체 / 카드결제 */
       by: r.approved_by || '', byRole: r.approved_role || '',
       approvedAt: done,
-      date: seoulDate(done || created),        /* 일자별 보기 기준일 */
+      payDate: r.payment_date || '',           /* 출금일 — 퇴근 후 송금 등 입금할 날짜를 직접 적은 경우 */
+      date: r.payment_date || seoulDate(done || created),   /* 일자별 보기 기준일 — 출금일 우선, 없으면 처리·요청일 */
       at: done ? hhmm(done) : hhmm(created),
       editedBy: r.edited_by || '', editedAt: r.edited_at ? hhmm(r.edited_at) : '',
       note: r.note || '', src: r.source_key || '', createdAt: created
@@ -2689,6 +2709,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     depositStats: depositStats, leaveInfo: leaveInfo, punchFor: punchFor,
     todayOutStats: todayOutStats, todayDepositStats: todayDepositStats,
     isTodayDeposit: isTodayDeposit, approvalDates: approvalDates,
+    outDateOf: outDateOf, dateLabel: dateLabel,
     dailyApprovedOutStats: dailyApprovedOutStats, seoulDate: seoulDate,
     todayDeposits: todayDeposits, todayApprovals: todayApprovals, isToday: isToday,
     canEditDeposit: canEditDeposit, canEditTask: canEditTask, canEditPerf: canEditPerf,
@@ -2737,12 +2758,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="tile"><span class="lab">합계</span><b>' + U.won(tos.totalAmount) + '</b><span class="dlt">' + tos.totalCount + '건'
       + (tos.heldCount ? ' · 보류 ' + tos.heldCount + '건' : '') + '</span></div>';
     html += '</div>';
-    html += '<div class="card-foot"><span>승인분은 승인 시각, 대기분은 요청 시각 기준입니다.</span></div>';
+    html += '<div class="card-foot"><span>출금일을 적은 건은 그 날짜, 나머지는 승인분 승인 시각 · 대기분 요청 시각 기준입니다.</span></div>';
     html += '</div>';
     return html;
   }
 
-  /* 날짜별 출금 승인 합계 카드 — 대표·팀장 화면 (승인 시각 · Asia/Seoul) */
+  /* 날짜별 출금 승인 합계 카드 — 대표·팀장 화면 (출금일 · 없으면 승인 시각 · Asia/Seoul) */
   function dailyOutCard() {
     var rows = U.dailyApprovedOutStats();
     if (!rows.length) return '';
@@ -2776,7 +2797,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<button type="button" class="do-more" data-action="out-daily-toggle">' +
         (open ? '접기' : '전체 보기 (' + rows.length + '일)') + '</button>';
     }
-    html += '<div class="card-foot"><span>승인 시각 기준 · 승인 ' + cnt + '건 · 날짜를 누르면 그 날 결재만 모아 봅니다</span><b>' + U.won(sum) + '</b></div>';
+    html += '<div class="card-foot"><span>출금일 기준(없으면 승인 시각) · 승인 ' + cnt + '건 · 날짜를 누르면 그 날 결재만 모아 봅니다</span><b>' + U.won(sum) + '</b></div>';
     html += '</div>';
     return html;
   }
@@ -2982,7 +3003,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<span>승인 ' + p.approved + ' · 보류 ' + p.held + ' · 대기 ' + p.pending + '</span>';
       html += '<b class="amt">' + U.won(p.amount) + '</b></div>';
     } else {
-      html += '<div class="ap-date-hint">날짜를 고르면 그 날 결재만 모아 봅니다. 승인·보류 건은 <b>처리일</b>, 대기 건은 <b>요청일</b> 기준입니다.</div>';
+      html += '<div class="ap-date-hint">날짜를 고르면 그 날 결재만 모아 봅니다. 출금일을 적은 건은 <b>출금일</b> 기준, 나머지는 승인·보류 건 <b>처리일</b> · 대기 건 <b>요청일</b> 기준입니다.</div>';
     }
     html += '</div>';
     return html;
@@ -3123,6 +3144,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var byLabel = a.by ? '처리 ' + U.esc(a.by) + (a.byRole ? ' · ' + U.roleLabel(a.byRole) : '') : '대기 중';
     var html = '<article class="ap-card ' + (a.type === '입금' ? 'deposit' : '') + ' ' + (done || held ? 'done' : '') + '">';
     html += '<div class="ap-top"><span class="pill ' + (a.type === '입금' ? 'dep' : '') + '">' + a.type + '</span><span class="pill round">' + U.roundLabel(a.round) + ' 회차</span>';
+    if (a.payDate) html += '<span class="pill pdate">출금일 ' + U.esc(U.dateLabel(a.payDate)) + (a.payDate === APP.today ? ' · 오늘' : '') + '</span>';
     if (a.paymentMethod === '카드결제') html += '<span class="pill card">카드결제</span>';
     if (done) html += '<span class="stamp ok">승인</span>';
     if (held) html += '<span class="stamp hold">보류</span>';
@@ -4001,6 +4023,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
     html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약" value="' + (edit ? U.esc(a.vendor) : '') + '"></label>';
     html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000" value="' + (edit && a.amount ? a.amount : '') + '"></label>';
+    var payDateVal = edit ? (U.esc(a.payDate || a.date || APP.today)) : APP.today;
+    html += '<label class="field"><span>출금일 (입금할 날짜)</span><input id="apDate" type="date" value="' + payDateVal + '"></label>';
+    html += '<p class="notice" style="margin:0">퇴근 후에 송금(입금)하는 건은 <b>내일 날짜</b>로 적어 두세요. 그 날짜의 출금으로 잡혀 날짜별 출금 합계·오늘 출금 총액에 반영됩니다. 비워 두면 요청한 날 기준입니다.</p>';
     html += '<label class="field"><span>내용</span><textarea id="apReason" placeholder="품목·수량·사유를 적어 주세요.">' + (edit ? U.esc(a.reason) : '') + '</textarea></label>';
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
     html += edit
@@ -6782,11 +6807,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var amount = Number(el('apAmount').value) || 0;
     var reason = (el('apReason').value || '').trim();
     var round = el('apRound').value;
+    var payDate = (el('apDate') && el('apDate').value) || ap.payDate || ap.date || APP.today;
     if (!vendor) { toast('거래처를 입력해 주세요.'); return; }
     if (!amount) { toast('금액을 입력해 주세요.'); return; }
     if (!lock()) return;
     try {
-      var r = await BLN.editApproval(id, { round: round, vendor: vendor, amount: amount, reason: reason, method: el('apPay') ? el('apPay').value : (ap.paymentMethod || '계좌이체') });
+      var r = await BLN.editApproval(id, { round: round, vendor: vendor, amount: amount, reason: reason, method: el('apPay') ? el('apPay').value : (ap.paymentMethod || '계좌이체'), date: payDate });
       if (!r.ok) { handleFail(r); return; }
       var row = r.row || {};
       ap.round = U.normRound(row.round || round);
@@ -6794,6 +6820,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       ap.amount = Number(row.amount || amount);
       ap.reason = row.reason || reason || '내용 미입력';
       ap.paymentMethod = row.payment_method || (el('apPay') ? el('apPay').value : ap.paymentMethod);
+      ap.payDate = row.payment_date || payDate;
+      ap.date = ap.payDate || U.seoulDate(row.approved_at || row.created_at || ap.createdAt);
       ap.editedBy = row.edited_by || U.userName();
       ap.editedAt = U.hhmm(row.edited_at) || U.nowHM();
       closeModal();
@@ -6847,6 +6875,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!lock()) return;
     try {
       var pay = el('apPay') ? el('apPay').value : '계좌이체';
+      var payDate = (el('apDate') && el('apDate').value) || APP.today;
       var apRow = {
         round: el('apRound').value,
         type: '출금',
@@ -6856,21 +6885,30 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         amount: amount,
         reason: reason || '내용 미입력',
         status: 'pending',
-        payment_method: pay
+        payment_method: pay,
+        payment_date: payDate
       };
       var r = await BLN.insert('approvals', apRow);
-      /* 결제수단 열(SQL)이 아직 없으면 — 계좌이체 건만 예전처럼 기록하고 안내합니다 */
-      if (!r.ok && /payment_method/i.test(String(r.msg || '') + String((r.raw && r.raw.message) || '')) && pay !== '카드결제') {
-        var apRow2 = {};
-        Object.keys(apRow).forEach(function (k) { if (k !== 'payment_method') apRow2[k] = apRow[k]; });
-        r = await BLN.insert('approvals', apRow2);
+      /* 출금일·결제수단 열(SQL)이 아직 없으면 — 오늘·계좌이체 건만 예전처럼 기록하고 안내합니다 */
+      if (!r.ok) {
+        var em = String(r.msg || '') + String((r.raw && r.raw.message) || '');
+        var drop = {};
+        if (/payment_date/i.test(em) && payDate === APP.today) drop.payment_date = 1;
+        if (/payment_method/i.test(em) && pay !== '카드결제') drop.payment_method = 1;
+        if (drop.payment_date || drop.payment_method) {
+          var apRow2 = {};
+          Object.keys(apRow).forEach(function (k) { if (!drop[k]) apRow2[k] = apRow[k]; });
+          r = await BLN.insert('approvals', apRow2);
+        }
       }
       if (!r.ok) { handleFail(r); return; }
       APP.approvals.unshift(APP.map.approval(r.row));
       APP.apFilter = 'pending';
+      APP.apDate = '';
       closeModal();
       render();
-      toast('출금 결재를 요청했습니다.' + (pay === '카드결제' ? ' (카드결제)' : ''));
+      toast('출금 결재를 요청했습니다.' + (pay === '카드결제' ? ' (카드결제)' : '')
+        + (payDate && payDate !== APP.today ? ' · 출금일 ' + U.dateLabel(payDate) : ''));
     } finally { unlock(); }
   }
 
