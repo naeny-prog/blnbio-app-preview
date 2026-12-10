@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210c">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210c">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210c">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210c">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210d">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210d">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210d">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210d">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -1970,6 +1970,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function canAssign() { return isCeo() || isManager(); }
   function canRequestWithdraw() { return APP.mode !== 'sales'; }
   function isOwnScope() { return APP.mode === 'support' || APP.mode === 'sales'; }
+  /* 모바일 출퇴근 — 영업부는 외근 중 휴대폰으로도 출근·퇴근을 기록한다.
+     지원팀·팀장·대표는 지금처럼 사무실 PC에서만 체크한다. */
+  var MOBILE_PUNCH_ROLES = { sales: true };
+  function canPunchOnMobile() { return !!MOBILE_PUNCH_ROLES[APP.mode]; }
   /* 화면 전환(부서 미리보기)은 대표 계정만 */
   function canSwitchMode() { return userRole() === 'ceo'; }
 
@@ -2557,7 +2561,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     me: me, isCeo: isCeo, isManager: isManager, canApprove: canApprove, canReview: canReview,
     canEditApproval: canEditApproval, normRound: normRound,
     canDeposit: canDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
-    isOwnScope: isOwnScope, canSwitchMode: canSwitchMode,
+    isOwnScope: isOwnScope, canSwitchMode: canSwitchMode, canPunchOnMobile: canPunchOnMobile,
     userName: userName, userRole: userRole, roleLabel: roleLabel,
     staffByName: staffByName, assignees: assignees,
     TASK_STATUS: TASK_STATUS, TASK_STATUS_CLASS: TASK_STATUS_CLASS, PRIORITY_CLASS: PRIORITY_CLASS
@@ -3649,7 +3653,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '</div>';
     }
 
-    html += '<div class="card clock-card only-pc">';
+    /* 출퇴근 카드 — 영업부는 외근 중이라 모바일에서도 체크, 지원팀·팀장·대표는 사무실 PC만 */
+    var mobilePunch = U.canPunchOnMobile();
+    html += '<div class="card clock-card' + (mobilePunch ? '' : ' only-pc') + '">';
     html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + m.who + '</span></div>';
     html += '<div class="clock" id="liveClock">' + U.nowHMS() + '</div>';
     html += '<div class="punch-log"><span>출근 <b>' + (pf.in || '--:--') + '</b></span><span>퇴근 <b>' + (pf.out || '--:--') + '</b></span></div>';
@@ -3657,16 +3663,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<button type="button" class="btn punch" data-action="punch" data-kind="in" ' + (pf.in ? 'disabled' : '') + '>출근 체크</button>';
     html += '<button type="button" class="btn punch out" data-action="punch" data-kind="out" ' + (!pf.in || pf.out ? 'disabled' : '') + '>퇴근 체크</button>';
     html += '</div>';
-    html += '<div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div>';
+    if (mobilePunch) {
+      /* PC·휴대폰 모두 버튼이 보이고, 안내 문구만 기기에 맞춰 바꿉니다 */
+      html += '<div class="only-pc"><div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div></div>';
+      html += '<div class="only-mobile"><div class="pc-note">영업부는 외근 중 모바일에서도 출근·퇴근을 기록할 수 있습니다.</div></div>';
+    } else {
+      html += '<div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div>';
+    }
     html += '</div>';
 
-    /* 모바일: 시계 카드 — 출퇴근 체크는 사무실 PC에서만 (버튼 없음) */
-    html += '<div class="card clock-card only-mobile">';
-    html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + m.who + '</span></div>';
-    html += '<div class="clock" id="liveClock">' + U.nowHMS() + '</div>';
-    html += '<div class="punch-log"><span>출근 <b>' + (pf.in || '--:--') + '</b></span><span>퇴근 <b>' + (pf.out || '--:--') + '</b></span></div>';
-    html += '<div class="punch-lock"><span class="pl-ico">🖥️</span><span class="pl-txt"><b>출근·퇴근 체크는 사무실 PC에서만 가능합니다.</b><em>휴대폰에서는 체크할 수 없고, 오늘 출근·퇴근 시간은 위에서 확인할 수 있습니다.</em></span></div>';
-    html += '</div>';
+    if (!mobilePunch) {
+      /* 모바일: 시계 카드 — 출퇴근 체크는 사무실 PC에서만 (버튼 없음) */
+      html += '<div class="card clock-card only-mobile">';
+      html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + m.who + '</span></div>';
+      html += '<div class="clock" id="liveClockM">' + U.nowHMS() + '</div>';
+      html += '<div class="punch-log"><span>출근 <b>' + (pf.in || '--:--') + '</b></span><span>퇴근 <b>' + (pf.out || '--:--') + '</b></span></div>';
+      html += '<div class="punch-lock"><span class="pl-ico">🖥️</span><span class="pl-txt"><b>출근·퇴근 체크는 사무실 PC에서만 가능합니다.</b><em>휴대폰에서는 체크할 수 없고, 오늘 출근·퇴근 시간은 위에서 확인할 수 있습니다.</em></span></div>';
+      html += '</div>';
+    }
 
     /* 연차 기준 */
     html += '<div class="card policy-card">';
@@ -6737,13 +6751,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } finally { unlock(); }
   }
 
-  /* 출근·퇴근은 사무실 PC에서만 — 모바일 기기·좁은 화면(데스크톱 사이트 보기 우회 포함)은 막는다 */
+  /* 출근·퇴근은 사무실 PC에서만 — 다만 영업부는 외근 중이라 휴대폰·좁은 화면에서도 기록할 수 있다.
+     휴대폰 기기·좁은 화면(데스크톱 사이트 보기 우회 포함)은 영업부가 아니면 막는다. */
   var PUNCH_PC_ONLY = '출근·퇴근 체크는 사무실 PC에서만 가능합니다.';
-  function punchBlockedHere() {
+  function onMobileDevice() {
     var ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
     if (/Mobi|Android|iPhone|iPad|iPod/i.test(ua)) return true;
     var w = window.innerWidth || document.documentElement.clientWidth || 0;
     return w <= 900;
+  }
+  function punchBlockedHere() {
+    if (!onMobileDevice()) return false;      /* 사무실 PC */
+    return !U.canPunchOnMobile();             /* 휴대폰: 영업부만 허용 */
   }
 
   /* 출근·퇴근 */
@@ -7171,8 +7190,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------------- 초기화 ---------------- */
   function tickClock() {
+    var t = U.nowHMS();
     var c = el('liveClock');
-    if (c) c.textContent = U.nowHMS();
+    if (c) c.textContent = t;
+    var cm = el('liveClockM');      /* 모바일 시계 카드(PC 전용 직군) */
+    if (cm) cm.textContent = t;
   }
 
   APP.render = render;
@@ -7182,6 +7204,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.setMode = setMode;
   APP.openModal = openModal;
   APP.closeModal = closeModal;
+  APP.punchBlocked = punchBlockedHere;   /* 모바일 출퇴근 허용 여부(직군별) — 화면·테스트 공용 */
 
   /* 로그인이 끝난 뒤 app11 이 호출합니다 */
   APP.boot = function () {
