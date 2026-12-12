@@ -5617,7 +5617,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var html = '<div class="card rpt-up" style="margin-top:12px">';
     html += '<div class="card-head"><h3>엑셀로 올리기 <span class="tag">보조</span></h3>';
     html += '<span class="' + (up ? 'tag ok' : 'tag') + '">' + (up ? '올린 파일 있음' : '업로드 전') + '</span></div>';
-    html += '<div class="rpt-target">기준월 <b>' + U.esc(U.monthText(month)) + '</b> 로 저장됩니다.</div>';
+    html += '<div class="rpt-target">기준월 <b>' + U.esc(U.monthText(month)) + '</b>로 저장됩니다.</div>';
     if (up) {
       html += '<div class="rpt-file-row"><span class="fico" style="width:22px;height:22px;border-radius:7px">📄</span>';
       html += '<span class="rpt-file-name">' + U.esc(up.fileName || '올린 파일') + '</span>';
@@ -6480,7 +6480,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '</div>';
     }
 
-    html += '<div class="rpt-target">기준월 <b>' + U.esc(monthLabel(APP.bookMonth[kind] || APP.defaultReportMonth())) + '</b> 로 저장됩니다.</div>';
+    html += '<div class="rpt-target">기준월 <b>' + U.esc(monthLabel(APP.bookMonth[kind] || APP.defaultReportMonth())) + '</b>로 저장됩니다.</div>';
     html += dropZone(kind, !!st);
     if (!st) {
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">' + K.note + '<br><span style="font-size:11px;color:var(--ink3)">표에 이 열이 있으면 자동으로 잡습니다: ' + K.hint + '</span></p>';
@@ -8771,6 +8771,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (action === 'submit-leave-edit') { saveLeaveEdit(id); return; }
     if (action === 'submit-leave-delete') { removeLeave(id); return; }
+  });
+
+  /* 거래처 이름은 입력란을 벗어날 때 표준 이름으로 맞춰 보입니다(삼진 → 삼진제약) */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || (t.id !== 'apVendor' && t.id !== 'dpVendor')) return;
+    var v = U.stdVendor(t.value);
+    if (v && v !== t.value) t.value = v;
   });
 
   /* ---------------- 입력 이벤트 ---------------- */
