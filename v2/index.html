@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1210f">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1210f">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1210f">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1210f">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1212a">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1212a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1212a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1212a">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -1089,6 +1089,101 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .rpt-month-list::-webkit-scrollbar{display:none}
 .rpt-month-list .chip{flex:0 0 auto}
 
+/* =========================================================
+   v2.2 (2026-12-12) — 기준월 선택 · 보고서 직접 입력 ·
+   입금 기록 내역 · 월간 연차·근태 달력
+   ========================================================= */
+
+/* ---------- 기준월 선택 (보고서·근태 공통) ---------- */
+.rpt-month .rm-select{
+  appearance:auto;-webkit-appearance:menulist;
+  min-width:128px;max-width:190px;text-align:center;text-align-last:center;
+  font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.3px;color:var(--ink);
+  background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;
+}
+.rpt-month .rm-select:focus{outline:none;border-color:#95AE9C;box-shadow:0 0 0 3px rgba(32,61,50,.1)}
+.rpt-target{font-size:11px;font-weight:700;color:var(--ink2);background:#F3F7F4;border:1px solid #DCE5DA;border-radius:9px;padding:7px 9px;margin-bottom:9px}
+.rpt-target b{color:var(--brand)}
+
+/* ---------- 보고서 직접 입력 표 ---------- */
+.rpt-entry .entry-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:0}
+.entry-tbl th{font-size:9.5px;color:var(--ink3);font-weight:800;padding:6px 5px;background:#FAF9F2;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+.entry-tbl th.num{text-align:right}
+.entry-tbl td{padding:4px 3px;border-bottom:1px solid var(--line2);vertical-align:middle;font-weight:700}
+.entry-tbl td.num{text-align:right}
+.entry-tbl tbody tr:last-child td{border-bottom:0}
+.entry-tbl tfoot td{padding:7px 5px;border-top:1px solid var(--line);border-bottom:0;background:#FAF9F2;font-weight:800;font-size:11px}
+.ent-txt,.ent-num{
+  width:100%;appearance:none;-webkit-appearance:none;border:1px solid var(--line);background:#fff;
+  border-radius:8px;padding:7px 6px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);
+}
+.ent-txt{min-width:92px}
+.ent-num{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.ent-txt:focus,.ent-num:focus{outline:none;border-color:#95AE9C;background:#fff;box-shadow:0 0 0 3px rgba(32,61,50,.1)}
+.ent-rate{font-weight:800;color:var(--brand);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ent-del{appearance:none;border:0;background:transparent;color:#B7BDB6;font-size:12px;font-weight:800;padding:6px 3px;cursor:pointer}
+.entry-note{font-size:10.5px;font-weight:600;color:var(--ink3);line-height:1.5;margin:9px 0 0}
+.entry-act{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.entry-foot{font-size:10px;font-weight:700;color:var(--ink3);margin-top:8px}
+
+/* ---------- 결재: 입금 기록 내역 ---------- */
+.dep-book .chips{margin-bottom:6px}
+.dep-tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px;min-width:460px}
+.dep-tbl th{font-size:9.5px;color:var(--ink3);font-weight:800;text-align:left;padding:7px 6px;background:#FAF9F2;border-bottom:1px solid var(--line);white-space:nowrap}
+.dep-tbl th.num{text-align:right}
+.dep-tbl td{padding:8px 6px;border-bottom:1px solid var(--line2);font-weight:700;vertical-align:top}
+.dep-tbl tbody tr:last-child td{border-bottom:0}
+.dep-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dep-tbl td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dep-tbl td b{display:block;font-weight:800;letter-spacing:-.2px}
+.dep-meta{display:block;font-size:9.5px;color:var(--ink3);font-weight:700;margin-top:2px;white-space:nowrap}
+.dep-act{white-space:nowrap;text-align:right}
+.dep-act .mini-link{padding:2px 3px}
+
+/* ---------- 근태·연차: 월간 달력 ---------- */
+.att-cal .att-month{margin:2px 0 9px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal-w{font-size:9.5px;font-weight:800;color:var(--ink3);text-align:center;padding:2px 0}
+.cal-w.sun{color:#C0453F}
+.cal-w.sat{color:#2F6BA8}
+.cal-cell{
+  min-height:46px;border:1px solid var(--line2);border-radius:8px;padding:3px 2px;background:#fff;
+  display:flex;flex-direction:column;gap:1px;overflow:hidden;
+}
+.cal-cell.blank{background:transparent;border:0;min-height:0}
+.cal-cell.sun .cal-d{color:#C0453F}
+.cal-cell.sat .cal-d{color:#2F6BA8}
+.cal-cell.today{border-color:var(--brand2);box-shadow:0 0 0 1.5px rgba(49,92,74,.16);background:#F4F8F5}
+.cal-d{font-size:10px;font-weight:800;color:var(--ink2);line-height:1.2}
+.cal-ev{
+  display:block;font-size:8px;font-weight:800;letter-spacing:-.3px;border-radius:4px;
+  padding:1px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-ev.ok{background:var(--soft);color:var(--brand)}
+.cal-ev.wait{background:#FFF6E6;color:#8A5A00}
+.cal-ev.half{background:#EAF3FF;color:#1B5CA8}
+.cal-ev.sick{background:#F0EEF9;color:#5B4B9E}
+.cal-ev.more{background:transparent;color:var(--ink3);padding:0 3px}
+.cal-legend{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.cal-key{font-size:9px;font-weight:800;padding:2px 6px;border-radius:5px}
+.cal-key.ok{background:var(--soft);color:var(--brand)}
+.cal-key.wait{background:#FFF6E6;color:#8A5A00}
+.cal-key.half{background:#EAF3FF;color:#1B5CA8}
+.cal-key.sick{background:#F0EEF9;color:#5B4B9E}
+.cal-list-h{font-size:11px;font-weight:800;color:var(--ink2);margin:12px 0 4px}
+.cal-empty{font-size:11px;font-weight:700;color:var(--ink3);padding:8px 0}
+.cal-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line2);font-size:11.5px}
+.cal-item:first-child{border-top:0}
+.cal-when{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;min-width:60px}
+.cal-who{flex:1;min-width:0}
+.cal-who b{font-size:11.5px;font-weight:800;letter-spacing:-.2px}
+.cal-who span{display:block;font-size:10px;color:var(--ink3);font-weight:700;margin-top:1px}
+.cal-att{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:9px;border-top:1px solid var(--line2)}
+.cal-att-h{font-size:10px;font-weight:800;color:var(--ink3)}
+.cal-att-i{font-size:10.5px;font-weight:700;color:var(--ink2);background:#F7F6EE;border-radius:7px;padding:3px 7px}
+.cal-att-i b{font-weight:800;color:var(--ink)}
+.cal-att-i i{font-style:normal;color:#B62B2B;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -1617,6 +1712,59 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rpc('punch', { p_kind: kind });
   }
 
+  /* ---------------- 보고서 직접 입력 (report_entries) ----------------
+     새 테이블·함수(SQL)를 아직 실행하지 않았으면 missing=true 로 알려 주고
+     앱은 예전처럼 동작합니다(전체 화면을 막지 않습니다). */
+  async function loadEntries() {
+    try {
+      var r = await init().from('report_entries')
+        .select('kind,month,rows,updated_by,updated_at')
+        .order('month');
+      if (r.error) return { ok: false, missing: isMissing(r.error), msg: msg(r.error), rows: [] };
+      return { ok: true, rows: r.data || [] };
+    } catch (e) {
+      return { ok: false, missing: isMissing(e), msg: msg(e), rows: [] };
+    }
+  }
+
+  function entryMsg(e) {
+    var m = String((e && (e.message || e.details || e.hint || e.code)) || '');
+    if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
+      return '보고서 직접 입력 저장 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_사내앱_업데이트_1212.sql을 SQL Editor에서 한 번 실행해 주세요.';
+    }
+    return msg(e);
+  }
+
+  async function saveEntry(kind, month, rows) {
+    try {
+      var r = await init().rpc('save_report_entry', {
+        p_kind: kind, p_month: month, p_rows: rows || []
+      });
+      if (r.error) {
+        var raw = String((r.error && (r.error.message || r.error.code)) || '');
+        var missing = isMissing(r.error) || /PGRST202|Could not find the function|function .*does not exist/i.test(raw);
+        return { ok: false, missing: missing, msg: entryMsg(r.error) };
+      }
+      return { ok: true, row: r.data };
+    } catch (e) {
+      return { ok: false, missing: isMissing(e), msg: entryMsg(e) };
+    }
+  }
+
+  /* 근태 — 한 달 출퇴근 기록 (월간 달력에서 사용) */
+  async function loadAttendanceMonth(from, to) {
+    try {
+      var r = await init().from('attendance')
+        .select('user_name,work_date,check_in,check_out')
+        .gte('work_date', from).lte('work_date', to)
+        .order('work_date');
+      if (r.error) return { ok: false, msg: msg(r.error), rows: [] };
+      return { ok: true, rows: r.data || [] };
+    } catch (e) {
+      return { ok: false, msg: msg(e), rows: [] };
+    }
+  }
+
   /* 입금 기록 수정·삭제 — 팀장·대표 (입금일 포함) */
   function editDeposit(id, p) {
     p = p || {};
@@ -1772,6 +1920,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     addPerf: addPerf,
     decidePerf: decidePerf,
     punch: punch,
+    loadEntries: loadEntries,
+    saveEntry: saveEntry,
+    loadAttendanceMonth: loadAttendanceMonth,
     editDeposit: editDeposit,
     deleteDeposit: deleteDeposit,
     editTask: editTask,
@@ -1814,6 +1965,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function monthKey(d) {
     return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+  /* 이번 달에서 n달 옮긴 달 — 'YYYY-MM' (매달 1일 기준으로 계산) */
+  function monthKeyOffset(n) {
+    var d = new Date();
+    d.setDate(1);
+    d.setMonth(d.getMonth() + n);
+    return monthKey(d);
+  }
+  /* 직전 달 — 매월 10일 마감 후 전월 보고서를 쓰는 기준 */
+  function prevMonthKey() { return monthKeyOffset(-1); }
+  function monthText(k) {
+    var p = String(k || '').split('-');
+    if (p.length < 2 || !p[0] || !p[1]) return String(k || '');
+    return Number(p[0]) + '년 ' + Number(p[1]) + '월';
   }
   function monthObj(key) {
     var p = String(key).split('-');
@@ -1903,6 +2068,83 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var PRIORITY_CLASS = { '긴급': 'urgent', '높음': 'high', '보통': 'normal' };
   var PERF_CATS = ['전체', '도매', 'CSO', '요양기관'];
 
+  /* ---------- 거래처(제약사) 표준 이름 ----------
+     사람마다 '삼진 / 삼진제약', 'SK / 에스케이 / 에스케이케미칼'처럼 적지 않도록
+     입력란에서 골라 쓰고, 직접 적은 이름도 표준 이름으로 맞춰 저장합니다. */
+  var VENDOR_STD = [
+    { name: '삼진제약', alias: ['삼진', '삼진제약', '삼진팜'] },
+    { name: '에스케이케미칼', alias: ['sk', 'sk케미칼', '에스케이', '에스케이케미칼', 'skchemical'] },
+    { name: '한국피엠지제약', alias: ['피엠지', 'pmg', '한국피엠지', '한국피엠지제약'] },
+    { name: '삼일제약', alias: ['삼일', '삼일제약'] },
+    { name: '동국제약', alias: ['동국', '동국제약'] },
+    { name: '동아제약', alias: ['동아', '동아제약', '동아쏘시오'] },
+    { name: '진양제약', alias: ['진양', '진양제약'] },
+    { name: '바스칸바이오제약', alias: ['바스칸', '바스칸바이오', '바스칸바이오제약'] },
+    { name: '더유제약', alias: ['더유', '더유제약'] },
+    { name: '한국오츠카제약', alias: ['오츠카', '한국오츠카', '한국오츠카제약'] },
+    { name: '대웅바이오', alias: ['대웅바이오'] },
+    { name: '대웅제약', alias: ['대웅제약'] },
+    { name: '유한양행', alias: ['유한', '유한양행'] },
+    { name: '한미약품', alias: ['한미', '한미약품'] },
+    { name: '종근당', alias: ['종근당', '종근당제약'] },
+    { name: '광동제약', alias: ['광동', '광동제약'] },
+    { name: '일동제약', alias: ['일동', '일동제약'] },
+    { name: '보령', alias: ['보령', '보령제약'] },
+    { name: 'JW중외제약', alias: ['중외', 'jw중외', '중외제약', 'jw중외제약'] },
+    { name: '한독', alias: ['한독', '한독약품'] },
+    { name: '한국화이자제약', alias: ['화이자', '한국화이자', '화이자제약', '한국화이자제약'] },
+    { name: '한국비아트리스', alias: ['비아트리스', '한국비아트리스'] },
+    { name: '한국노바티스', alias: ['노바티스', '한국노바티스'] },
+    { name: '한국아스트라제네카', alias: ['아스트라제네카', '한국아스트라제네카', 'astrazeneca'] },
+    { name: '한국오가논', alias: ['오가논', '한국오가논'] },
+    { name: '한국엠에스디', alias: ['msd', '엠에스디', '한국msd', '한국엠에스디'] },
+    { name: '한국베링거인겔하임', alias: ['베링거', '베링거인겔하임', '한국베링거인겔하임'] },
+    { name: '한국사노피', alias: ['사노피', '한국사노피', '사노피아벤티스'] },
+    { name: '한국다케다제약', alias: ['다케다', '한국다케다', '한국다케다제약'] },
+    { name: '한국릴리', alias: ['릴리', '한국릴리'] },
+    { name: '한국애브비', alias: ['애브비', '한국애브비'] },
+    { name: '한국글락소스미스클라인', alias: ['gsk', '한국gsk', '글락소', '글락소스미스클라인'] },
+    { name: '한국얀센', alias: ['얀센', '한국얀센'] },
+    { name: '한국노보노디스크', alias: ['노보노디스크', '노보', '한국노보노디스크'] },
+    { name: '한국산도즈', alias: ['산도즈', '한국산도즈'] },
+    { name: '셀트리온제약', alias: ['셀트리온', '셀트리온제약'] },
+    { name: '경동제약', alias: ['경동', '경동제약'] },
+    { name: '환인제약', alias: ['환인', '환인제약'] },
+    { name: '명문제약', alias: ['명문', '명문제약'] },
+    { name: '한국유나이티드제약', alias: ['유나이티드', '한국유나이티드', '한국유나이티드제약'] },
+    { name: '안국약품', alias: ['안국', '안국약품'] },
+    { name: '부광약품', alias: ['부광', '부광약품'] },
+    { name: '동화약품', alias: ['동화', '동화약품'] },
+    { name: '서울제약', alias: ['서울제약'] },
+    { name: '조아제약', alias: ['조아', '조아제약'] },
+    { name: '한국콜마', alias: ['콜마', '한국콜마'] },
+    { name: '한국파마', alias: ['한국파마'] },
+    { name: '대원제약', alias: ['대원', '대원제약'] },
+    { name: '한풍제약', alias: ['한풍', '한풍제약'] },
+    { name: '태극제약', alias: ['태극', '태극제약'] },
+    { name: '신풍제약', alias: ['신풍', '신풍제약'] },
+    { name: '한국휴텍스제약', alias: ['휴텍스', '한국휴텍스', '한국휴텍스제약'] },
+    { name: '이연제약', alias: ['이연', '이연제약'] },
+    { name: '화일약품', alias: ['화일', '화일약품'] },
+    { name: '한국먼디파마', alias: ['먼디파마', '한국먼디파마'] }
+  ];
+  function vendorKey(s) {
+    return String(s == null ? '' : s)
+      .replace(/\(주\)|㈜|주식회사|\s|\.|·/g, '')
+      .toLowerCase();
+  }
+  var VENDOR_ALIAS = {};
+  VENDOR_STD.forEach(function (v) {
+    VENDOR_ALIAS[vendorKey(v.name)] = v.name;
+    v.alias.forEach(function (a) { VENDOR_ALIAS[vendorKey(a)] = v.name; });
+  });
+  /* 적힌 이름을 표준 이름으로 — 모르는 이름은 그대로 둡니다 */
+  function stdVendor(name) {
+    var t = String(name == null ? '' : name).replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    return VENDOR_ALIAS[vendorKey(t)] || t;
+  }
+
   /* ---------- 상태 ---------- */
   var today = new Date();
   var APP = {
@@ -1914,6 +2156,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     perfTab: 'list',
     perfCat: '전체',
     perfMonth: monthKey(today),
+    depPeriod: 'this',          /* 결재 — 입금 기록 내역 기간: this(이번 달) · prev(지난 달) · all(전체) */
+    attMonth: '',               /* 근태·연차 — 달력에서 보는 달('YYYY-MM'), 빈 값이면 이번 달 */
+    entryDraft: null,           /* 보고서 직접 입력 중인 표 { kind, month, rows } */
+    entryStore: {},             /* 직접 입력 저장본 { 'perf|2026-11': { rows, at, by } } */
     punch: {},                  /* 이름별 { date, in, out } */
     modal: null,
     today: isoDate(today),
@@ -2336,6 +2582,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.months = recentMonths(3);
   APP.perfMonth = APP.months[APP.months.length - 1].key;
 
+  /* 보고서 기준월 기본값 — 매월 10일 마감 뒤 전월 보고서를 쓰므로 직전 달 */
+  APP.defaultReportMonth = prevMonthKey;
+  /* 달 선택지(최근 n개월, 오래된 달 → 이번 달) */
+  APP.monthChoices = function (n) {
+    return recentMonths(n || 18).map(function (m) { return { key: m.key, label: m.label }; });
+  };
+
   /* =========================================================
      DB 행 → 화면용 객체
      ========================================================= */
@@ -2390,6 +2643,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       status: LEAVE_STATUS_IN[r.status] || '대기',
       by: r.approved_by || '', at: hhmm(r.created_at)
     };
+  }
+
+  /* 입력란 선택지 — 표준 제약사 이름 + 회사에서 이미 쓴 거래처(DB) */
+  function vendorList() {
+    var seen = {}, out = [];
+    function add(v) {
+      var t = stdVendor(v);
+      if (!t) return;
+      var k = vendorKey(t);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(t);
+    }
+    VENDOR_STD.forEach(function (v) { add(v.name); });
+    APPROVALS.forEach(function (a) { add(a.vendor); });
+    DEPOSITS.forEach(function (d) { add(d.vendor); });
+    PERF_ROWS.forEach(function (r) { add(r.name); });
+    return out;
+  }
+  /* 수금(입금) 거래처 선택지 — 병원·약국 이름(입금 기록·실적에서 모음) */
+  function entryVendorList() {
+    var seen = {}, out = [];
+    function add(v) {
+      var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      var k = vendorKey(t);
+      if (seen[k]) return;
+      seen[k] = 1;
+      out.push(t);
+    }
+    DEPOSITS.forEach(function (d) { add(d.vendor); });
+    PERF_ROWS.forEach(function (r) { add(r.name); });
+    return out;
   }
 
   function staffKey(name) { return String(name || '').trim(); }
@@ -2497,12 +2783,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* 그 서브 메뉴에 저장본이 있는 달 목록(오래된 달 → 최신 달) */
   APP.reportMonthList = function (kind) { return keysOf(reportStore(kind)); };
+  /* 그 달 저장본(화면 상태를 건드리지 않고 읽기) */
+  APP.reportRecord = function (kind, key) {
+    kind = (kind === 'monthly' || !kind) ? 'perf' : kind;
+    return (key && reportStore(kind)[key]) || null;
+  };
   /* 그 달 저장본을 화면으로 — 없으면 그 달 표를 품은 저장본을 찾아 씁니다 */
   APP.reportSelectMonth = function (kind, key) {
     kind = (kind === 'monthly' || !kind) ? 'perf' : kind;
     var store = reportStore(kind);
     var keys = keysOf(store);
     if (!key) key = keys.length ? keys[keys.length - 1] : '';
+    /* 앱에 직접 입력해 저장한 달이면 그 입력본을 먼저 보여 줍니다 */
+    if (APP.entryReport) {
+      var er = APP.entryReport(kind, key);
+      if (er) {
+        if (!APP.reportMonthBy) APP.reportMonthBy = { perf: '', collect: '' };
+        APP.reportMonthBy[kind] = key;
+        APP.reportKindOfState = kind;
+        APP.reportMonth = key;
+        APP.reportExtraOpen = false;
+        APP.reportRawOpen = false;
+        APP.reportState = { source: 'entry', fileName: er.fileName, data: er, at: er.at || '' };
+        return APP.reportState;
+      }
+    }
     var rec = key ? store[key] : null;
     if (!rec) {
       var holder = null;
@@ -2687,9 +2992,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       /* 예전 통합(외상매출·매입) 파일은 외상매입 탭에서도 같이 볼 수 있게 */
       if (kind === 'ar' && !bookStore('purchaseAp')[bmk]) bookStore('purchaseAp')[bmk] = brec;
     });
+    /* 보고서는 매달 10일 마감 뒤 전월 보고서를 쓰므로 기본 기준월은 직전 달 */
     REPORT_KINDS.forEach(function (k) {
-      var keys = APP.reportMonthList(k);
-      if (keys.length) APP.reportSelectMonth(k, keys[keys.length - 1]);
+      APP.reportSelectMonth(k, prevMonthKey());
     });
     BOOK_KINDS.forEach(function (k) { APP.bookSelectMonth(k, ''); });
     APP.reportTab = (APP.reportTab === 'monthly' || !APP.reportTab) ? 'perf' : APP.reportTab;
@@ -2714,6 +3019,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     num: num, won: won, man: man, wonShort: wonShort, esc: esc, pct: pct,
     fmtSize: fmtSize, mdLabel: mdLabel, dayDiff: dayDiff, nowHM: nowHM, nowHMS: nowHMS, hhmm: hhmm,
     isoDate: isoDate, todayLabel: todayLabel, monthLabel: monthLabel, monthShort: monthShort,
+    recentMonths: recentMonths, monthKey: monthKey,
     taskStats: taskStats, approvalStats: approvalStats, roundStats: roundStats,
     depositStats: depositStats, leaveInfo: leaveInfo, punchFor: punchFor,
     todayOutStats: todayOutStats, todayDepositStats: todayDepositStats,
@@ -2729,6 +3035,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     perfSum: perfSum, perfPendingStats: perfPendingStats, perfMyPending: perfMyPending,
     perfStatusLabel: perfStatusLabel, perfStatusClass: perfStatusClass, isPerfPending: isPerfPending,
     PERF_STATUS: PERF_STATUS, roundLabel: roundLabel,
+    monthKeyOffset: monthKeyOffset, prevMonthKey: prevMonthKey, monthText: monthText,
+    stdVendor: stdVendor, vendorList: vendorList, entryVendorList: entryVendorList,
     me: me, isCeo: isCeo, isManager: isManager, canApprove: canApprove, canReview: canReview,
     canEditApproval: canEditApproval, normRound: normRound,
     canDeposit: canDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
@@ -3146,8 +3454,67 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html += '</div>';
 
+    /* 입금 기록 내역 — 입력한 입금을 날짜별로 바로 확인합니다 */
+    if (U.canDeposit()) html += depositBookCard();
+
     return html;
   };
+
+  /* ---------- 입금 기록 내역 ---------- */
+  var DEP_PERIODS = [['this', '이번 달'], ['prev', '지난 달'], ['all', '전체']];
+  function depositBookCard() {
+    var period = APP.depPeriod || 'this';
+    var thisM = APP.month, prevM = U.prevMonthKey();
+    function monthOf(d) { return String(d.date || U.seoulDate(d.createdAt) || '').slice(0, 7); }
+    var list = APP.deposits.slice().sort(function (a, b) {
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+    });
+    var rows = list.filter(function (d) {
+      var m = monthOf(d);
+      if (period === 'this') return m === thisM;
+      if (period === 'prev') return m === prevM;
+      return true;
+    });
+    var sum = 0;
+    rows.forEach(function (d) { sum += Number(d.amount) || 0; });
+
+    var html = '<div class="card dep-book" style="margin-top:12px">';
+    html += '<div class="card-head"><h3>입금 기록 내역</h3><span class="tag">' + rows.length + '건 · ' + U.man(sum) + '원</span></div>';
+    html += '<div class="chips" style="margin-top:0">';
+    DEP_PERIODS.forEach(function (p) {
+      html += '<button type="button" class="chip ' + (period === p[0] ? 'on' : '') + '" data-action="dep-period" data-period="' + p[0] + '">' + p[1] + '</button>';
+    });
+    html += '</div>';
+    if (!rows.length) {
+      html += '<div style="padding:14px 0;text-align:center;font-size:11.5px;color:var(--ink3);font-weight:700">'
+        + (period === 'this' ? '이번 달' : period === 'prev' ? '지난 달' : '') + ' 입력된 입금 기록이 없습니다.</div>';
+    } else {
+      html += '<div class="tbl-wrap"><table class="dep-tbl"><thead><tr>'
+        + '<th>입금일</th><th>구분</th><th>거래처</th><th class="num">금액</th><th>입력자</th><th></th></tr></thead><tbody>';
+      rows.forEach(function (d) {
+        html += '<tr>';
+        html += '<td class="dep-date">' + U.esc(d.date ? U.dateLabel(d.date) : '-') + '</td>';
+        html += '<td><span class="pill dep">입금</span></td>';
+        html += '<td><b>' + U.esc(d.vendor) + '</b>';
+        if (d.method || d.rxMonth) {
+          html += '<span class="dep-meta">' + U.esc((d.method || '계좌입금') + (d.rxMonth ? ' · 처방 ' + rxLabel(d.rxMonth) : '')) + '</span>';
+        }
+        html += '</td>';
+        html += '<td class="num">' + U.num(d.amount) + '</td>';
+        html += '<td class="dim">' + U.esc(d.by || '-') + '</td>';
+        html += '<td class="dep-act"><button type="button" class="mini-link" data-action="edit-deposit" data-id="' + d.id + '">수정</button>';
+        html += '<button type="button" class="mini-link plain" data-action="delete-deposit" data-id="' + d.id + '">삭제</button></td>';
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '<div class="card-foot"><span>입금은 입력한 뒤에도 여기서 바로 확인·수정할 수 있습니다.</span>';
+    html += '<button type="button" class="mini-link" data-action="new-deposit">＋ 입금 기록</button></div>';
+    html += '</div>';
+    return html;
+  }
 
   function approvalCard(a) {
     var done = a.status === 'approved', held = a.status === 'held';
@@ -3838,6 +4205,175 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   'use strict';
   var U = APP.util;
 
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  function pad2(n) { return Number(n) < 10 ? '0' + Number(n) : '' + Number(n); }
+  function daysInMonth(y, m) { return new Date(y, m, 0).getDate(); }
+  function stepMonthKey(mk, dir) {
+    var y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7)) - 1 + dir;
+    var d = new Date(y, m, 1);
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+  }
+  function attMonthKey() { return APP.attMonth || APP.month; }
+
+  /* 그 달 연차·반차·병가 신청 (반려 제외) */
+  function leavesInMonth(mk) {
+    var y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
+    var first = mk + '-01', last = mk + '-' + pad2(daysInMonth(y, m));
+    return APP.leaves.filter(function (l) {
+      if (!l.startDate || !l.endDate) return false;
+      if (l.status === '반려') return false;
+      return !(l.endDate < first || l.startDate > last);
+    }).sort(function (a, b) { return a.startDate < b.startDate ? -1 : (a.startDate > b.startDate ? 1 : 0); });
+  }
+
+  function ensureAttMonth(mk) {
+    if (!window.BLN || !BLN.loadAttendanceMonth) return;
+    if (!APP.attMonthDone) APP.attMonthDone = {};
+    if (APP.attMonthDone[mk]) return;
+    APP.attMonthDone[mk] = 1;
+    var y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
+    var from = mk + '-01', to = mk + '-' + pad2(daysInMonth(y, m));
+    BLN.loadAttendanceMonth(from, to).then(function (r) {
+      if (!APP.attMonthData) APP.attMonthData = {};
+      APP.attMonthData[mk] = (r && r.ok) ? (r.rows || []) : [];
+      if (APP.view === 'attendance') rerenderKeepLeaveForm();
+    }).catch(function () {
+      if (!APP.attMonthData) APP.attMonthData = {};
+      APP.attMonthData[mk] = [];
+    });
+  }
+  /* 달력의 출퇴근 기록을 불러온 뒤 화면을 다시 그립니다 — 쓰던 연차 신청 입력값은 남깁니다 */
+  function rerenderKeepLeaveForm() {
+    var keep = {};
+    ['lvType', 'lvDays', 'lvFrom', 'lvTo', 'lvReason'].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e) keep[id] = e.value;
+    });
+    APP.render();
+    Object.keys(keep).forEach(function (id) {
+      var e = document.getElementById(id);
+      if (e && keep[id] != null && keep[id] !== '') e.value = keep[id];
+    });
+  }
+
+  function calCard() {
+    var mk = attMonthKey();
+    ensureAttMonth(mk);
+    var y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
+    var last = daysInMonth(y, m);
+    var startDow = new Date(y, m - 1, 1).getDay();
+    var list = leavesInMonth(mk);
+    var totalDays = 0;
+    list.forEach(function (l) { totalDays += Number(l.days) || 0; });
+
+    /* 날짜별로 누가 쓰는지 */
+    var byDay = {};
+    list.forEach(function (l) {
+      var s = l.startDate < mk + '-01' ? mk + '-01' : l.startDate;
+      var e = l.endDate > mk + '-' + pad2(last) ? mk + '-' + pad2(last) : l.endDate;
+      var d = new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10)));
+      var end = new Date(Number(e.slice(0, 4)), Number(e.slice(5, 7)) - 1, Number(e.slice(8, 10)));
+      for (; d <= end; d.setDate(d.getDate() + 1)) {
+        var k = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        (byDay[k] = byDay[k] || []).push(l);
+      }
+    });
+
+    var html = '<div class="card att-cal">';
+    html += '<div class="card-head"><h3>월간 연차·근태</h3><span class="tag ' + (list.length ? 'info' : '') + '">' + list.length + '건 · ' + totalDays + '일</span></div>';
+
+    /* 달 이동 */
+    var opts = APP.monthChoices(18);
+    var has = false;
+    opts.forEach(function (o) { if (o.key === mk) has = true; });
+    if (!has) { opts.push({ key: mk, label: U.monthText(mk) }); opts.sort(function (a, b) { return a.key < b.key ? -1 : 1; }); }
+    html += '<div class="rpt-month att-month">';
+    html += '<button type="button" class="rm-btn" data-action="att-month-prev" aria-label="이전 달">‹</button>';
+    html += '<select class="rm-select" id="attMonthPick" aria-label="보는 달">';
+    opts.forEach(function (o) {
+      html += '<option value="' + U.esc(o.key) + '"' + (o.key === mk ? ' selected' : '') + '>' + U.esc(o.label) + '</option>';
+    });
+    html += '</select>';
+    html += '<button type="button" class="rm-btn" data-action="att-month-next" aria-label="다음 달">›</button>';
+    html += '</div>';
+
+    /* 달력 */
+    html += '<div class="cal">';
+    WEEK.forEach(function (w, i) {
+      html += '<div class="cal-w' + (i === 0 ? ' sun' : (i === 6 ? ' sat' : '')) + '">' + w + '</div>';
+    });
+    for (var i = 0; i < startDow; i++) html += '<div class="cal-cell blank"></div>';
+    for (var day = 1; day <= last; day++) {
+      var key = mk + '-' + pad2(day);
+      var dow = new Date(y, m - 1, day).getDay();
+      var evs = byDay[key] || [];
+      html += '<div class="cal-cell' + (key === APP.today ? ' today' : '') + (dow === 0 ? ' sun' : (dow === 6 ? ' sat' : '')) + '">';
+      html += '<span class="cal-d">' + day + '</span>';
+      evs.slice(0, 2).forEach(function (l) {
+        var cls = l.status === '승인' ? 'ok' : 'wait';
+        var tc = String(l.type || '').indexOf('반차') === 0 ? ' half' : (String(l.type || '').indexOf('병가') === 0 ? ' sick' : '');
+        html += '<span class="cal-ev ' + cls + tc + '">' + U.esc(l.name) + '</span>';
+      });
+      if (evs.length > 2) html += '<span class="cal-ev more">+' + (evs.length - 2) + '</span>';
+      html += '</div>';
+    }
+    html += '</div>';
+    html += '<div class="cal-legend"><span class="cal-key ok">승인</span><span class="cal-key wait">승인 전</span><span class="cal-key half">반차</span><span class="cal-key sick">병가</span></div>';
+
+    /* 이 달 사용 내역 */
+    html += '<div class="cal-list-h">이 달 사용 내역</div>';
+    if (!list.length) {
+      html += '<div class="cal-empty">이 달에 신청된 연차·반차가 없습니다.</div>';
+    } else {
+      html += '<div class="cal-list">';
+      list.forEach(function (l) {
+        var st = l.status === '승인' ? 'ok' : 'warn';
+        var range = l.startDate === l.endDate ? U.mdLabel(l.startDate)
+          : U.mdLabel(l.startDate) + '~' + U.mdLabel(l.endDate);
+        html += '<div class="cal-item">';
+        html += '<span class="cal-when">' + U.esc(range) + '</span>';
+        html += '<span class="cal-who"><b>' + U.esc(l.name) + '</b><span>' + U.esc(l.type) + ' · ' + l.days + '일</span></span>';
+        html += '<span class="tag ' + st + '">' + l.status + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+
+    /* 그 달 출퇴근 기록 요약 */
+    var att = (APP.attMonthData || {})[mk];
+    if (att && att.length) {
+      var by = {};
+      att.forEach(function (r) {
+        var b = by[r.user_name] = by[r.user_name] || { days: 0, noOut: 0 };
+        b.days++;
+        if (!r.check_out) b.noOut++;
+      });
+      html += '<div class="cal-att"><span class="cal-att-h">출근 기록</span>';
+      Object.keys(by).forEach(function (n) {
+        html += '<span class="cal-att-i">' + U.esc(n) + ' <b>' + by[n].days + '일</b>' + (by[n].noOut ? ' <i>퇴근 미기록 ' + by[n].noOut + '</i>' : '') + '</span>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'attMonthPick') { APP.attMonth = t.value; APP.render(); }
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var a = t.getAttribute('data-action');
+    if (a !== 'att-month-prev' && a !== 'att-month-next') return;
+    APP.attMonth = stepMonthKey(attMonthKey(), a === 'att-month-prev' ? -1 : 1);
+    APP.render();
+    if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+
   window.ViewAttendance = function () {
     var m = U.me();
     var li = U.leaveInfo();
@@ -3850,6 +4386,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     /* ---- 왼쪽 ---- */
     html += '<div class="col">';
+
+    /* 월간 달력 — 이 달 누가 언제 연차·반차·근태를 썼는지 */
+    html += calCard();
 
     /* 오늘 직원 출퇴근 현황 — 대표·팀장만 (지원팀·영업부는 본인 것만) */
     if (U.canReview()) {
@@ -3999,6 +4538,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   };
 
+  /* 거래처 입력 선택지 — 표준 제약사 이름 + 회사에서 이미 쓴 거래처 */
+  function vendorOptionsHtml() {
+    var list = U.vendorList ? U.vendorList() : [];
+    return list.map(function (v) { return '<option value="' + U.esc(v) + '"></option>'; }).join('');
+  }
+
   /* ---------- 출금 결재 요청·수정 모달 ---------- */
   function findApproval(id) {
     if (!id) return null;
@@ -4038,7 +4583,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     html += '</select></label>';
     html += '</div>';
-    html += '<label class="field"><span>거래처</span><input id="apVendor" type="text" placeholder="예: ○○제약" value="' + (edit ? U.esc(a.vendor) : '') + '"></label>';
+    html += '<label class="field"><span>거래처 (제약사)</span><input id="apVendor" type="text" list="apVendorList" autocomplete="off" placeholder="목록에서 골라 쓰세요 · 예: 삼진제약" value="' + (edit ? U.esc(a.vendor) : '') + '"></label>';
+    html += '<datalist id="apVendorList">' + vendorOptionsHtml() + '</datalist>';
     html += '<label class="field"><span>금액 (원)</span><input id="apAmount" type="number" inputmode="numeric" placeholder="예: 2480000" value="' + (edit && a.amount ? a.amount : '') + '"></label>';
     var payDateVal = edit ? (U.esc(a.payDate || a.date || APP.today)) : APP.today;
     html += '<label class="field"><span>출금일 (입금할 날짜)</span><input id="apDate" type="date" value="' + payDateVal + '"></label>';
@@ -4165,7 +4711,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<p class="notice" style="margin:0">수금(입금)은 결재 대상이 아닙니다. 퇴근 후에 입금되는 건은 <b>입금일</b>을 직접 골라 기록하세요.</p>';
     }
     html += '<div class="form">';
-    html += '<label class="field"><span>거래처명</span><input id="dpVendor" type="text" placeholder="예: ○○의원" value="' + (edit ? U.esc(d.vendor) : '') + '"></label>';
+    html += '<label class="field"><span>거래처명</span><input id="dpVendor" type="text" list="dpVendorList" autocomplete="off" placeholder="목록에서 골라 쓰세요 · 예: ○○의원" value="' + (edit ? U.esc(d.vendor) : '') + '"></label>';
+    html += '<datalist id="dpVendorList">' + vendorOptionsHtml() + '</datalist>';
     html += '<label class="field"><span>입금액 (원)</span><input id="dpAmount" type="number" inputmode="numeric" placeholder="예: 6200000" value="' + (edit && d.amount ? d.amount : '') + '"></label>';
     html += '<div class="field-2">';
     html += '<label class="field"><span>입금일</span><input id="dpDate" type="date" value="' + U.esc(edit ? (d.date || APP.today) : APP.today) + '"></label>';
@@ -4472,7 +5019,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       rows.push(obj);
     });
 
-    /* 분야별 목표/실적 — 달성률 열이 없으면 만들고, 비어 있으면 계산 */
+    /* 분야별 목표/실적 — 달성률은 실적 ÷ 목표 × 100 으로 다시 계산합니다.
+       (엑셀에 1(=100%)처럼 분수로 적혀 있어도 100%로 보이게) */
     if (kind === 'goal') {
       var rateCol = null;
       cols.forEach(function (c) { if (/달성|진도/.test(c.label)) rateCol = c; });
@@ -4482,13 +5030,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       rows.forEach(function (r) {
         var tg = toNum(r.target), ac = toNum(r.actual);
-        if ((r[rateCol.key] === '' || r[rateCol.key] == null) && tg) {
-          r[rateCol.key] = Math.round(ac / tg * 1000) / 10;
+        if (tg > 0) {
+          r[rateCol.key] = Math.round((ac || 0) / tg * 1000) / 10;
+        } else {
+          var pv = toNum(r[rateCol.key]);
+          if (pv != null && pv > 0 && pv <= 1.5) r[rateCol.key] = Math.round(pv * 1000) / 10;
         }
       });
-      if (totals && (totals[rateCol.key] === '' || totals[rateCol.key] == null)) {
+      if (totals) {
         var tt = toNum(totals.target), ta = toNum(totals.actual);
-        if (tt) totals[rateCol.key] = Math.round(ta / tt * 1000) / 10;
+        if (tt > 0) totals[rateCol.key] = Math.round((ta || 0) / tt * 1000) / 10;
       }
     }
 
@@ -4624,6 +5175,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var sales = goal ? secSum(goal, 'actual') : (clients ? secSum(clients, 'amount') : (ar ? secSum(ar, 'sales') : 0));
     var target = goal ? secSum(goal, 'target') : 0;
     var collected = coll ? secSum(coll, 'collected') : (ar ? secSum(ar, 'collected') : 0);
+    var discount = coll ? secSum(coll, 'discount') : 0;
     var balance = coll ? secSum(coll, 'balance') : (ar ? secSum(ar, 'balance') : 0);
     var badDebt = (bdS ? secSum(bdS, 'balance') : 0) + (bdP ? secSum(bdP, 'balance') : 0);
     var unpaid = 0;
@@ -4636,8 +5188,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return {
       sales: sales, target: target,
       rate: target ? Math.round(sales / target * 1000) / 10 : 0,
-      collected: collected, balance: balance, badDebt: badDebt, unpaid: unpaid,
-      clientCount: clients ? clients.rows.length : 0
+      collected: collected, discount: discount, balance: balance, badDebt: badDebt, unpaid: unpaid,
+      clientCount: clients ? clients.rows.length : 0,
+      collectCount: coll ? coll.rows.length : 0
     };
   }
 
@@ -4697,11 +5250,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return state().data;
   }
 
-  /* ---- 월 이동 — 그 서브 메뉴에 저장본이 있는 달 + 올린 파일 안에 적힌 달 ---- */
+  /* ---- 월 이동 — 저장본·직접 입력이 있는 달 + 올린 파일 안에 적힌 달 ---- */
   function monthKeys(kind, withKey) {
     var keys = (APP.reportMonthList ? APP.reportMonthList(kind) : []).slice();
     function add(k) { if (k && /^\d{4}-\d{2}$/.test(k) && keys.indexOf(k) < 0) keys.push(k); }
     add(withKey);
+    if (APP.entryMonthList) APP.entryMonthList(kind).forEach(add);
     var sameKind = APP.reportKindOfState === kind;
     if (sameKind) add(APP.reportMonth);
     var st = state();
@@ -4709,40 +5263,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     keys.sort();
     return keys;
   }
-  function keyLabel(k) {
-    var p = String(k || '').split('-');
-    if (p.length < 2 || !p[0] || !p[1]) return String(k || '');
-    return Number(p[0]) + '년 ' + Number(p[1]) + '월';
+  function keyLabel(k) { return U.monthText(k); }
+  /* 기준월 선택지 — 최근 18개월 + 저장본이 있는 달(그 밖의 달도 고를 수 있게) */
+  function monthPickOptions(kind, cur) {
+    var opts = APP.monthChoices ? APP.monthChoices(18) : [];
+    var seen = {};
+    opts.forEach(function (o) { seen[o.key] = 1; });
+    monthKeys(kind).forEach(function (k) {
+      if (!seen[k]) { opts.push({ key: k, label: keyLabel(k) }); seen[k] = 1; }
+    });
+    if (cur && !seen[cur]) opts.push({ key: cur, label: keyLabel(cur) });
+    opts.sort(function (a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); });
+    return opts;
   }
-  function curMonth(kind, keys) {
-    var k = (APP.reportMonthBy || {})[kind] || '';
-    if (k && keys.indexOf(k) >= 0) return k;
-    return keys.length ? keys[keys.length - 1] : '';
-  }
+  /* 월 막대 — ‹ [2026년 11월 ▾] › : 이 달이 보고서 기준월입니다(기본 = 직전 달). */
   function monthBar(kind, rep) {
-    var keys = monthKeys(kind);
-    if (!keys.length) {
-      /* 달을 알 수 없어도 보고서가 떠 있으면 지금 기준을 보여 줍니다 */
-      if (!rep) return '';
-      return '<div class="rpt-month">' +
-        '<button type="button" class="rm-btn" data-action="rpt-month-prev" aria-label="이전 달" disabled>‹</button>' +
-        '<span class="rm-lab">기준월 미지정</span>' +
-        '<button type="button" class="rm-btn" data-action="rpt-month-next" aria-label="다음 달" disabled>›</button>' +
-        '</div>';
-    }
-    if (!rep && keys.length < 2) return '';
-    var curKey = curMonth(kind, keys);
-    var i = keys.indexOf(curKey);
+    var cur = (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
+    var opts = monthPickOptions(kind, cur);
+    var i = -1;
+    opts.forEach(function (o, j) { if (o.key === cur) i = j; });
+    if (i < 0) i = opts.length - 1;
     var html = '';
     html += '<div class="rpt-month">';
     html += '<button type="button" class="rm-btn" data-action="rpt-month-prev" aria-label="이전 달"' + (i <= 0 ? ' disabled' : '') + '>‹</button>';
-    html += '<span class="rm-lab">' + U.esc(keyLabel(curKey)) + '</span>';
-    html += '<button type="button" class="rm-btn" data-action="rpt-month-next" aria-label="다음 달"' + (i >= keys.length - 1 ? ' disabled' : '') + '>›</button>';
+    html += '<select class="rm-select" id="rptMonthPick" data-kind="' + kind + '" aria-label="기준월">';
+    opts.forEach(function (o) {
+      html += '<option value="' + U.esc(o.key) + '"' + (o.key === cur ? ' selected' : '') + '>' + U.esc(o.label) + '</option>';
+    });
+    html += '</select>';
+    html += '<button type="button" class="rm-btn" data-action="rpt-month-next" aria-label="다음 달"' + (i >= opts.length - 1 ? ' disabled' : '') + '>›</button>';
     html += '</div>';
-    if (keys.length > 1) {
+    var saved = monthKeys(kind);
+    if (saved.length > 1) {
       html += '<div class="rpt-month-list">';
-      keys.slice().reverse().forEach(function (k) {
-        html += '<button type="button" class="chip ' + (k === curKey ? 'on' : '') + '" data-action="rpt-month-pick" data-month="' + U.esc(k) + '">' + U.esc(keyLabel(k)) + '</button>';
+      saved.slice().reverse().forEach(function (k) {
+        html += '<button type="button" class="chip ' + (k === cur ? 'on' : '') + '" data-action="rpt-month-pick" data-month="' + U.esc(k) + '">' + U.esc(keyLabel(k)) + '</button>';
       });
       html += '</div>';
     }
@@ -4752,12 +5307,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* 화살표로 달 바꾸기 — 그 달 저장본만 화면에 올립니다(다른 달 로데이터는 DB에 그대로) */
   function stepMonth(dir) {
     var kind = tabKind();
-    var keys = monthKeys(kind);
-    if (!keys.length) return '';
-    var i = keys.indexOf(curMonth(kind, keys));
+    var cur = (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
+    var opts = monthPickOptions(kind, cur);
+    var i = -1;
+    opts.forEach(function (o, j) { if (o.key === cur) i = j; });
+    if (i < 0) return cur;
     var next = i + dir;
-    if (next < 0 || next >= keys.length) return APP.reportMonthBy[kind] || '';
-    APP.reportSelectMonth(kind, keys[next]);
+    if (next < 0 || next >= opts.length) return cur;
+    APP.reportSelectMonth(kind, opts[next].key);
     APP.render();
     if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
     return APP.reportMonthBy[kind] || '';
@@ -4879,6 +5436,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function hasSaved(kind) {
     if (kind === 'perf' || kind === 'collect') {
       var n = APP.reportMonthList ? APP.reportMonthList(kind).length : 0;
+      if (!n && APP.entryMonthList) n = APP.entryMonthList(kind).length;
       return n > 0 || (APP.reportKindOfState === kind && !!(APP.reportState && APP.reportState.data));
     }
     return !!(APP.reportBooks && APP.reportBooks[kind]);
@@ -4903,16 +5461,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.reportTab = tab;
     var html = reportTabs();
     if (tab === 'perf' || tab === 'collect') {
-      /* 탭을 바꾸면 그 탭에서 마지막에 보던 달로 */
-      if (APP.reportKindOfState !== tab) {
-        var keys = APP.reportMonthList(tab);
-        if (keys.length || (APP.reportState && APP.reportState.data)) {
-          APP.reportSelectMonth(tab, APP.reportMonthBy[tab] || '');
-        } else {
-          APP.reportState = { source: '', fileName: '', data: null, at: '' };
-          APP.reportKindOfState = tab;
-          APP.reportMonth = '';
-        }
+      /* 탭을 바꾸면 그 탭에서 마지막에 보던 달로 — 처음이면 직전 달(기준월) */
+      if (!APP.reportMonthBy) APP.reportMonthBy = { perf: '', collect: '' };
+      if (!APP.reportMonthBy[tab]) APP.reportMonthBy[tab] = APP.defaultReportMonth();
+      if (APP.reportKindOfState !== tab || APP.reportMonth !== APP.reportMonthBy[tab]) {
+        APP.reportSelectMonth(tab, APP.reportMonthBy[tab]);
       }
       return html + monthlyView(tab);
     }
@@ -4925,43 +5478,22 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var rep = st.data;
     var v = viewReport(rep);
     var vrep = v.rep;
+    var month = (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
     var html = '';
 
-    /* ---- 월 선택 (그 서브 메뉴에 저장된 달 · 파일 안에 적힌 달) ---- */
+    /* ---- 기준월 ---- */
     html += monthBar(kind, rep);
 
-    /* ---- 업로드 / 파일 카드 ---- */
-    html += '<div class="card rpt-up">';
-    html += '<div class="card-head"><h3>' + (isCollect ? '수금보고서' : '실적보고서') + ' <span class="tag info">스카이젯 엑셀 변환</span></h3>';
-    html += '<span class="' + (rep ? 'tag ok' : 'tag') + '">' + (rep ? (st.source === 'db' ? '저장본' : '내 파일') + ' · ' + U.esc(rep.at || '') : '업로드 전') + '</span></div>';
+    /* ---- 앱 안 직접 입력 — 매달 숫자만 넣어 저장합니다 ---- */
+    if (window.ReportEntryCard) html += window.ReportEntryCard(kind, month);
 
-    if (rep) {
-      html += '<div class="rpt-file-row"><span class="fico" style="width:24px;height:24px;border-radius:8px">📄</span>';
-      html += '<span class="rpt-file-name">' + U.esc(st.fileName) + '</span>';
-      html += '<span class="tag ok">변환 완료</span></div>';
-      html += '<div class="rpt-file-meta">시트 ' + (rep.sheets ? rep.sheets.length : 0) + '개 · 표 ' + rep.sections.length + '개 인식';
-      if (rep.month) html += ' · 기준월 ' + rep.month;
-      html += '</div>';
-      if (v.filtered) {
-        html += '<div class="rpt-file-meta">이 파일에는 ' + U.esc(v.months.map(keyLabel).join(' · ')) + ' 표가 함께 있습니다 — 지금은 <b>' + U.esc(keyLabel(v.selMonth)) + '</b> 표만 보입니다.</div>';
-      }
+    if (!rep) {
+      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:22px;line-height:1.6">'
+        + U.esc(U.monthText(month)) + ' 보고서가 아직 없습니다.<br>'
+        + '<span style="font-size:11px;font-weight:600">위 입력칸에 숫자를 넣고 저장하거나, 아래에서 엑셀을 올려 주세요.</span></div>';
+      html += uploadCard(kind, month);
+      return html;
     }
-
-    html += dropZone(!!rep);
-    if (!rep) html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">'
-      + (isCollect
-        ? '수금·회전일 · 외상매출 · 판매대행수수료 · 부동채권 표를 골라 보여 줍니다. 스카이젯 엑셀을 그대로 올리면 됩니다.'
-        : '목표/실적 · 거래처별 실적 표를 골라 보여 줍니다. 스카이젯 엑셀을 그대로 올리면 됩니다.') + '</p>';
-
-    if (rep) {
-      html += '<div class="rpt-quick">';
-      html += '<button type="button" class="btn line" data-action="rpt-clear">파일 지우기</button>';
-      html += '</div>';
-    }
-    html += '<div class="rpt-privacy">🔒 올린 파일은 브라우저에서 변환한 뒤 <b>회사 DB(Supabase)</b>에 저장됩니다. 로그인한 직원이면 다음에 접속해도 같은 보고서를 볼 수 있습니다.</div>';
-    html += '</div>';
-
-    if (!rep) return html;
 
     var ts = tabSummary(vrep, kind);
     var warns = warningsOf(vrep).filter(function (w) {
@@ -4969,19 +5501,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
 
     /* ---- 요약 ---- */
-    html += '<div class="tiles tiles-4" style="margin-top:12px">';
     if (isCollect) {
+      html += '<div class="tiles tiles-3" style="margin-top:12px">';
       html += '<div class="tile"><span class="lab">수금</span><b>' + U.man(ts.collected) + '원</b><span class="dlt">이번 달 수금 합계</span></div>';
-      html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(ts.balance) + '원</b><span class="dlt ' + (ts.balance > 0 ? 'down' : '') + '">회수 관리 대상</span></div>';
-      html += '<div class="tile"><span class="lab">부동채권</span><b>' + U.man(ts.badDebt) + '원</b><span class="dlt down">회수 어려움</span></div>';
-      html += '<div class="tile"><span class="lab">수수료 미입금</span><b>' + U.man(ts.unpaid) + '원</b><span class="dlt' + (ts.unpaid > 0 ? ' down' : '') + '">판매대행</span></div>';
+      html += '<div class="tile"><span class="lab">할인액</span><b>' + U.man(ts.discount) + '원</b><span class="dlt">매입할인</span></div>';
+      html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(ts.balance) + '원</b><span class="dlt' + (ts.balance > 0 ? ' down' : '') + '">회수 관리 대상</span></div>';
+      html += '</div>';
     } else {
-      html += '<div class="tile"><span class="lab">매출</span><b>' + U.man(ts.sales) + '원</b><span class="dlt">목표 ' + (ts.target ? ts.rate + '% 달성' : '—') + '</span></div>';
+      html += '<div class="tiles" style="margin-top:12px">';
+      html += '<div class="tile"><span class="lab">매출</span><b>' + (ts.sales ? U.man(ts.sales) + '원' : '—') + '</b><span class="dlt">이번 달 매출 합계</span></div>';
       html += '<div class="tile"><span class="lab">목표</span><b>' + (ts.target ? U.man(ts.target) + '원' : '—') + '</b><span class="dlt">' + (ts.target ? '달성률 ' + ts.rate + '%' : '목표 미입력') + '</span></div>';
-      html += '<div class="tile"><span class="lab">거래처</span><b>' + (ts.clientCount ? U.num(ts.clientCount) + '곳' : '—') + '</b><span class="dlt">거래처별 실적 표</span></div>';
-      html += '<div class="tile"><span class="lab">실적 표</span><b>' + U.num(vrep.sections.length) + '개</b><span class="dlt">' + (ts.target ? '달성률 ' + ts.rate + '%' : '목표·실적') + '</span></div>';
+      html += '</div>';
     }
-    html += '</div>';
 
     /* ---- 주의 항목 — 대표 화면 전용 ---- */
     if (U.isCeo()) {
@@ -5065,10 +5596,46 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     }
 
-    html += '<div class="notice" style="margin-top:12px">변환한 보고서는 회사 DB에 저장되었습니다. 다른 직원도 로그인해서 같은 보고서를 열 수 있습니다.</div>';
+    html += '<div class="notice" style="margin-top:12px">' + U.esc(U.monthText(month)) + ' 보고서는 회사 DB에 저장되어, 로그인한 직원이면 누구나 같은 달 보고서를 열 수 있습니다.</div>';
+
+    /* ---- 엑셀로 올리기 (보조) ---- */
+    html += uploadCard(kind, month);
 
     return html;
-  };
+  }
+
+  /* ---- 올린 엑셀 카드 (보조 수단) — 위에서 고른 기준월로 저장 ---- */
+  function uploadCard(kind, month) {
+    var isCollect = kind === 'collect';
+    var up = APP.reportRecord ? APP.reportRecord(kind, month) : null;
+    if (up && up.data && up.data.entryRows) up = null;   /* 직접 입력 저장본은 엑셀로 치지 않습니다 */
+    var html = '<div class="card rpt-up" style="margin-top:12px">';
+    html += '<div class="card-head"><h3>엑셀로 올리기 <span class="tag">보조</span></h3>';
+    html += '<span class="' + (up ? 'tag ok' : 'tag') + '">' + (up ? '올린 파일 있음' : '업로드 전') + '</span></div>';
+    html += '<div class="rpt-target">기준월 <b>' + U.esc(U.monthText(month)) + '</b> 로 저장됩니다.</div>';
+    if (up) {
+      html += '<div class="rpt-file-row"><span class="fico" style="width:22px;height:22px;border-radius:7px">📄</span>';
+      html += '<span class="rpt-file-name">' + U.esc(up.fileName || '올린 파일') + '</span>';
+      html += '<span class="tag ok">변환 완료</span></div>';
+      html += '<div class="rpt-file-meta">시트 ' + ((up.data && up.data.sheets) ? up.data.sheets.length : 0) + '개 · 표 ' + ((up.data && up.data.sections) ? up.data.sections.length : 0) + '개 인식';
+      if (up.savedAt) html += ' · ' + U.esc(up.savedAt);
+      html += '</div>';
+      var uv = up.data ? viewReport(up.data) : null;
+      if (uv && uv.filtered) {
+        html += '<div class="rpt-file-meta">이 파일에는 ' + U.esc(uv.months.map(keyLabel).join(' · ')) + ' 표가 함께 있습니다 — 지금은 <b>' + U.esc(keyLabel(uv.selMonth)) + '</b> 표만 보입니다.</div>';
+      }
+    }
+    html += dropZone(!!up);
+    if (!up) {
+      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">'
+        + (isCollect
+          ? '스카이젯 수금·외상매출·판매대행수수료·부동채권 표를 올리면 표로 정리해 보여 줍니다.'
+          : '스카이젯 목표/실적·거래처별 실적 표를 올리면 표로 정리해 보여 줍니다.') + '</p>';
+    }
+    html += '<div class="rpt-privacy">🔒 올린 파일은 브라우저에서 변환한 뒤 <b>회사 DB(Supabase)</b>에 저장됩니다.</div>';
+    html += '</div>';
+    return html;
+  }
 
   /* 칩 이름 — 표에 적힌 제목이 쓸 만하면 그대로, 아니면 종류 이름 */
   var KIND_LABEL = {
@@ -5150,7 +5717,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function renderSection(sec, idx) {
     var html = '';
     html += '<div class="card rpt-sec" id="rptsec-' + idx + '">';
-    html += '<div class="card-head"><h3>' + U.esc(sec.title) + ' <span class="tag ok">' + (APP.reportState && APP.reportState.source === 'db' ? '저장본' : '내 파일') + '</span></h3>';
+    var srcTag = (APP.reportState && APP.reportState.source === 'entry') ? '직접 입력'
+      : (APP.reportState && APP.reportState.source === 'db' ? '저장본' : '내 파일');
+    html += '<div class="card-head"><h3>' + U.esc(sec.title) + ' <span class="tag ok">' + srcTag + '</span></h3>';
     html += '<span class="tag">' + sec.rows.length + '행</span></div>';
 
     if (!sec.rows.length) {
@@ -5246,6 +5815,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function readFile(file, kind) {
     if (!file) return;
     kind = (kind === 'collect') ? 'collect' : 'perf';
+    /* 기준월 — 위에서 고른 달(기본: 직전 달)로 저장합니다 */
+    var mk = (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
     var name = file.name || '업로드';
     var ext = (name.split('.').pop() || '').toLowerCase();
     if (['xlsx', 'xls', 'csv'].indexOf(ext) < 0) {
@@ -5263,11 +5834,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           : XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false });
         var rep = parseWorkbook(wb, name);
         rep.kind = kind;
+        rep.fileMonth = rep.month || '';    /* 파일에서 읽은 달 — 참고용 */
+        rep.month = mk;                     /* 기준월(고른 달)로 저장 */
         if (!rep.sections.length) {
           APP.toast('표를 찾지 못했습니다. 열 이름이 있는 행을 확인해 주세요.');
         }
         setReport(rep, kind);
-        APP.toast(name + ' 변환 완료 · 표 ' + rep.sections.length + '개 · ' + U.fmtSize(file.size));
+        APP.toast(name + ' 변환 완료 · 표 ' + rep.sections.length + '개 · 기준월 ' + U.monthText(mk) + '로 저장');
         saveToDb(rep, name, kind);
       } catch (err) {
         APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
@@ -5301,6 +5874,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
     }
   };
+
+  /* 기준월 선택 — 그 달로 보고서를 보고, 엑셀도 그 달로 저장합니다 */
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'rptMonthPick') {
+      APP.reportPickMonth(t.getAttribute('data-kind') || tabKind(), t.value);
+    }
+  });
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
@@ -5349,6 +5931,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* =========================================================
      G. 초기화
      ========================================================= */
+  /* 테스트·재사용용 (엑셀 워크북 → 보고서) */
+  APP.reportParse = parseWorkbook;
   APP.reportSummary = function () { return summaryOf(state().data); };
   APP.reportWarnings = function () { return warningsOf(state().data); };
   APP.reportLoadFile = readFile;
@@ -5716,18 +6300,35 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       '<span>클릭해서 파일 선택 · 여기로 끌어다 놓기 · .xls / .xlsx / .csv</span></span></label>';
   }
 
-  /* 달 전환 — 그 서브 메뉴에 저장된 달만 */
+  /* 달 선택지 — 최근 18개월 + 저장된 달 */
+  function bookMonthOptions(kind, cur) {
+    var opts = APP.monthChoices ? APP.monthChoices(18) : [];
+    var seen = {};
+    opts.forEach(function (o) { seen[o.key] = 1; });
+    APP.bookMonthList(kind).forEach(function (k) {
+      if (!seen[k]) { opts.push({ key: k, label: monthLabel(k) }); seen[k] = 1; }
+    });
+    if (cur && !seen[cur]) opts.push({ key: cur, label: monthLabel(cur) });
+    opts.sort(function (a, b) { return a.key < b.key ? -1 : (a.key > b.key ? 1 : 0); });
+    return opts;
+  }
+  /* 달 전환 — ‹ [2026년 11월 ▾] › : 이 달이 기준월입니다(기본 = 직전 달) */
   function bookMonthBar(kind) {
-    var keys = APP.bookMonthList(kind);
-    if (!keys.length) return '';
-    var cur = APP.bookMonth[kind] || keys[keys.length - 1];
-    var i = keys.indexOf(cur);
-    if (i < 0) i = keys.length - 1;
+    var cur = APP.bookMonth[kind] || APP.defaultReportMonth();
+    var opts = bookMonthOptions(kind, cur);
+    var i = -1;
+    opts.forEach(function (o, j) { if (o.key === cur) i = j; });
+    if (i < 0) i = opts.length - 1;
     var html = '<div class="rpt-month">';
     html += '<button type="button" class="rm-btn" data-action="book-month-prev" data-kind="' + kind + '" aria-label="이전 달"' + (i <= 0 ? ' disabled' : '') + '>‹</button>';
-    html += '<span class="rm-lab">' + U.esc(monthLabel(cur)) + '</span>';
-    html += '<button type="button" class="rm-btn" data-action="book-month-next" data-kind="' + kind + '" aria-label="다음 달"' + (i >= keys.length - 1 ? ' disabled' : '') + '>›</button>';
+    html += '<select class="rm-select" id="bookMonthPick" data-kind="' + kind + '" aria-label="기준월">';
+    opts.forEach(function (o) {
+      html += '<option value="' + U.esc(o.key) + '"' + (o.key === cur ? ' selected' : '') + '>' + U.esc(o.label) + '</option>';
+    });
+    html += '</select>';
+    html += '<button type="button" class="rm-btn" data-action="book-month-next" data-kind="' + kind + '" aria-label="다음 달"' + (i >= opts.length - 1 ? ' disabled' : '') + '>›</button>';
     html += '</div>';
+    var keys = APP.bookMonthList(kind);
     if (keys.length > 1) {
       html += '<div class="rpt-month-list">';
       keys.slice().reverse().forEach(function (k) {
@@ -5854,6 +6455,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   window.ReportBooksView = function (kind) {
     var K = KINDS[kind];
     if (!K) return '';
+    /* 기준월 기본값 — 직전 달 */
+    if (!APP.bookMonth[kind]) APP.bookSelectMonth(kind, APP.defaultReportMonth());
     var st = APP.reportBooks ? APP.reportBooks[kind] : null;
     var html = '';
 
@@ -5872,6 +6475,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '</div>';
     }
 
+    html += '<div class="rpt-target">기준월 <b>' + U.esc(monthLabel(APP.bookMonth[kind] || APP.defaultReportMonth())) + '</b> 로 저장됩니다.</div>';
     html += dropZone(kind, !!st);
     if (!st) {
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">' + K.note + '<br><span style="font-size:11px;color:var(--ink3)">표에 이 열이 있으면 자동으로 잡습니다: ' + K.hint + '</span></p>';
@@ -5972,14 +6576,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           wb = XLSX.read(new Uint8Array(fr.result), { type: 'array', cellDates: false });
         }
         var st = build(wb, name, kind, file.size);
-        /* 그 달 정하기 — 파일명 → 표의 일자 → 지금 보던 달 → 이번 달 */
-        var mk = monthFrom(name) || monthFromRows(st, kind) || APP.bookMonth[kind] || APP.month;
+        /* 그 달 정하기 — 위에서 고른 기준월(기본: 직전 달)로 저장합니다 */
+        var mk = APP.bookMonth[kind] || APP.defaultReportMonth();
         st.month = mk;
+        st.fileMonth = monthFrom(name) || monthFromRows(st, kind) || '';   /* 파일에서 읽은 달 — 참고용 */
         var nm = normalize(st, kind);
         st.vendors = st.vendors || 0;
         APP.bookRemember(kind, mk, { key: mk, month: mk, fileName: name, at: st.at, savedAt: '', id: '', data: st });
         APP.render();
-        APP.toast(name + ' · ' + nm.rows.length + '행 (브라우저에서 읽음)');
+        APP.toast(name + ' · ' + nm.rows.length + '행 · 기준월 ' + monthLabel(mk) + '로 저장');
         save(kind, st, mk);
       } catch (err) {
         APP.toast('파일을 읽지 못했습니다: ' + (err && err.message ? err.message : '형식 확인'));
@@ -6012,16 +6617,27 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   };
 
   function stepBookMonth(kind, dir) {
-    var keys = APP.bookMonthList(kind);
-    if (!keys.length) return;
-    var i = keys.indexOf(APP.bookMonth[kind]);
-    if (i < 0) i = keys.length - 1;
+    var cur = APP.bookMonth[kind] || APP.defaultReportMonth();
+    var opts = bookMonthOptions(kind, cur);
+    var i = -1;
+    opts.forEach(function (o, j) { if (o.key === cur) i = j; });
+    if (i < 0) return;
     var next = i + dir;
-    if (next < 0 || next >= keys.length) return;
-    APP.bookSelectMonth(kind, keys[next]);
+    if (next < 0 || next >= opts.length) return;
+    APP.bookSelectMonth(kind, opts[next].key);
     APP.render();
     if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
   }
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || !t.id) return;
+    if (t.id === 'bookMonthPick') {
+      APP.bookSelectMonth(t.getAttribute('data-kind') || APP.reportTab, t.value);
+      APP.render();
+      if (window.scrollTo) window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  });
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
@@ -6085,6 +6701,453 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.reportBookParse = build;
   APP.reportBookNormalize = normalize;
   APP.reportBookFields = function (kind) { return FIELDS[kind] || []; };
+})();
+
+/* =========================================================
+   13) 보고서 — 실적보고서 · 수금보고서 앱 안 직접 입력
+   - 스카이젯에서 받은 엑셀을 올리는 대신, 담당자가 확인한 숫자를
+     화면에서 바로 넣고 달마다 저장합니다.
+   - 기본값(분야·거래처)은 그대로 두고 그 달 숫자만 바꿔 저장합니다.
+   - 저장: report_entries(표) → SQL 실행 전이면 monthly_reports 에 보관.
+   ========================================================= */
+(function () {
+  'use strict';
+  var U = APP.util;
+
+  function isKind(k) { return k === 'perf' || k === 'collect'; }
+  function text(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? Math.round(v) : 0;
+    var s = String(v == null ? '' : v).replace(/[,\s원₩]/g, '');
+    if (!s) return 0;
+    var neg = s.charAt(0) === '-' || /^\(.*\)$/.test(s);
+    s = s.replace(/[()\-]/g, '');
+    var n = Number(s);
+    if (!isFinite(n)) return 0;
+    return neg ? -Math.round(n) : Math.round(n);
+  }
+  function pct1(n) { return Math.round(n * 10) / 10; }
+  function rateOf(a, t) { return t > 0 ? pct1((a || 0) / t * 100) : 0; }
+  function rateText(a, t) { return t > 0 ? rateOf(a, t) + '%' : '—'; }
+
+  /* ---------- 저장고 ---------- */
+  function store() { if (!APP.entryStore) APP.entryStore = {}; return APP.entryStore; }
+  function keyOf(kind, month) { return kind + '|' + month; }
+
+  function rowsOf(kind, raw) {
+    return (raw || []).map(function (r) {
+      if (kind === 'perf') return { cat: text(r.cat), target: num(r.target), actual: num(r.actual) };
+      return { vendor: text(r.vendor), collected: num(r.collected), discount: num(r.discount), balance: num(r.balance) };
+    });
+  }
+
+  /* 그 달 직접 입력본 — 메모리 → 보고서 저장소(예전 방식 저장본) 순서 */
+  function get(kind, month) {
+    if (!isKind(kind) || !month) return null;
+    var rec = store()[keyOf(kind, month)];
+    if (rec && rec.rows && rec.rows.length) {
+      return {
+        kind: kind, month: month, rows: rowsOf(kind, rec.rows),
+        at: rec.at || '', by: rec.by || '', savedAt: rec.savedAt || ''
+      };
+    }
+    var rep = APP.reportRecord ? APP.reportRecord(kind, month) : null;
+    var d = rep && rep.data;
+    if (d && d.entryRows && d.entryRows.length) {
+      return {
+        kind: kind, month: month, rows: rowsOf(kind, d.entryRows),
+        at: d.at || '', by: d.by || '', savedAt: d.savedAt || ''
+      };
+    }
+    return null;
+  }
+  APP.entryGet = get;
+
+  APP.entryMonthList = function (kind) {
+    var seen = {}, out = [];
+    function add(m) { if (m && /^\d{4}-\d{2}$/.test(m) && !seen[m]) { seen[m] = 1; out.push(m); } }
+    Object.keys(store()).forEach(function (k) {
+      var p = k.split('|');
+      if (p[0] === kind) add(p[1]);
+    });
+    (APP.reportMonthList ? APP.reportMonthList(kind) : []).forEach(function (m) {
+      var rec = APP.reportRecord(kind, m);
+      if (rec && rec.data && rec.data.entryRows && rec.data.entryRows.length) add(m);
+    });
+    out.sort();
+    return out;
+  };
+
+  /* ---------- 입력본 → 보고서 표 ---------- */
+  function sections(kind, rows) {
+    if (kind === 'perf') {
+      var list = [], tT = 0, tA = 0;
+      (rows || []).forEach(function (r) {
+        var cat = text(r.cat), t = num(r.target), a = num(r.actual);
+        if (!cat && !t && !a) return;
+        tT += t; tA += a;
+        list.push({ cat: cat || '-', target: t, actual: a, rate: rateOf(a, t) });
+      });
+      return [{
+        kind: 'goal', title: '분야별 목표/실적',
+        cols: [
+          { key: 'cat', label: '종별', num: 0 },
+          { key: 'target', label: '목표', num: 1 },
+          { key: 'actual', label: '실적', num: 1 },
+          { key: 'rate', label: '달성률', pct: true, num: 1 }
+        ],
+        rows: list,
+        totals: { cat: '합계', target: tT, actual: tA, rate: rateOf(tA, tT) },
+        note: ''
+      }];
+    }
+    var cRows = [], tC = 0, tD = 0, tB = 0;
+    (rows || []).forEach(function (r) {
+      var v = text(r.vendor), c = num(r.collected), d = num(r.discount), b = num(r.balance);
+      if (!v && !c && !d && !b) return;
+      tC += c; tD += d; tB += b;
+      cRows.push({ name: v || '-', collected: c, discount: d, balance: b });
+    });
+    return [{
+      kind: 'collection', title: '수금 현황',
+      cols: [
+        { key: 'name', label: '거래처', num: 0 },
+        { key: 'collected', label: '수금액', num: 1 },
+        { key: 'discount', label: '할인액', num: 1 },
+        { key: 'balance', label: '채권잔액', num: 1 }
+      ],
+      rows: cRows,
+      totals: { name: '합계', collected: tC, discount: tD, balance: tB },
+      note: ''
+    }];
+  }
+
+  function makeReport(kind, month, rec) {
+    return {
+      kind: kind, month: month, entry: 1,
+      fileName: '직접 입력',
+      at: rec.at || '', savedAt: rec.savedAt || '', by: rec.by || '',
+      sheets: [], raw: [],
+      sections: sections(kind, rec.rows),
+      entryRows: rowsOf(kind, rec.rows)
+    };
+  }
+  /* 월간 보고서 화면이 쓰는 보고서 모양으로 */
+  APP.entryReport = function (kind, month) {
+    var rec = get(kind, month);
+    return rec ? makeReport(kind, month, rec) : null;
+  };
+
+  /* ---------- 기본 입력값 ---------- */
+  function carry(kind, month) {
+    var months = APP.entryMonthList(kind).filter(function (k) { return k < month; });
+    for (var i = months.length - 1; i >= 0; i--) {
+      var rec = get(kind, months[i]);
+      if (rec && rec.rows.length) return rec.rows;
+    }
+    return null;
+  }
+  function seed(kind, month) {
+    var base = carry(kind, month);
+    if (base && base.length) {
+      return base.map(function (r) {
+        if (kind === 'perf') return { cat: r.cat, target: 0, actual: 0 };
+        return { vendor: r.vendor, collected: 0, discount: 0, balance: 0 };
+      });
+    }
+    if (kind === 'perf') {
+      return (APP.perfCats || ['도매', 'CSO', '요양기관'])
+        .filter(function (c) { return c !== '전체'; })
+        .map(function (c) { return { cat: c, target: 0, actual: 0 }; });
+    }
+    var names = U.entryVendorList ? U.entryVendorList() : [];
+    if (!names.length) return [blankRow(kind)];
+    return names.map(function (v) { return { vendor: v, collected: 0, discount: 0, balance: 0 }; });
+  }
+  function blankRow(kind) {
+    return kind === 'perf'
+      ? { cat: '', target: 0, actual: 0 }
+      : { vendor: '', collected: 0, discount: 0, balance: 0 };
+  }
+  function draft(kind, month) {
+    var d = APP.entryDraft;
+    if (d && d.kind === kind && d.month === month) return d;
+    var rec = get(kind, month);
+    d = {
+      kind: kind, month: month,
+      rows: rec ? rowsOf(kind, rec.rows) : seed(kind, month),
+      saved: !!rec
+    };
+    if (!d.rows.length) d.rows = [blankRow(kind)];
+    APP.entryDraft = d;
+    return d;
+  }
+
+  function sumsOf(kind, rows) {
+    var s = { target: 0, actual: 0, collected: 0, discount: 0, balance: 0 };
+    (rows || []).forEach(function (r) {
+      if (kind === 'perf') { s.target += num(r.target); s.actual += num(r.actual); }
+      else { s.collected += num(r.collected); s.discount += num(r.discount); s.balance += num(r.balance); }
+    });
+    return s;
+  }
+
+  /* ---------- 화면 ---------- */
+  function fieldNum(kind, f, i, v, label) {
+    return '<input class="ent-num" id="ent-' + f + '-' + i + '" data-ent="' + f + '" data-i="' + i + '"'
+      + ' type="number" inputmode="numeric" min="0" step="1" value="' + (num(v) ? num(v) : '') + '"'
+      + ' placeholder="0" aria-label="' + label + '">';
+  }
+  function rowHtml(kind, r, i) {
+    var html = '<tr class="ent-row">';
+    if (kind === 'perf') {
+      html += '<td><input class="ent-txt" id="ent-cat-' + i + '" data-ent="cat" data-i="' + i + '"'
+        + ' type="text" value="' + U.esc(r.cat) + '" placeholder="예: 도매" list="entCatList" aria-label="종별"></td>';
+      html += '<td class="num">' + fieldNum(kind, 'target', i, r.target, '목표') + '</td>';
+      html += '<td class="num">' + fieldNum(kind, 'actual', i, r.actual, '실적') + '</td>';
+      html += '<td class="num ent-rate" id="ent-rate-' + i + '">' + rateText(num(r.actual), num(r.target)) + '</td>';
+    } else {
+      html += '<td><input class="ent-txt" id="ent-vendor-' + i + '" data-ent="vendor" data-i="' + i + '"'
+        + ' type="text" value="' + U.esc(r.vendor) + '" placeholder="예: ○○의원" list="entVendorList" aria-label="거래처"></td>';
+      html += '<td class="num">' + fieldNum(kind, 'collected', i, r.collected, '수금액') + '</td>';
+      html += '<td class="num">' + fieldNum(kind, 'discount', i, r.discount, '할인액') + '</td>';
+      html += '<td class="num">' + fieldNum(kind, 'balance', i, r.balance, '채권잔액') + '</td>';
+    }
+    html += '<td><button type="button" class="ent-del" data-action="ent-del" data-i="' + i + '" aria-label="이 줄 지우기">✕</button></td>';
+    html += '</tr>';
+    return html;
+  }
+  function footHtml(kind, rows) {
+    var s = sumsOf(kind, rows);
+    if (kind === 'perf') {
+      return '<td class="num" id="ent-sumTarget">' + U.num(s.target) + '</td>'
+        + '<td class="num" id="ent-sumActual">' + U.num(s.actual) + '</td>'
+        + '<td class="num ent-rate" id="ent-sumRate">' + rateText(s.actual, s.target) + '</td>';
+    }
+    return '<td class="num" id="ent-sumCollected">' + U.num(s.collected) + '</td>'
+      + '<td class="num" id="ent-sumDiscount">' + U.num(s.discount) + '</td>'
+      + '<td class="num" id="ent-sumBalance">' + U.num(s.balance) + '</td>';
+  }
+  function optionsHtml(list) {
+    return (list || []).map(function (v) { return '<option value="' + U.esc(v) + '"></option>'; }).join('');
+  }
+
+  window.ReportEntryCard = function (kind, month) {
+    kind = kind === 'collect' ? 'collect' : 'perf';
+    month = month || (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
+    var d = draft(kind, month);
+    var rec = get(kind, month);
+    var perf = kind === 'perf';
+    var html = '<div class="card rpt-entry">';
+    html += '<div class="card-head"><h3>' + (perf ? '실적 입력' : '수금 입력') + ' <span class="tag info">직접 입력</span></h3>';
+    html += '<span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
+    html += '<div class="tbl-wrap"><table class="entry-tbl"><thead><tr>';
+    if (perf) html += '<th>종별</th><th class="num">목표</th><th class="num">실적</th><th class="num">달성률</th><th></th>';
+    else html += '<th>거래처</th><th class="num">수금액</th><th class="num">할인액</th><th class="num">채권잔액</th><th></th>';
+    html += '</tr></thead><tbody>';
+    d.rows.forEach(function (r, i) { html += rowHtml(kind, r, i); });
+    html += '</tbody><tfoot><tr><td>합계</td>' + footHtml(kind, d.rows) + '<td></td></tr></tfoot></table></div>';
+
+    if (perf) {
+      var cats = (APP.perfCats || []).filter(function (c) { return c !== '전체'; });
+      d.rows.forEach(function (r) { if (r.cat && cats.indexOf(r.cat) < 0) cats.push(r.cat); });
+      html += '<datalist id="entCatList">' + optionsHtml(cats) + '</datalist>';
+    } else {
+      var vs = U.entryVendorList ? U.entryVendorList() : [];
+      d.rows.forEach(function (r) { if (r.vendor && vs.indexOf(r.vendor) < 0) vs.push(r.vendor); });
+      html += '<datalist id="entVendorList">' + optionsHtml(vs) + '</datalist>';
+    }
+
+    html += '<p class="entry-note">' + (perf
+      ? '목표·실적을 넣으면 달성률은 자동으로 계산됩니다.'
+      : '지난달 거래처를 그대로 불러왔습니다. 이번 달 수금액·할인액·채권잔액만 넣어 주세요.') + '</p>';
+    html += '<div class="entry-act">';
+    html += '<button type="button" class="btn ghost sm" data-action="ent-add" data-kind="' + kind + '">＋ 행 추가</button>';
+    html += '<button type="button" class="btn primary sm" data-action="ent-save" data-kind="' + kind + '">저장</button>';
+    html += '</div>';
+    html += '<div class="entry-foot">' + (rec
+      ? '저장됨 · ' + U.esc(rec.by || '') + ' ' + U.esc(rec.savedAt || rec.at || '')
+      : '아직 저장하지 않았습니다.') + '</div>';
+    html += '</div>';
+    return html;
+  };
+
+  /* ---------- 입력값 읽기·미리보기 ---------- */
+  function readInputs() {
+    var d = APP.entryDraft;
+    if (!d) return;
+    var fields = d.kind === 'perf' ? ['cat', 'target', 'actual'] : ['vendor', 'collected', 'discount', 'balance'];
+    d.rows.forEach(function (r, i) {
+      fields.forEach(function (f) {
+        var e = document.getElementById('ent-' + f + '-' + i);
+        if (!e) return;
+        r[f] = (f === 'cat' || f === 'vendor') ? e.value : num(e.value);
+      });
+    });
+  }
+  function setText(id, v) {
+    var e = document.getElementById(id);
+    if (e) e.textContent = v;
+  }
+  function refresh() {
+    var d = APP.entryDraft;
+    if (!d) return;
+    var s = sumsOf(d.kind, d.rows);
+    if (d.kind === 'perf') {
+      d.rows.forEach(function (r, i) { setText('ent-rate-' + i, rateText(num(r.actual), num(r.target))); });
+      setText('ent-sumTarget', U.num(s.target));
+      setText('ent-sumActual', U.num(s.actual));
+      setText('ent-sumRate', rateText(s.actual, s.target));
+    } else {
+      setText('ent-sumCollected', U.num(s.collected));
+      setText('ent-sumDiscount', U.num(s.discount));
+      setText('ent-sumBalance', U.num(s.balance));
+    }
+  }
+
+  /* ---------- 저장 ---------- */
+  async function saveFallback(kind, month, rec, commit) {
+    /* SQL을 아직 실행하지 않았을 때 — 기존 보고서 저장소(monthly_reports)에 남깁니다 */
+    if (!window.BLN || !APP.user) { commit(''); return; }
+    var r = await BLN.insert('monthly_reports', {
+      month: month,
+      file_name: '직접 입력',
+      data: makeReport(kind, month, rec),
+      uploaded_by: U.userName()
+    });
+    if (!r || !r.ok) {
+      if (APP.toastErr) APP.toastErr((r && r.msg) || '보고서를 저장하지 못했습니다.');
+      return;
+    }
+    commit((r.row && r.row.id) || '');
+  }
+
+  async function save(kind) {
+    var d = APP.entryDraft;
+    if (!d || d.kind !== kind) return;
+    readInputs();
+    var rows = d.rows.filter(function (r) {
+      if (kind === 'perf') return text(r.cat) || num(r.target) || num(r.actual);
+      return text(r.vendor) || num(r.collected) || num(r.discount) || num(r.balance);
+    });
+    if (!rows.length) { APP.toast('입력한 내용이 없습니다.'); return; }
+    for (var i = 0; i < rows.length; i++) {
+      if (kind === 'perf' && (num(rows[i].target) || num(rows[i].actual)) && !text(rows[i].cat)) {
+        APP.toast((i + 1) + '번째 줄의 종별을 입력해 주세요.');
+        return;
+      }
+      if (kind === 'collect' && (num(rows[i].collected) || num(rows[i].discount) || num(rows[i].balance)) && !text(rows[i].vendor)) {
+        APP.toast((i + 1) + '번째 줄의 거래처를 입력해 주세요.');
+        return;
+      }
+    }
+    if (APP.busy) return;
+    APP.busy = true;
+    var month = d.month;
+    var rec = {
+      kind: kind, month: month, rows: rows,
+      at: U.nowHM(), by: U.userName(), savedAt: U.nowHM() + ' 저장'
+    };
+    function commit(id) {
+      store()[keyOf(kind, month)] = rec;
+      d.rows = rows;
+      d.saved = true;
+      if (APP.reportRemember) {
+        APP.reportRemember(kind, month, {
+          fileName: '직접 입력', at: rec.at, savedAt: rec.savedAt, id: id || '',
+          data: makeReport(kind, month, rec)
+        });
+      }
+      APP.render();
+      APP.toast(U.monthText(month) + ' ' + (kind === 'perf' ? '실적' : '수금') + '을 저장했습니다.');
+    }
+    try {
+      if (!window.BLN) { commit(''); return; }
+      if (BLN.saveEntry) {
+        var r = await BLN.saveEntry(kind, month, rows);
+        if (r && r.ok) { commit((r.row && r.row.id) || ''); return; }
+        if (r && r.missing) { await saveFallback(kind, month, rec, commit); return; }
+        if (APP.toastErr) APP.toastErr((r && r.msg) || '저장하지 못했습니다.');
+        return;
+      }
+      await saveFallback(kind, month, rec, commit);
+    } catch (e) {
+      if (APP.toastErr) APP.toastErr(BLN.errMsg ? BLN.errMsg(e) : '저장하지 못했습니다.');
+    } finally {
+      APP.busy = false;
+    }
+  }
+  APP.entrySave = save;
+
+  /* ---------- 불러오기 ---------- */
+  APP.hydrateEntries = function (list) {
+    (list || []).forEach(function (r) {
+      if (!isKind(r.kind)) return;
+      var month = String(r.month || '').slice(0, 10);
+      if (!/^\d{4}-\d{2}$/.test(month)) return;
+      var rows = r.rows;
+      if (typeof rows === 'string') {
+        try { rows = JSON.parse(rows); } catch (e) { rows = null; }
+      }
+      if (!rows || !rows.length) return;
+      var at = r.updated_at ? U.hhmm(r.updated_at) : '';
+      store()[keyOf(r.kind, month)] = {
+        kind: r.kind, month: month, rows: rowsOf(r.kind, rows),
+        at: at, by: r.updated_by || '',
+        savedAt: at ? at + ' 저장' : ''
+      };
+    });
+  };
+
+  APP.loadEntries = function () {
+    if (!window.BLN || !BLN.loadEntries || !APP.user) return;
+    BLN.loadEntries().then(function (r) {
+      if (!r || !r.ok) return;
+      APP.hydrateEntries(r.rows);
+      if (APP.view === 'report') APP.render();
+    }).catch(function () { /* SQL 미실행 등 — 무시하고 예전 저장본으로 동작 */ });
+  };
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.getAttribute) return;
+    var f = t.getAttribute('data-ent');
+    if (!f) return;
+    var d = APP.entryDraft;
+    if (!d) return;
+    var i = Number(t.getAttribute('data-i'));
+    var row = d.rows[i];
+    if (!row) return;
+    row[f] = (f === 'cat' || f === 'vendor') ? t.value : num(t.value);
+    refresh();
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-action]');
+    if (!t) return;
+    var action = t.getAttribute('data-action');
+    if (!action || action.indexOf('ent-') !== 0) return;
+    var d = APP.entryDraft;
+    if (action === 'ent-add') {
+      if (!d) return;
+      readInputs();
+      d.rows.push(blankRow(d.kind));
+      APP.render();
+      return;
+    }
+    if (action === 'ent-del') {
+      if (!d) return;
+      readInputs();
+      var i = Number(t.getAttribute('data-i'));
+      if (isNaN(i)) return;
+      d.rows.splice(i, 1);
+      if (!d.rows.length) d.rows.push(blankRow(d.kind));
+      APP.render();
+      return;
+    }
+    if (action === 'ent-save') { save(t.getAttribute('data-kind') || (d && d.kind) || 'perf'); return; }
+  });
 })();
 
 /* =========================================================
@@ -6823,7 +7886,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var ap = APP.approvals.filter(function (x) { return x.id === id; })[0];
     if (!ap) { toast('결재를 찾을 수 없습니다.'); return; }
     if (!U.canEditApproval(ap)) { toast('결재 전 요청만 수정할 수 있습니다.'); return; }
-    var vendor = (el('apVendor').value || '').trim();
+    var vendor = U.stdVendor((el('apVendor').value || '').trim());
     var amount = Number(el('apAmount').value) || 0;
     var reason = (el('apReason').value || '').trim();
     var round = el('apRound').value;
@@ -6887,7 +7950,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* 출금 결재 요청 */
   async function submitApproval() {
     if (!U.canRequestWithdraw()) { toast('출금 결재 요청 권한이 없습니다.'); return; }
-    var vendor = (el('apVendor').value || '').trim();
+    var vendor = U.stdVendor((el('apVendor').value || '').trim());
     var amount = Number(el('apAmount').value) || 0;
     var reason = (el('apReason').value || '').trim();
     if (!vendor) { toast('거래처를 입력해 주세요.'); return; }
@@ -6935,7 +7998,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   /* 입금 기록 — 신규 (입금일 지정 가능) */
   async function submitDeposit() {
     if (!U.canDeposit()) { toast('입금 기록은 팀장·대표만 할 수 있습니다.'); return; }
-    var dv = (el('dpVendor').value || '').trim();
+    var dv = U.stdVendor((el('dpVendor').value || '').trim());
     var damt = Number(el('dpAmount').value) || 0;
     if (!dv) { toast('거래처명을 입력해 주세요.'); return; }
     if (!damt) { toast('입금액을 입력해 주세요.'); return; }
@@ -6961,9 +8024,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       if (!r.ok) { handleFail(r); return; }
       APP.deposits.unshift(APP.map.deposit(r.row));
+      /* 입력한 입금이 보이는 기간으로 바꿔 둡니다 */
+      APP.depPeriod = String(dpDate).slice(0, 7) === APP.month ? 'this' : 'all';
       closeModal();
       render();
-      toast(dv + ' ' + U.won(damt) + ' 입금을 ' + (dpDate === APP.today ? '오늘' : dpDate) + ' 입금으로 기록했습니다.');
+      toast(dv + ' ' + U.won(damt) + ' 입금을 ' + (dpDate === APP.today ? '오늘' : dpDate) + ' 입금으로 기록했습니다. 입금 기록 내역에서 확인할 수 있습니다.');
     } finally { unlock(); }
   }
 
@@ -6973,7 +8038,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var d = null;
     for (var i = 0; i < APP.deposits.length; i++) if (APP.deposits[i].id === id) d = APP.deposits[i];
     if (!d) { toast('입금 기록을 찾을 수 없습니다.'); closeModal(); return; }
-    var dv = (el('dpVendor').value || '').trim();
+    var dv = U.stdVendor((el('dpVendor').value || '').trim());
     var damt = Number(el('dpAmount').value) || 0;
     if (!dv) { toast('거래처명을 입력해 주세요.'); return; }
     if (!damt) { toast('입금액을 입력해 주세요.'); return; }
@@ -7567,6 +8632,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     if (action === 'ap-filter') { APP.apFilter = ds.filter; render(); return; }
+    if (action === 'dep-period') { APP.depPeriod = ds.period || 'this'; render(); return; }
     if (action === 'ap-date') { APP.apDate = ds.date || ''; render(); return; }
     if (action === 'out-daily-toggle') { APP.outDailyOpen = !APP.outDailyOpen; render(); return; }
     if (action === 'task-filter') { APP.taskFilter = ds.filter; render(); return; }
@@ -7985,6 +9051,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
     showApp();
     APP.boot();
+    /* 보고서 직접 입력본은 따로 불러옵니다(테이블이 없으면 조용히 넘어감) */
+    if (APP.loadEntries) APP.loadEntries();
     if (APP.dbMissing) {
       APP.toastErr('Supabase 테이블이 아직 없습니다. 전달받은 SQL을 SQL Editor에서 실행해 주세요.');
     }
