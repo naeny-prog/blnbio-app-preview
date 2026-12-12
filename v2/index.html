@@ -3502,7 +3502,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         + (period === 'this' ? '이번 달' : period === 'prev' ? '지난 달' : '') + ' 입력된 입금 기록이 없습니다.</div>';
     } else {
       html += '<div class="tbl-wrap"><table class="dep-tbl"><thead><tr>'
-        + '<th>입금일</th><th>구분</th><th>거래처</th><th class="num">금액</th><th>입력자</th><th></th></tr></thead><tbody>';
+        + '<th>입금일</th><th>구분</th><th>거래처</th><th class="num">금액</th><th>입력자</th>'
+        + (U.canEditDeposit() ? '<th></th>' : '') + '</tr></thead><tbody>';
       rows.forEach(function (d) {
         html += '<tr>';
         html += '<td class="dep-date">' + U.esc(d.date ? U.dateLabel(d.date) : '-') + '</td>';
@@ -3514,12 +3515,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         html += '</td>';
         html += '<td class="num">' + U.num(d.amount) + '</td>';
         html += '<td class="dim">' + U.esc(d.by || '-') + '</td>';
-        html += '<td class="dep-act">';
         if (U.canEditDeposit()) {
+          html += '<td class="dep-act">';
           html += '<button type="button" class="mini-link" data-action="edit-deposit" data-id="' + d.id + '">수정</button>';
           html += '<button type="button" class="mini-link plain" data-action="delete-deposit" data-id="' + d.id + '">삭제</button>';
+          html += '</td>';
         }
-        html += '</td>';
         html += '</tr>';
       });
       html += '</tbody></table></div>';
