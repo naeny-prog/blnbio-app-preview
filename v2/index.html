@@ -1189,6 +1189,41 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .cal-att-i b{font-weight:800;color:var(--ink)}
 .cal-att-i i{font-style:normal;color:#B62B2B;font-weight:800}
 
+/* =========================================================
+   2026-12-12 — 보고서 하위 탭 글자 잘림 · 장부 표 열 폭 정리
+   ========================================================= */
+
+/* 1) 보고서 하위 탭(6개) — 520px 제한을 풀고, 폭이 모자라면 다음 줄로 내려
+      '폐기·반품'까지 글자가 잘리지 않게 합니다. */
+.subtabs{flex-wrap:wrap}
+.subtabs button{flex:1 1 auto;min-width:max-content;white-space:nowrap;padding-left:11px;padding-right:11px}
+.subtabs.rep-tabs{max-width:100%}
+@media (max-width:700px){
+  .subtabs button{padding-left:8px;padding-right:8px}
+}
+
+/* 2) 장부 표(외상매출·외상매입·매입할인·폐기·반품) — PC 넓은 화면에서
+      열이 화면 폭으로 벌어지지 않도록 짧은 열은 글자 폭만 쓰고,
+      남는 폭은 마지막 글자 열(메모·사유·거래처명)이 맡습니다. */
+.rpt-tbl th,.rpt-tbl td{padding-left:10px;padding-right:10px}
+.rpt-tbl th.num,.rpt-tbl td.num,.rpt-tbl td.empty{width:1%;white-space:nowrap}
+.rpt-tbl th:last-child:not(.num),.rpt-tbl td:last-child:not(.num){width:100%}
+.rpt-tbl td:not(.num):not(.empty){min-width:96px}
+/* 행이 한 줄로 이어져 보이게 — 은은한 줄무늬 + 마우스 올린 줄 강조 */
+.rpt-tbl tbody tr:nth-child(even) td{background:#FBFAF4}
+.rpt-tbl tbody tr:nth-child(even) td:first-child{background:#FBFAF4}
+.rpt-tbl tbody tr:hover td{background:#F5F8F4}
+.rpt-tbl tbody tr:hover td:first-child{background:#F5F8F4}
+.rpt-tbl tbody tr.row-warn td,.rpt-tbl tbody tr.row-warn td:first-child{background:#FFFDF7}
+.rpt-tbl tbody tr.row-danger td,.rpt-tbl tbody tr.row-danger td:first-child{background:#FFF6F6}
+
+/* 3) 입금 기록 내역도 같은 방식 — 짧은 열은 글자 폭만, 남는 폭은 입력자 열로 */
+.dep-tbl th,.dep-tbl td{width:1%;white-space:nowrap}
+.dep-tbl th:nth-child(3),.dep-tbl td:nth-child(3){width:auto;min-width:110px;white-space:normal}
+.dep-tbl th:nth-child(5),.dep-tbl td:nth-child(5){width:100%;white-space:nowrap}
+.dep-tbl tbody tr:nth-child(even) td{background:#FBFAF4}
+.dep-tbl tbody tr:hover td{background:#F5F8F4}
+
 </style>
 </head>
 <body>
@@ -2039,6 +2074,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return pad(Number(p[1])) + '/' + pad(Number(p[2]));
   }
   function dayDiff(a, b) { return Math.round((dnum(b) - dnum(a)) / 86400000); }
+  /* 연차 신청일 표시 — '신청 12/10' (신청 시각이 없으면 빈 값) */
+  function leaveAskedLabel(l) {
+    var d = (l && (l.requestedAt || seoulDate(l.createdAt))) || '';
+    return d ? '신청 ' + mdLabel(d) : '';
+  }
   /* DB timestamptz → 'HH:MM' (로컬 시간) */
   function hhmm(iso) {
     if (!iso) return '';
@@ -2648,7 +2688,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       startDate: r.start_date, endDate: r.end_date,
       days: Number(r.days) || 0, reason: r.reason || '',
       status: LEAVE_STATUS_IN[r.status] || '대기',
-      by: r.approved_by || '', at: hhmm(r.created_at)
+      by: r.approved_by || '', at: hhmm(r.created_at),
+      requestedAt: seoulDate(r.created_at) || ''   /* 신청일 — 연차를 올린 날 (YYYY-MM-DD) */
     };
   }
 
@@ -3036,6 +3077,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     todayDeposits: todayDeposits, todayApprovals: todayApprovals, isToday: isToday,
     canEditDeposit: canEditDeposit, canEditTask: canEditTask, canEditPerf: canEditPerf,
     leaveOnToday: leaveOnToday, leaveTag: leaveTag, punchBoard: punchBoard, canEditLeave: canEditLeave,
+    leaveAskedLabel: leaveAskedLabel,
     canDeleteLeave: canDeleteLeave,
     dueLabel: dueLabel, dueClass: dueClass, isLate: isLate, visibleTasks: visibleTasks,
     perfRows: perfList, perfList: perfList, perfPending: perfPending, perfApproved: perfApproved,
@@ -4350,7 +4392,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
           : U.mdLabel(l.startDate) + '~' + U.mdLabel(l.endDate);
         html += '<div class="cal-item">';
         html += '<span class="cal-when">' + U.esc(range) + '</span>';
-        html += '<span class="cal-who"><b>' + U.esc(l.name) + '</b><span>' + U.esc(l.type) + ' · ' + l.days + '일</span></span>';
+        html += '<span class="cal-who"><b>' + U.esc(l.name) + '</b><span>' + U.esc(l.type) + ' · ' + l.days + '일'
+          + (U.leaveAskedLabel(l) ? ' · ' + U.esc(U.leaveAskedLabel(l)) : '') + '</span></span>';
         html += '<span class="tag ' + st + '">' + l.status + '</span>';
         html += '</div>';
       });
@@ -4529,7 +4572,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var st = l.status === '승인' ? 'ok' : (l.status === '반려' ? 'bad' : 'warn');
       html += '<div class="leave-row"><div class="leave-main">';
       html += '<b>' + U.esc(l.name) + ' <span class="tag ' + st + '">' + l.status + '</span></b>';
-      html += '<div class="lmeta">' + l.type + ' · ' + l.from + ' ~ ' + l.to + ' · ' + l.days + '일</div>';
+      html += '<div class="lmeta">' + l.type + ' · ' + l.from + ' ~ ' + l.to + ' · ' + l.days + '일'
+        + (U.leaveAskedLabel(l) ? ' · ' + U.esc(U.leaveAskedLabel(l)) : '') + '</div>';
       html += '<div class="lwhy">' + U.esc(l.reason || '') + '</div>';
       html += '</div>';
       if ((l.status === '대기' && U.canEditLeave(l)) || U.canDeleteLeave(l)) {
