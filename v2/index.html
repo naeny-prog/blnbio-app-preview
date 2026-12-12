@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1212a">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1212a">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1212a">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1212a">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1212f">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1212f">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1212f">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1212f">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -4404,6 +4404,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html += '</div>';
     html += '<div class="cal-legend"><span class="cal-key ok">승인</span><span class="cal-key wait">승인 전</span><span class="cal-key half">반차</span><span class="cal-key sick">병가</span></div>';
+    /* 지원팀·영업부 — 달력에는 전 직원 연차 일정이 보이고, 출퇴근 기록은 본인 것만 */
+    if (U.isOwnScope()) {
+      html += '<div class="notice">전 직원 연차 일정을 함께 볼 수 있습니다. 출퇴근 기록은 본인 것만 보입니다.</div>';
+    }
 
     /* 이 달 사용 내역 */
     html += '<div class="cal-list-h">이 달 사용 내역</div>';
@@ -4434,7 +4438,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         b.days++;
         if (!r.check_out) b.noOut++;
       });
-      html += '<div class="cal-att"><span class="cal-att-h">출근 기록</span>';
+      html += '<div class="cal-att"><span class="cal-att-h">' + (U.isOwnScope() ? '내 출근 기록' : '출근 기록') + '</span>';
       Object.keys(by).forEach(function (n) {
         html += '<span class="cal-att-i">' + U.esc(n) + ' <b>' + by[n].days + '일</b>' + (by[n].noOut ? ' <i>퇴근 미기록 ' + by[n].noOut + '</i>' : '') + '</span>';
       });
@@ -4465,8 +4469,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var li = U.leaveInfo();
     var pf = U.punchFor();
     var html = '';
-    var pending = APP.leaves.filter(function (l) { return l.status === '대기'; });
+    /* 신청 내역·대기 건수는 내 신청 기준 — 지원팀·영업부는 본인 것만 */
     var mineList = APP.leaves.filter(function (l) { return !U.isOwnScope() || l.name === U.userName(); });
+    var pending = mineList.filter(function (l) { return l.status === '대기'; });
 
     html += '<div class="att-cols">';
 
@@ -4544,22 +4549,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="tile"><span class="lab">잔여</span><b class="' + (li.left <= 0 ? 'red' : '') + '">' + li.left + '<small>일</small></b><span class="dlt' + (li.pending ? ' down' : '') + '">' + (li.pending ? '승인 대기 ' + li.pending + '일' : '대기 없음') + '</span></div>';
     html += '</div></div>';
 
-    /* 구성원 잔여 연차 */
-    html += '<div class="card">';
-    html += '<div class="card-head"><h3>구성원 연차</h3><span class="tag">' + APP.leavePolicy.base + '일 기준</span></div>';
-    APP.staff.forEach(function (s) {
-      var info = U.leaveInfo(s.name);
-      html += '<div class="att-row"><span class="pav in">' + U.esc(String(s.name).charAt(0)) + '</span>';
-      html += '<span class="att-main"><b>' + U.esc(s.name) + (s.name === U.userName() ? ' (나)' : '') + '</b><span>' + U.esc(U.roleLabel(s.role)) + ' · 사용 ' + info.used + '일 · 승인 대기 ' + info.pending + '일</span></span>';
-      html += '<span class="att-right"><span class="num-badge ' + (info.left <= 0 ? 'zero' : '') + '">잔여 ' + info.left + '일</span></span></div>';
-    });
-    if (!APP.staff.length) {
-      html += '<div class="notice">직원 프로필이 없습니다. profiles 테이블을 확인해 주세요.</div>';
+    /* 구성원 잔여 연차 — 대표·팀장만 (지원팀·영업부에게 남의 잔여 일수는 보이지 않게) */
+    if (U.canReview()) {
+      html += '<div class="card">';
+      html += '<div class="card-head"><h3>구성원 연차</h3><span class="tag">' + APP.leavePolicy.base + '일 기준</span></div>';
+      APP.staff.forEach(function (s) {
+        var info = U.leaveInfo(s.name);
+        html += '<div class="att-row"><span class="pav in">' + U.esc(String(s.name).charAt(0)) + '</span>';
+        html += '<span class="att-main"><b>' + U.esc(s.name) + (s.name === U.userName() ? ' (나)' : '') + '</b><span>' + U.esc(U.roleLabel(s.role)) + ' · 사용 ' + info.used + '일 · 승인 대기 ' + info.pending + '일</span></span>';
+        html += '<span class="att-right"><span class="num-badge ' + (info.left <= 0 ? 'zero' : '') + '">잔여 ' + info.left + '일</span></span></div>';
+      });
+      if (!APP.staff.length) {
+        html += '<div class="notice">직원 프로필이 없습니다. profiles 테이블을 확인해 주세요.</div>';
+      }
+      html += '</div>';
     }
-    if (U.isOwnScope()) {
-      html += '<div class="notice">전체 연차 현황은 대표·팀장 화면에서 확인할 수 있습니다.</div>';
-    }
-    html += '</div>';
 
     html += '</div>'; /* /col A */
 
