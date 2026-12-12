@@ -2059,7 +2059,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     },
     support: {
       key: 'support', name: '지원팀', who: '지원팀', label: '지원팀',
-      note: '출금 결재 요청 · 매입 엑셀 업로드 · 업무 보고 · 실적 입력(팀장 승인) · 월간보고서 열람 · 근태·연차'
+      note: '출금 결재 요청 · 매입 엑셀 업로드 · 입금 기록 내역 열람(조회) · 업무 보고 · 실적 입력(팀장 승인) · 월간보고서 열람 · 근태·연차'
     },
     sales: {
       key: 'sales', name: '영업부', who: '영업부', label: '영업부',
@@ -2250,6 +2250,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return !!(APP.user && a.requesterId && a.requesterId === APP.user.id);
   }
   function canDeposit() { return isCeo() || isManager(); }
+  /* 입금 기록 내역 열람 — 대표·팀장·지원팀(영업부는 잠금). 조회만 되고 수정·삭제는 canDeposit() */
+  function canViewDeposit() { return isCeo() || isManager() || APP.mode === 'support'; }
   /* 등록한 항목 수정·삭제 — 입금은 팀장·대표, 업무는 지시자(작성자) 또는 팀장·대표 */
   function canEditDeposit() { return canDeposit(); }
   function canEditTask(t) {
@@ -3044,7 +3046,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     stdVendor: stdVendor, vendorList: vendorList, entryVendorList: entryVendorList,
     me: me, isCeo: isCeo, isManager: isManager, canApprove: canApprove, canReview: canReview,
     canEditApproval: canEditApproval, normRound: normRound,
-    canDeposit: canDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
+    canDeposit: canDeposit, canViewDeposit: canViewDeposit, canAssign: canAssign, canRequestWithdraw: canRequestWithdraw,
     isOwnScope: isOwnScope, canSwitchMode: canSwitchMode, canPunchOnMobile: canPunchOnMobile,
     userName: userName, userRole: userRole, roleLabel: roleLabel,
     staffByName: staffByName, assignees: assignees,
@@ -3414,7 +3416,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="card-head"><h3>오늘 입출금 내역</h3>' +
       (U.canDeposit() ? '<button type="button" class="mini-link" data-action="new-deposit">＋ 입금 기록</button>' : '') + '</div>';
     if (!U.canDeposit()) {
-      html += '<div class="fin-lock"><span class="lk">🔒</span><span>전체 <b>입출금 내역</b>은 대표·팀장만 볼 수 있습니다.</span></div>';
+      html += '<div class="fin-lock"><span class="lk">🔒</span><span>'
+        + (U.canViewDeposit()
+          ? '출금 금액과 자금 합계는 대표·팀장만 볼 수 있습니다. 입금 기록은 아래 <b>입금 기록 내역</b>에서 확인할 수 있습니다.'
+          : '전체 <b>입출금 내역</b>은 대표·팀장만 볼 수 있습니다.') + '</span></div>';
     } else {
       var ds = U.todayDepositStats();
       var tOut = U.todayOutStats();
@@ -3460,7 +3465,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
 
     /* 입금 기록 내역 — 입력한 입금을 날짜별로 바로 확인합니다 */
-    if (U.canDeposit()) html += depositBookCard();
+    if (U.canViewDeposit()) html += depositBookCard();
 
     return html;
   };
@@ -3509,14 +3514,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         html += '</td>';
         html += '<td class="num">' + U.num(d.amount) + '</td>';
         html += '<td class="dim">' + U.esc(d.by || '-') + '</td>';
-        html += '<td class="dep-act"><button type="button" class="mini-link" data-action="edit-deposit" data-id="' + d.id + '">수정</button>';
-        html += '<button type="button" class="mini-link plain" data-action="delete-deposit" data-id="' + d.id + '">삭제</button></td>';
+        html += '<td class="dep-act">';
+        if (U.canEditDeposit()) {
+          html += '<button type="button" class="mini-link" data-action="edit-deposit" data-id="' + d.id + '">수정</button>';
+          html += '<button type="button" class="mini-link plain" data-action="delete-deposit" data-id="' + d.id + '">삭제</button>';
+        }
+        html += '</td>';
         html += '</tr>';
       });
       html += '</tbody></table></div>';
     }
-    html += '<div class="card-foot"><span>입금은 입력한 뒤에도 여기서 바로 확인·수정할 수 있습니다.</span>';
-    html += '<button type="button" class="mini-link" data-action="new-deposit">＋ 입금 기록</button></div>';
+    html += '<div class="card-foot"><span>' + (U.canEditDeposit()
+      ? '입금은 입력한 뒤에도 여기서 바로 확인·수정할 수 있습니다.'
+      : '입금 기록은 대표·팀장이 등록하며, 지원팀은 조회만 할 수 있습니다.') + '</span>';
+    if (U.canDeposit()) html += '<button type="button" class="mini-link" data-action="new-deposit">＋ 입금 기록</button>';
+    html += '</div>';
     html += '</div>';
     return html;
   }
