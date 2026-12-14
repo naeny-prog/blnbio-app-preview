@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1214c">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1214c">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1214c">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1214c">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1215a">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1215a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1215a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1215a">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -1332,16 +1332,31 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .loan-sum-tbl td.diff-down{color:var(--ok)}
 .loan-sum-tbl td.diff-same{color:var(--ink3)}
 
-/* 이 달 대출 내역 — 한눈에 들어오는 목록 */
-.loan-items{display:flex;flex-direction:column;gap:7px;margin-top:2px}
-.loan-item{background:#FAF9F2;border:1px solid var(--line2);border-radius:11px;padding:9px 11px}
-.li-top{display:flex;align-items:center;gap:6px;min-width:0}
-.li-lender{flex:0 0 auto;font-size:9.5px;font-weight:800;color:#fff;background:var(--brand);border-radius:5px;padding:2px 5px;letter-spacing:-.2px}
-.li-name{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.li-bal{margin-left:auto;flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.3px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.li-meta{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:5px;font-size:10px;font-weight:700;color:var(--ink3)}
-.li-meta b{font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums}
-.li-memo{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 법인 선택 칩 — 비엘리엔바이오 / 메르시팜 */
+.loan-corps{display:flex;gap:6px;margin:8px 0 0}
+.loan-corp{appearance:none;flex:1 1 0;min-width:0;border:1px solid var(--line);background:#F7F6EE;border-radius:11px;padding:9px 6px;font:inherit;font-size:12px;font-weight:800;color:var(--ink2);letter-spacing:-.3px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .15s,color .15s,border-color .15s}
+.loan-corp.on{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 10px rgba(32,61,50,.18)}
+.loan-corp:active{transform:scale(.985)}
+
+/* 이 달 대출 내역 — 종이 양식 그대로, 은행별로 묶어 소계 */
+.loan-itbl-wrap{margin-top:2px}
+.loan-itbl{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:10.5px}
+.loan-itbl th{font-size:9px;font-weight:800;color:var(--ink3);text-align:left;padding:6px 4px;background:#FAF9F2;border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:-.2px}
+.loan-itbl th.num,.loan-itbl td.num{text-align:right}
+.loan-itbl th:nth-child(1),.loan-itbl td:nth-child(1){width:22%}
+.loan-itbl th:nth-child(2),.loan-itbl td:nth-child(2){width:16%}
+.loan-itbl th:nth-child(3),.loan-itbl td:nth-child(3){width:20%}
+.loan-itbl th:nth-child(4),.loan-itbl td:nth-child(4){width:13%}
+.loan-itbl th:nth-child(5),.loan-itbl td:nth-child(5){width:29%}
+.loan-itbl tbody td{padding:7px 4px;border-bottom:1px solid var(--line2);font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.loan-itbl tbody tr:last-child td{border-bottom:0}
+.loan-itbl td.li-int{font-weight:800;color:var(--ink)}
+.loan-itbl tr.bank-row td{padding:9px 4px 5px;border-bottom:0;background:#F1F6F2;position:relative}
+.loan-itbl tr.bank-row:first-child td{border-radius:10px 10px 0 0}
+.bank-name{font-size:11px;font-weight:800;color:var(--brand);letter-spacing:-.2px}
+.bank-cnt{margin-left:5px;font-size:9px;font-weight:800;color:var(--ink3)}
+.bank-sum{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.loan-itbl tr.memo-row td{padding:0 4px 7px;border-bottom:1px solid var(--line2);background:#F1F6F2;font-size:9.5px;font-weight:600;color:var(--ink3);white-space:normal;line-height:1.45}
 .loan-total{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;background:#F7F6EE;border-radius:10px;padding:8px 10px;font-size:10.5px;font-weight:700;color:var(--ink3)}
 .loan-total b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .loan-acts{display:flex;align-items:center;gap:7px;margin-top:10px}
@@ -1941,18 +1956,29 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* ---------------- 대출이자 (대표·팀장 전용) --------------
-     monthly_reports 의 data.kind='loan' 줄만 따로 읽습니다.
-     달마다 한 줄씩 쌓이므로 최근 48건(약 4년치)을 읽어 달별로 정리합니다.
+     monthly_reports 의 대출이자 줄만 따로 읽습니다.
+       · data.kind='loan'             → 비엘리엔바이오 (예전에 저장한 줄 그대로)
+       · data.kind='loan_mercipharm'  → 메르시팜
+     법인·달마다 한 줄씩 쌓이므로 종류별로 최근 96건을 읽어 달별로 정리합니다.
      일반 직원 화면에서는 이 함수를 부르지 않습니다. */
+  async function loadLoanKind(kind) {
+    return await init().from('monthly_reports')
+      .select('id,month,file_name,data,created_at')
+      .eq('data->>kind', kind)
+      .order('created_at', { ascending: false })
+      .limit(96);
+  }
   async function loadLoan() {
     try {
-      var r = await init().from('monthly_reports')
-        .select('id,month,file_name,data,created_at')
-        .eq('data->>kind', 'loan')
-        .order('created_at', { ascending: false })
-        .limit(48);
-      if (r.error) return { ok: false, missing: isMissing(r.error), msg: msg(r.error), rows: [] };
-      return { ok: true, rows: r.data || [] };
+      var res = await Promise.all([loadLoanKind('loan'), loadLoanKind('loan_mercipharm')]);
+      var rows = [], bad = null;
+      res.forEach(function (r) {
+        if (r && r.error) { if (!bad) bad = r.error; return; }
+        (r && r.data || []).forEach(function (x) { rows.push(x); });
+      });
+      if (!rows.length && bad) return { ok: false, missing: isMissing(bad), msg: msg(bad), rows: [] };
+      rows.sort(function (a, b) { return String(b.created_at || '').localeCompare(String(a.created_at || '')); });
+      return { ok: true, rows: rows };
     } catch (e) {
       return { ok: false, missing: isMissing(e), msg: msg(e), rows: [] };
     }
@@ -3221,8 +3247,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       var data = rep.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
       var kind = (data && data.kind) || 'monthly';
-      /* 대출이자는 대표·팀장 전용 — 일반 직원에게는 화면에 담지 않습니다(loanHydrate 에서 따로) */
-      if (kind === 'loan') return;
+      /* 대출이자(비엘리엔바이오·메르시팜)는 대표·팀장 전용 — 일반 직원에게는 화면에 담지 않고,
+         대출 화면도 loanHydrate 에서 따로 담습니다 */
+      if (kind === 'loan' || kind === 'loan_mercipharm') return;
       var at = rep.created_at ? hhmm(rep.created_at) : '';
       var fileName = rep.file_name || (data && data.fileName) || '보고서';
       var savedAt = at ? at + ' 저장' : '';
@@ -6064,7 +6091,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   APP.reportTabs = function () { return tabsFor(); };
   function hasSaved(kind) {
-    if (kind === 'loan') return !!(APP.loanByMonth && Object.keys(APP.loanByMonth).length);
+    if (kind === 'loan') {
+      var st = APP.loanStores || {};
+      return (Object.keys(st.blnb || {}).length > 0) || (Object.keys(st.mercipharm || {}).length > 0);
+    }
     if (kind === 'perf' || kind === 'collect') {
       var n = APP.reportMonthList ? APP.reportMonthList(kind).length : 0;
       if (!n && APP.entryMonthList) n = APP.entryMonthList(kind).length;
@@ -7834,29 +7864,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 /* =========================================================
    14) 보고서 — 대출이자 (대표·팀장 전용)
    - 임다슬 팀장 요청: "대출이자는 대표님, 팀장만 볼 수 있는 메뉴"
-   - 달(YYYY-MM)마다 대출 내역을 저장하고, < 2026년 12월 > 처럼 달을 바꿔 봅니다.
+   - 법인 2개를 따로 관리합니다 — 비엘리엔바이오 / 메르시팜 (위쪽 칩으로 전환)
+   - 양식은 종이 '대출이자내역서' 그대로 — 금융기관 · 년월 · 대출금 · 이율 · 대출이자 · 일 · 비고
+     · 은행별로 묶어 소계(건수·이자 합계)를 함께 보여 줍니다.
+   - 달(YYYY-MM)마다 내역을 저장하고, < 2026년 12월 > 처럼 달을 바꿔 봅니다.
      · 위: 이 달 대출잔액 / 월 이자 / 전월 대비
      · '월별 한눈에 보기' — 저장된 모든 달을 한 표로(달을 누르면 그 달로 이동)
      · 아래: 이 달 대출 내역을 먼저 보여 주고, [수정]을 누르면 입력 폼
      · 빈 달은 '전월 내역 가져오기'로 지난달 목록을 그대로 채워 저장합니다.
-   - 저장: 이미 쓰고 있는 monthly_reports 표에 data.kind='loan' 한 줄로 보관합니다
-     (새 SQL 없이 바로 동작). 같은 달을 다시 저장하면 그 달의 이전 줄만 지웁니다.
+   - 저장: 이미 쓰고 있는 monthly_reports 표에 한 줄로 보관합니다(새 SQL 없이 바로 동작).
+     비엘리엔바이오는 지금까지 쓰던 data.kind='loan' 그대로(하위 호환),
+     메르시팜은 data.kind='loan_mercipharm' 으로 나눠 담습니다.
+     같은 법인의 같은 달을 다시 저장하면 그 달의 이전 줄만 지웁니다.
    - 지원팀·영업부 계정에는 메뉴도 데이터도 보이지 않습니다.
    ========================================================= */
 (function () {
   'use strict';
   var U = APP.util;
 
-  /* 대출 한 건의 항목 — 화면·저장에 같은 이름을 씁니다 */
+  /* 대출 한 건의 항목 — 종이 양식과 같은 이름을 화면·저장에 씁니다 */
   var FIELDS = [
     { key: 'lender', label: '금융기관', kind: 'text', ph: '' },
-    { key: 'name', label: '대출명', kind: 'text', ph: '' },
-    { key: 'balance', label: '잔액', kind: 'num', ph: '0' },
+    { key: 'ym', label: '년월', kind: 'text', ph: '' },
+    { key: 'balance', label: '대출금', kind: 'num', ph: '0' },
     { key: 'rate', label: '이율', kind: 'rate', ph: '0' },
-    { key: 'interest', label: '월 이자', kind: 'num', ph: '0' },
-    { key: 'payDay', label: '납부일', kind: 'text', ph: '' },
+    { key: 'interest', label: '대출이자', kind: 'num', ph: '0' },
+    { key: 'payDay', label: '일', kind: 'text', ph: '' },
     { key: 'memo', label: '비고', kind: 'text', ph: '' }
   ];
+
+  /* 법인 — key 는 화면 상태, kind 는 monthly_reports.data.kind
+     (비엘리엔바이오는 예전에 저장한 'loan' 그대로 두어 이미 쌓인 내역이 살아 있게 합니다) */
+  var CORPS = [
+    { key: 'blnb', label: '비엘리엔바이오', kind: 'loan' },
+    { key: 'mercipharm', label: '메르시팜', kind: 'loan_mercipharm' }
+  ];
+  var CORP = {};
+  CORPS.forEach(function (c) { CORP[c.key] = c; });
+  function corpKind(key) { return (CORP[key] || CORP.blnb).kind; }
+  function corpOfKind(kind) {
+    for (var i = 0; i < CORPS.length; i++) { if (CORPS[i].kind === kind) return CORPS[i].key; }
+    return '';
+  }
 
   function el(id) { return document.getElementById(id); }
   function text(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
@@ -7880,6 +7929,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function isMonth(k) { return /^\d{4}-\d{2}$/.test(String(k || '')); }
   function monthLabel(k) { return U.monthText(k); }
   function monthNum(k) { return String(k || '').replace('-', '.'); }
+  /* 년월 — 202610 은 2026.10 으로 읽기 쉽게 */
+  function ymText(v) {
+    var s = text(v);
+    var d = s.replace(/[^0-9]/g, '');
+    if (d.length === 6) return d.slice(0, 4) + '.' + d.slice(4);
+    return s;
+  }
 
   /* 표 안에서 짧게 — 3.2억 / 1,173만 */
   function compact(n) {
@@ -7890,7 +7946,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* ---------- 저장고 ---------- */
-  APP.loanByMonth = {};                     /* { 'YYYY-MM': { month, id, savedAt, rows } } */
+  APP.loanCorp = APP.loanCorp || 'blnb';            /* 지금 고른 법인 */
+  APP.loanStores = APP.loanStores || { blnb: {}, mercipharm: {} };  /* 법인별 { 'YYYY-MM': rec } */
+  APP.loanMonthBy = APP.loanMonthBy || { blnb: '', mercipharm: '' };/* 법인별로 보던 달 */
+  APP.loanByMonth = APP.loanStores[APP.loanCorp] || {};   /* 지금 법인의 달별 저장본 */
   APP.loanRows = [];                        /* 지금 고른 달의 저장된 대출 목록 */
   APP.loanRowsMonth = '';                   /* loanRows 가 어느 달 것인지 */
   APP.loanMeta = { month: '', id: '', savedAt: '' };
@@ -7898,22 +7957,26 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.loanPicked = false;                   /* 사용자가 달을 직접 골랐는지 */
   APP.loanEdit = false;                     /* 입력 폼을 열었는지 */
   APP.loanDraft = null;                     /* 입력 중인 목록 */
-  APP.loanDrafts = {};                      /* 달을 잠시 바꿔도 입력 중인 값이 남도록 */
+  APP.loanDrafts = {};                      /* 법인·달을 잠시 바꿔도 입력 중인 값이 남도록 */
 
   function canSee() { return U.canReview(); }
   APP.loanCanSee = canSee;
 
-  function rowOf(r) {
+  function rowOf(r, month) {
     r = r || {};
+    /* 예전 저장본은 대출명(name)만 있고 년월이 없습니다 — 그 달 저장본의 달로 채워 호환 */
+    var ym = text(r.ym);
+    if (!ym && isMonth(month)) ym = String(month).replace('-', '');
     return {
-      lender: text(r.lender), name: text(r.name),
+      lender: text(r.lender), ym: ym, name: text(r.name),
       balance: num(r.balance), rate: rate(r.rate), interest: num(r.interest),
       payDay: text(r.payDay), memo: text(r.memo)
     };
   }
-  function blank() { return { lender: '', name: '', balance: 0, rate: 0, interest: 0, payDay: '', memo: '' }; }
+  function blank() { return { lender: '', ym: '', balance: 0, rate: 0, interest: 0, payDay: '', memo: '' }; }
   function hasAny(r) {
-    return !!(text(r.lender) || text(r.name) || num(r.balance) || rate(r.rate) || num(r.interest) || text(r.payDay) || text(r.memo));
+    return !!(text(r.lender) || text(r.ym) || text(r.name) || num(r.balance) || rate(r.rate) ||
+      num(r.interest) || text(r.payDay) || text(r.memo));
   }
   function sumsOf(rows) {
     var s = { balance: 0, interest: 0, count: 0 };
@@ -7924,6 +7987,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       s.count += 1;
     });
     return s;
+  }
+  /* 같은 금융기관끼리 묶기 — 은행별 소계·건수 */
+  function bankGroups(rows) {
+    var order = [], map = {};
+    (rows || []).forEach(function (r) {
+      if (!hasAny(r)) return;
+      var k = text(r.lender);
+      if (!map[k]) { map[k] = { lender: k, rows: [], balance: 0, interest: 0, count: 0 }; order.push(k); }
+      var g = map[k];
+      g.rows.push(r);
+      g.balance += num(r.balance);
+      g.interest += num(r.interest);
+      g.count += 1;
+    });
+    return order.map(function (k) { return map[k]; });
   }
 
   /* ---------- 달 ---------- */
@@ -7950,20 +8028,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return currentMonth();
   }
 
-  /* 고른 달의 저장본을 화면 상태로 올립니다 */
+  /* 입력 중인 값의 자리 — 법인과 달마다 따로 */
+  function draftKey(corp, month) { return (corp || 'blnb') + '|' + month; }
   function stashDraft() {
-    if (APP.loanDraft && isMonth(APP.loanDraft.month)) APP.loanDrafts[APP.loanDraft.month] = APP.loanDraft;
+    if (APP.loanDraft && isMonth(APP.loanDraft.month)) {
+      APP.loanDrafts[draftKey(APP.loanDraft.corp || APP.loanCorp, APP.loanDraft.month)] = APP.loanDraft;
+    }
   }
+  /* 고른 달의 저장본을 화면 상태로 올립니다 */
   function applyMonth(m) {
     stashDraft();
     APP.loanMonth = m;
+    APP.loanMonthBy[APP.loanCorp] = m;
     APP.loanRowsMonth = m;
     var rec = APP.loanByMonth[m];
-    APP.loanRows = rec ? rec.rows.map(rowOf) : [];
+    APP.loanRows = rec ? rec.rows.map(function (r) { return rowOf(r, m); }) : [];
     APP.loanMeta = rec
       ? { month: m, id: rec.id || '', savedAt: rec.savedAt || '' }
       : { month: m, id: '', savedAt: '' };
-    var kept = APP.loanDrafts[m];
+    var kept = APP.loanDrafts[draftKey(APP.loanCorp, m)];
     APP.loanDraft = kept || null;
     APP.loanEdit = !!kept;
   }
@@ -7972,11 +8055,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.loanPicked = true;
     applyMonth(m);
   };
+  /* 법인 전환 — 그 법인이 보던 달로, 처음이면 그 법인의 최근 저장 달로 */
+  APP.loanSelectCorp = function (key) {
+    if (!canSee() || !CORP[key] || key === APP.loanCorp) return;
+    stashDraft();
+    APP.loanDraft = null;                   /* 이전 법인 입력은 위에서 담아 두었습니다 */
+    APP.loanCorp = key;
+    APP.loanByMonth = APP.loanStores[key] = APP.loanStores[key] || {};
+    var m = APP.loanMonthBy[key];
+    applyMonth(isMonth(m) ? m : defaultMonth());
+    APP.render();
+  };
 
-  /* DB(monthly_reports)에서 불러오기 — 달마다 가장 최근 저장본 하나.
+  /* DB(monthly_reports)에서 불러오기 — 법인·달마다 가장 최근 저장본 하나.
      일반 직원 계정에는 담지 않습니다. */
   APP.loanHydrate = function (reports) {
-    APP.loanByMonth = {};
+    var keepCorp = CORP[APP.loanCorp] ? APP.loanCorp : 'blnb';
+    APP.loanStores = { blnb: {}, mercipharm: {} };
+    APP.loanByMonth = APP.loanStores[keepCorp];
     APP.loanRows = [];
     APP.loanRowsMonth = '';
     APP.loanMeta = { month: '', id: '', savedAt: '' };
@@ -7987,15 +8083,18 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     (reports || []).forEach(function (rep) {
       var data = rep.data;
       if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
-      if (!data || data.kind !== 'loan') return;
+      if (!data) return;
+      var corp = corpOfKind(data.kind);
+      if (!corp) return;
+      var byMonth = APP.loanStores[corp];
       var m = String(data.month || rep.month || '');
       if (!isMonth(m)) return;
-      var rows = (data.rows || []).map(rowOf).filter(hasAny);
+      var rows = (data.rows || []).map(function (r) { return rowOf(r, m); }).filter(hasAny);
       if (!rows.length) return;
       var at = Date.parse(rep.created_at || '') || 0;
-      var ent = APP.loanByMonth[m];
+      var ent = byMonth[m];
       if (!ent) {
-        ent = APP.loanByMonth[m] = { month: m, id: '', savedAt: '', rows: [], at: -1, ids: [] };
+        ent = byMonth[m] = { month: m, id: '', savedAt: '', rows: [], at: -1, ids: [] };
       }
       if (rep.id && ent.ids.indexOf(rep.id) < 0) ent.ids.push(rep.id);   /* 그 달의 이전 줄 정리용 */
       if (at > ent.at) {                    /* 같은 달은 가장 최근 저장본 하나만 */
@@ -8010,11 +8109,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   };
 
   function draft() {
-    if (!APP.loanDraft || APP.loanDraft.month !== APP.loanMonth) {
-      var kept = APP.loanDrafts[APP.loanMonth];
+    var key = draftKey(APP.loanCorp, APP.loanMonth);
+    if (!APP.loanDraft || APP.loanDraft.month !== APP.loanMonth || APP.loanDraft.corp !== APP.loanCorp) {
+      var kept = APP.loanDrafts[key];
       if (kept) { APP.loanDraft = kept; return kept; }
-      var rows = (APP.loanRows || []).map(function (r) { return rowOf(r); });
-      APP.loanDraft = { month: APP.loanMonth, rows: rows.length ? rows : [blank()], saved: rows.length > 0 };
+      var rows = (APP.loanRows || []).map(function (r) { return rowOf(r, APP.loanMonth); });
+      APP.loanDraft = {
+        corp: APP.loanCorp, month: APP.loanMonth,
+        rows: rows.length ? rows : [blank()], saved: rows.length > 0
+      };
     }
     return APP.loanDraft;
   }
@@ -8024,7 +8127,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* DB에서 대출이자만 따로 불러오기 — 다른 보고서가 많이 쌓여도 목록이 밀리지 않게
-     (달마다 한 줄씩 쌓이므로 넉넉히 48건까지 읽습니다) */
+     (법인·달마다 한 줄씩 쌓이므로 넉넉히 96건까지 읽습니다) */
   APP.loadLoan = function () {
     if (!canSee() || !window.BLN || !BLN.loadLoan || !APP.user) return;
     BLN.loadLoan().then(function (r) {
@@ -8033,6 +8136,19 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (APP.view === 'report' && APP.reportTab === 'loan') APP.render();
     }).catch(function () { /* SQL·권한 없음 — 화면은 일반 저장본으로 동작 */ });
   };
+
+  /* ---------- 화면: 법인 선택 ---------- */
+  function corpsHtml() {
+    var html = '<div class="loan-corps">';
+    CORPS.forEach(function (c) {
+      var on = c.key === APP.loanCorp;
+      html += '<button type="button" class="loan-corp' + (on ? ' on' : '') + '"'
+        + ' data-action="loan-corp" data-corp="' + U.esc(c.key) + '"'
+        + ' aria-pressed="' + (on ? 'true' : 'false') + '">' + U.esc(c.label) + '</button>';
+    });
+    html += '</div>';
+    return html;
+  }
 
   /* ---------- 화면: 달 선택 ---------- */
   function monthOptions(cur) {
@@ -8150,28 +8266,34 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html;
   }
 
-  /* ---------- 화면: 이 달 대출 내역 ---------- */
+  /* ---------- 화면: 이 달 대출 내역 (은행별로 묶어 소계) ---------- */
   function itemsHtml(rows) {
-    var html = '<div class="loan-items">';
-    rows.forEach(function (r) {
-      html += '<div class="loan-item">';
-      html += '<div class="li-top">';
-      if (r.lender) html += '<span class="li-lender">' + U.esc(r.lender) + '</span>';
-      html += '<span class="li-name">' + U.esc(r.name) + '</span>';
-      html += '<b class="li-bal">' + (r.balance ? U.man(r.balance) + '원' : '—') + '</b>';
-      html += '</div>';
-      html += '<div class="li-meta">';
-      if (r.rate) html += '<span>이율 <b>' + rateText(r.rate) + '</b></span>';
-      html += '<span>월 이자 <b>' + (r.interest ? U.man(r.interest) + '원' : '—') + '</b></span>';
-      if (r.payDay) html += '<span>납부 <b>' + U.esc(r.payDay) + '</b></span>';
-      if (r.memo) html += '<span class="li-memo">' + U.esc(r.memo) + '</span>';
-      html += '</div></div>';
+    var groups = bankGroups(rows);
+    var html = '<div class="loan-itbl-wrap"><table class="loan-itbl"><thead><tr>';
+    html += '<th>년월</th><th>일</th><th class="num">대출금</th><th class="num">이율</th><th class="num">대출이자</th>';
+    html += '</tr></thead><tbody>';
+    groups.forEach(function (g) {
+      html += '<tr class="bank-row"><td colspan="5" class="bank-cell">'
+        + '<span class="bank-name">' + U.esc(g.lender || '—') + '</span>'
+        + '<span class="bank-cnt">' + g.count + '건</span>'
+        + '<b class="bank-sum">' + U.num(g.interest) + '원</b>'
+        + '</td></tr>';
+      g.rows.forEach(function (r) {
+        html += '<tr class="li-row">';
+        html += '<td>' + U.esc(ymText(r.ym)) + '</td>';
+        html += '<td>' + U.esc(r.payDay) + '</td>';
+        html += '<td class="num">' + (r.balance ? compact(r.balance) : '—') + '</td>';
+        html += '<td class="num">' + rateText(r.rate) + '</td>';
+        html += '<td class="num li-int">' + (r.interest ? U.num(r.interest) : '—') + '</td>';
+        html += '</tr>';
+        if (r.memo) html += '<tr class="memo-row"><td colspan="5">' + U.esc(r.memo) + '</td></tr>';
+      });
     });
-    html += '</div>';
+    html += '</tbody></table></div>';
     var s = sumsOf(rows);
     html += '<div class="loan-total"><span>' + s.count + '건</span>'
-      + '<span>잔액 <b>' + U.man(s.balance) + '원</b></span>'
-      + '<span>월 이자 <b>' + U.man(s.interest) + '원</b></span></div>';
+      + '<span>대출금 <b>' + U.man(s.balance) + '원</b></span>'
+      + '<span>대출이자 <b>' + U.man(s.interest) + '원</b></span></div>';
     return html;
   }
 
@@ -8201,8 +8323,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var s = sumsOf(rows);
     html += '</div>';
     html += '<div class="loan-foot"><span>합계 <b>' + s.count + '건</b></span>';
-    html += '<span>잔액 <b id="loan-sumBalance">' + U.num(s.balance) + '</b></span>';
-    html += '<span>월 이자 <b id="loan-sumInterest">' + U.num(s.interest) + '</b></span></div>';
+    html += '<span>대출금 <b id="loan-sumBalance">' + U.num(s.balance) + '</b></span>';
+    html += '<span>대출이자 <b id="loan-sumInterest">' + U.num(s.interest) + '</b></span></div>';
     return html;
   }
   function formHtml() {
@@ -8248,10 +8370,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   window.LoanView = function () {
     if (!canSee()) return '';
+    if (!CORP[APP.loanCorp]) { APP.loanCorp = 'blnb'; APP.loanByMonth = APP.loanStores[APP.loanCorp] = APP.loanStores[APP.loanCorp] || {}; }
     if (!isMonth(APP.loanMonth)) applyMonth(defaultMonth());
     if (APP.loanRowsMonth !== APP.loanMonth) applyMonth(APP.loanMonth);
     var editing = !!APP.loanEdit || !(APP.loanRows || []).length;
     var html = '';
+    html += corpsHtml();
     html += monthBarHtml();
     html += tilesHtml();
     html += '<div class="loan-cols">';
@@ -8289,19 +8413,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var d = APP.loanDraft;
     if (!d) return;
     readInputs();
-    var rows = d.rows.map(rowOf).filter(hasAny);
+    var rows = d.rows.map(function (r) { return rowOf(r, d.month); }).filter(hasAny);
     if (!rows.length) { APP.toast('입력한 내용이 없습니다.'); return; }
     if (!window.BLN || !APP.user) { APP.toast('DB 연결을 불러오지 못했습니다.'); return; }
     if (APP.busy) return;
     APP.busy = true;
 
+    var corp = CORP[d.corp] ? d.corp : APP.loanCorp;
+    var byMonth = APP.loanStores[corp];
     var month = isMonth(d.month) ? d.month : APP.loanMonth;
-    var prev = APP.loanByMonth[month] || {};
+    var prev = byMonth[month] || {};
     var payload = {
       month: month,
       file_name: '대출이자',
       data: {
-        kind: 'loan', month: month, rows: rows,
+        kind: corpKind(corp), corp: corp, month: month, rows: rows,
         at: U.nowHM(), by: U.userName()
       },
       uploaded_by: U.userName()
@@ -8313,9 +8439,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return;
       }
       var id = (r.row && r.row.id) || '';
-      delete APP.loanDrafts[month];
+      delete APP.loanDrafts[draftKey(corp, month)];
       APP.loanDraft = null;
-      APP.loanByMonth[month] = {
+      byMonth[month] = {
         month: month,
         id: id || prev.id || '',
         savedAt: U.nowHM() + ' 저장',
@@ -8324,8 +8450,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         ids: id ? [id] : (prev.ids || [])
       };
       APP.loanPicked = true;
+      if (APP.loanCorp !== corp) {          /* 저장하는 사이 법인을 바꿨다면 그 법인 화면으로 */
+        APP.loanCorp = corp;
+        APP.loanByMonth = byMonth;
+      }
       applyMonth(month);
-      /* 그 달의 이전 줄만 지웁니다 — 다른 달 저장본은 그대로 둡니다.
+      /* 그 법인·그 달의 이전 줄만 지웁니다 — 다른 달·다른 법인 저장본은 그대로 둡니다.
          저장은 됐는데 목록이 비는 일이 없도록 새 줄을 넣은 뒤에 지웁니다. */
       if (id && BLN.deleteRow) {
         (prev.ids || []).forEach(function (pid) {
@@ -8334,7 +8464,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         });
       }
       APP.render();
-      APP.toast(monthLabel(month) + ' 대출이자를 저장했습니다.');
+      APP.toast(monthLabel(month) + ' ' + (CORP[corp] || CORP.blnb).label + ' 대출이자를 저장했습니다.');
     }
     BLN.insert('monthly_reports', payload).then(done).catch(function (e) {
       APP.busy = false;
@@ -8353,7 +8483,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.loanEditStart = beginEdit;
   function cancelEdit() {
     if (!canSee()) return;
-    delete APP.loanDrafts[APP.loanMonth];
+    delete APP.loanDrafts[draftKey(APP.loanCorp, APP.loanMonth)];
     APP.loanEdit = false;
     APP.loanDraft = null;
     APP.render();
@@ -8365,8 +8495,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var src = prevSavedMonth(APP.loanMonth);
     if (!src) { APP.toast('가져올 이전 달 내역이 없습니다.'); return; }
     APP.loanDraft = {
+      corp: APP.loanCorp,
       month: APP.loanMonth,
-      rows: APP.loanByMonth[src].rows.map(rowOf),
+      rows: APP.loanByMonth[src].rows.map(function (r) { return rowOf(r, APP.loanMonth); }),
       saved: false,
       from: src
     };
@@ -8420,7 +8551,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var i = Number(t.getAttribute('data-i'));
     var row = d.rows[i];
     if (!row) return;
-    row[f] = (f === 'lender' || f === 'name' || f === 'payDay' || f === 'memo') ? t.value
+    row[f] = (f === 'lender' || f === 'ym' || f === 'name' || f === 'payDay' || f === 'memo') ? t.value
       : (f === 'rate' ? rate(t.value) : num(t.value));
     refreshSums();
   });
@@ -8444,6 +8575,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (action === 'loan-edit') { beginEdit(); return; }
     if (action === 'loan-cancel') { cancelEdit(); return; }
     if (action === 'loan-import') { importPrev(); return; }
+    if (action === 'loan-corp') { APP.loanSelectCorp(t.getAttribute('data-corp')); return; }
     if (action === 'loan-month-prev') { stepMonth(-1); return; }
     if (action === 'loan-month-next') { stepMonth(1); return; }
     if (action === 'loan-month-pick') {
