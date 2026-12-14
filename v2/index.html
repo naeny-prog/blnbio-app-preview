@@ -7898,6 +7898,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.loanPicked = false;                   /* 사용자가 달을 직접 골랐는지 */
   APP.loanEdit = false;                     /* 입력 폼을 열었는지 */
   APP.loanDraft = null;                     /* 입력 중인 목록 */
+  APP.loanDrafts = {};                      /* 달을 잠시 바꿔도 입력 중인 값이 남도록 */
 
   function canSee() { return U.canReview(); }
   APP.loanCanSee = canSee;
@@ -7950,7 +7951,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
 
   /* 고른 달의 저장본을 화면 상태로 올립니다 */
+  function stashDraft() {
+    if (APP.loanDraft && isMonth(APP.loanDraft.month)) APP.loanDrafts[APP.loanDraft.month] = APP.loanDraft;
+  }
   function applyMonth(m) {
+    stashDraft();
     APP.loanMonth = m;
     APP.loanRowsMonth = m;
     var rec = APP.loanByMonth[m];
@@ -7958,8 +7963,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.loanMeta = rec
       ? { month: m, id: rec.id || '', savedAt: rec.savedAt || '' }
       : { month: m, id: '', savedAt: '' };
-    APP.loanDraft = null;
-    APP.loanEdit = false;
+    var kept = APP.loanDrafts[m];
+    APP.loanDraft = kept || null;
+    APP.loanEdit = !!kept;
   }
   APP.loanSelectMonth = function (m) {
     if (!canSee() || !isMonth(m)) return;
@@ -7975,6 +7981,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.loanRowsMonth = '';
     APP.loanMeta = { month: '', id: '', savedAt: '' };
     APP.loanDraft = null;
+    APP.loanDrafts = {};
     APP.loanEdit = false;
     if (!canSee()) return;                 /* 일반 직원 계정에는 담지 않습니다 */
     (reports || []).forEach(function (rep) {
@@ -8004,6 +8011,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   function draft() {
     if (!APP.loanDraft || APP.loanDraft.month !== APP.loanMonth) {
+      var kept = APP.loanDrafts[APP.loanMonth];
+      if (kept) { APP.loanDraft = kept; return kept; }
       var rows = (APP.loanRows || []).map(function (r) { return rowOf(r); });
       APP.loanDraft = { month: APP.loanMonth, rows: rows.length ? rows : [blank()], saved: rows.length > 0 };
     }
@@ -8304,6 +8313,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         return;
       }
       var id = (r.row && r.row.id) || '';
+      delete APP.loanDrafts[month];
+      APP.loanDraft = null;
       APP.loanByMonth[month] = {
         month: month,
         id: id || prev.id || '',
@@ -8342,6 +8353,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.loanEditStart = beginEdit;
   function cancelEdit() {
     if (!canSee()) return;
+    delete APP.loanDrafts[APP.loanMonth];
     APP.loanEdit = false;
     APP.loanDraft = null;
     APP.render();
