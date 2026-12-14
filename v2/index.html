@@ -8088,17 +8088,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   /* ---------- 화면: 월별 한눈에 보기 ---------- */
   function barsHtml(list) {
-    var min = Infinity, max = 0;
+    var max = 0;
     list.forEach(function (k) {
       var v = savedSums(k).interest;
       if (v > max) max = v;
-      if (v < min) min = v;
     });
-    var span = max - min;
     var html = '<div class="loan-bars">';
     list.forEach(function (k) {
       var v = savedSums(k).interest;
-      var h = span > 0 ? 28 + Math.round((v - min) / span * 72) : 60;
+      var h = max > 0 ? Math.max(12, Math.round(v / max * 100)) : 60;
       html += '<button type="button" class="loan-bar' + (k === APP.loanMonth ? ' on' : '') + '"'
         + ' data-action="loan-month-pick" data-month="' + U.esc(k) + '"'
         + ' aria-label="' + U.esc(monthLabel(k)) + ' 월 이자 ' + U.man(v) + '원"'
