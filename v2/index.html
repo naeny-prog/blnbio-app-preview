@@ -1869,6 +1869,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }
 
+  /* ---------------- 대출이자 (대표·팀장 전용) --------------
+     monthly_reports 의 data.kind='loan' 줄만 따로 읽습니다.
+     일반 직원 화면에서는 이 함수를 부르지 않습니다. */
+  async function loadLoan() {
+    try {
+      var r = await init().from('monthly_reports')
+        .select('id,month,file_name,data,created_at')
+        .eq('data->>kind', 'loan')
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (r.error) return { ok: false, missing: isMissing(r.error), msg: msg(r.error), rows: [] };
+      return { ok: true, rows: r.data || [] };
+    } catch (e) {
+      return { ok: false, missing: isMissing(e), msg: msg(e), rows: [] };
+    }
+  }
+
   /* 근태 — 한 달 출퇴근 기록 (월간 달력에서 사용) */
   async function loadAttendanceMonth(from, to) {
     try {
@@ -2054,6 +2071,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     decidePerf: decidePerf,
     punch: punch,
     loadEntries: loadEntries,
+    loadLoan: loadLoan,
     saveEntry: saveEntry,
     loadAttendanceMonth: loadAttendanceMonth,
     editDeposit: editDeposit,
@@ -7826,6 +7844,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return APP.loanDraft;
   }
 
+  /* DB에서 대출이자만 따로 불러오기 — 다른 보고서가 많이 쌓여도 목록이 밀리지 않게 */
+  APP.loadLoan = function () {
+    if (!canSee() || !window.BLN || !BLN.loadLoan || !APP.user) return;
+    BLN.loadLoan().then(function (r) {
+      if (!r || !r.ok || !r.rows || !r.rows.length) return;
+      APP.loanHydrate(r.rows);
+      if (APP.view === 'report' && APP.reportTab === 'loan') APP.render();
+    }).catch(function () { /* SQL·권한 없음 — 화면은 일반 저장본으로 동작 */ });
+  };
+
   function sumsOf(rows) {
     var s = { balance: 0, interest: 0, count: 0 };
     (rows || []).forEach(function (r) {
@@ -9943,6 +9971,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     APP.boot();
     /* 보고서 직접 입력본은 따로 불러옵니다(테이블이 없으면 조용히 넘어감) */
     if (APP.loadEntries) APP.loadEntries();
+    /* 대출이자 — 대표·팀장 계정에서만 따로 불러옵니다 */
+    if (APP.loadLoan) APP.loadLoan();
     if (APP.dbMissing) {
       APP.toastErr('Supabase 테이블이 아직 없습니다. 전달받은 SQL을 SQL Editor에서 실행해 주세요.');
     }
