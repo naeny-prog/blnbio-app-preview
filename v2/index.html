@@ -2997,10 +2997,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       });
       if (holder) rec = holder;
     }
-    /* 방금 올린 파일에 그 달 표가 들어 있으면 그 파일도 함께 봅니다 */
-    if (!rec && APP.reportKindOfState === kind && APP.reportState && APP.reportState.data
-        && (!key || APP.reportMonthsIn(APP.reportState.data).indexOf(key) >= 0)) {
-      rec = { fileName: APP.reportState.fileName, at: APP.reportState.at, data: APP.reportState.data };
+    /* 방금 올린 파일에 그 달 표가 들어 있으면 그 파일도 함께 봅니다
+       (직접 입력 표는 그 달 것으로만 다시 붙이므로 여기서는 엔셀 표만 떼어 봅니다) */
+    if (!rec && APP.reportKindOfState === kind && APP.reportState && APP.reportState.data) {
+      var just = APP.reportState.data;
+      var fxOnly = just;
+      if (just.merged && just.sections) {
+        fxOnly = {};
+        Object.keys(just).forEach(function (k) { fxOnly[k] = just[k]; });
+        fxOnly.sections = just.sections.filter(function (s) { return !s.entry; });
+        fxOnly.merged = 0;
+      }
+      if (!key || APP.reportMonthsIn(fxOnly).indexOf(key) >= 0) {
+        rec = { fileName: APP.reportState.fileName, at: APP.reportState.at, data: fxOnly };
+      }
     }
     var en = (key && APP.entryReport) ? APP.entryReport(kind, key) : null;
     var fx = rec && rec.data ? rec.data : null;
