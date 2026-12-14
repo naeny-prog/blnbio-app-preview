@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1212f">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1212f">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1212f">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1212f">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1214a">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1214a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1214a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1214a">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -413,6 +413,30 @@ button.fitem:hover{background:#FFFCF0;border-color:var(--brand)}
 button.fitem .fico{color:var(--brand)}
 button.fitem.off{cursor:default;opacity:.72}
 button.fitem.off:hover{background:#F7F6EE;border-color:var(--line2)}
+
+/* 첨부 엑셀·CSV — 내려받기 옆 '표 보기' */
+.fitem-pair{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.fitem-pair .fitem{min-width:0}
+.fprev{
+  appearance:none;border:1px solid var(--line);background:#fff;color:var(--brand);font-family:inherit;
+  font-size:10px;font-weight:800;border-radius:6px;padding:4px 6px;white-space:nowrap;cursor:pointer
+}
+.fprev:hover{background:var(--soft);border-color:var(--brand)}
+
+/* 업무 상세 모달 — 첨부 엑셀·CSV 표로 보기 */
+.xls-prev{margin-top:8px}
+.xls-card{border:1px solid var(--line2);border-radius:12px;background:#fff;padding:8px 8px 6px}
+.xls-head{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.xls-name{flex:1;min-width:0;font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xls-close{
+  appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink2);font-family:inherit;
+  font-size:10px;font-weight:800;border-radius:6px;padding:4px 7px;cursor:pointer;white-space:nowrap
+}
+.xls-tabs{margin:0 0 6px}
+.xls-meta{font-size:10px;font-weight:800;color:var(--ink3);padding:0 2px 5px}
+.xls-tbl{min-width:0;font-size:11px}
+.xls-tbl th,.xls-tbl td{padding:5px 6px;font-size:10.5px}
+.xls-tbl td:first-child{min-width:0;box-shadow:none}
 
 /* ---------- 폼 ---------- */
 .form{display:flex;flex-direction:column;gap:10px}
@@ -1479,6 +1503,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
   var DB_NOT_READY = 'Supabase에 아직 테이블이 없습니다. 전달받은 supabase_schema.sql을 SQL Editor에서 실행해 주세요.';
   var NET_DOWN = 'Supabase 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+  var DELETE_SQL = '비엘리엔바이오_보고서_삭제권한_1214.sql';
 
   var S = {
     client: null,
@@ -1524,6 +1549,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     m = String(m || '').trim();
     if (isMissing(e)) return DB_NOT_READY;
     if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
+      if (/delete_monthly_report|delete_report_entry/i.test(m)) {
+        return '보고서 삭제 SQL이 아직 적용되지 않았습니다. 전달받은 ' + DELETE_SQL + '을 SQL Editor에서 한 번 실행해 주세요.';
+      }
       if (/edit_approval|delete_approval|edit_leave|delete_leave/i.test(m)) {
         return '결재·연차 수정·삭제 SQL이 아직 적용되지 않았습니다. 전달받은 비엘리엔바이오_결재·보고서_업데이트_1210.sql을 SQL Editor에서 한 번 실행해 주세요.';
       }
@@ -1883,6 +1911,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rpc('delete_perf', { p_id: id });
   }
 
+  /* ---------------- 보고서 삭제 (대표·팀장) ----------------
+     · monthly_reports — 고른 달·종류의 보고서를 DB에서 모두 지웁니다
+       (같은 달에 여러 번 올렸어도 남은 것이 다시 나타나지 않게 한꺼번에)
+       kinds: 실적·수금은 예전 한 줄 저장본('monthly')까지 함께 지웁니다.
+     · report_entries — 앱 안 직접 입력본 한 줄(kind·month)
+     두 함수 모두 DB 안에서 대표·팀장인지 확인합니다(RLS·SECURITY DEFINER).
+     SQL(전달 파일)을 아직 실행하지 않았으면 그 사실을 한국어로 알려 줍니다. */
+  function deleteReport(month, kinds) {
+    return rpc('delete_monthly_report', { p_month: month, p_kinds: kinds || [] });
+  }
+  function deleteReportEntry(kind, month) {
+    return rpc('delete_report_entry', { p_kind: kind, p_month: month });
+  }
+
   /* ---------------- 파일 첨부 (Storage · task-files 비공개 버킷) --------------
      - 업로드 경로는 영문·숫자만 씁니다. 한글 파일명은 Storage 키 검증에서
        거부될 수 있어 'tasks/시각_난수.확장자' 로 저장하고, 원래 파일명은
@@ -1994,6 +2036,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     deleteTask: deleteTask,
     editPerf: editPerf,
     deletePerf: deletePerf,
+    deleteReport: deleteReport,
+    deleteReportEntry: deleteReportEntry,
+    DELETE_SQL: DELETE_SQL,
     errMsg: msg,
     isMissing: isMissing,
     DB_NOT_READY: DB_NOT_READY
@@ -3661,18 +3706,195 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   /* 첨부 파일 칩.
      서버에 올라간 파일(path 있음)은 눌러서 내려받습니다. 원래 한글 파일명을
-     그대로 붙여 저장하므로 내려받으면 첨부했을 때 이름 그대로 떨어집니다. */
+     그대로 붙여 저장하므로 내려받으면 첨부했을 때 이름 그대로 떨어집니다.
+     엑셀·CSV 는 내려받지 않고 바로 표로 볼 수 있게 '표 보기'를 나란히 둡니다. */
+  var SHEET_RE = /\.(xlsx|xls|csv)$/i;
+  function isSheetFile(name) { return SHEET_RE.test(String(name == null ? '' : name)); }
+
   function fileChip(f) {
     var name = U.esc(f.name);
     var size = U.fmtSize(f.size || 0);
     if (f.path) {
-      return '<button type="button" class="fitem dl" data-action="download-file" data-path="' + U.esc(f.path) + '" data-name="' + name + '" title="눌러서 내려받기">' +
+      var dn = '<button type="button" class="fitem dl" data-action="download-file" data-path="' + U.esc(f.path) + '" data-name="' + name + '" title="눌러서 내려받기">' +
         '<span class="fico">↓</span><span class="fname">' + name + '</span><span class="fsize">' + size + '</span></button>';
+      if (!isSheetFile(f.name)) return dn;
+      return '<span class="fitem-pair">' + dn +
+        '<button type="button" class="fprev" data-action="preview-file" data-path="' + U.esc(f.path) + '" data-name="' + name + '" title="내려받지 않고 표로 보기">표 보기</button></span>';
     }
     /* 서버 업로드 기능 전에 등록된 예전 기록 — 파일명·용량만 남아 있습니다. */
     return '<button type="button" class="fitem dl off" data-action="download-file" data-name="' + name + '" title="서버 업로드 적용 전에 등록된 파일입니다.">' +
       '<span class="fico">첨</span><span class="fname">' + name + '</span><span class="fsize">' + size + '</span></button>';
   }
+
+  /* =========================================================
+     첨부 엑셀·CSV 표로 보기 (Storage → 메모리에서 변환, 내려받지 않음)
+     - 업무 상세 모달 안 #xlsPrev 영역에 시트 탭과 함께 펼칩니다.
+     - 모달을 다시 그려도 보고 있던 표가 유지되도록 APP.xlsPrev 에 담아 둡니다.
+     ========================================================= */
+  var PREV_ROWS = 300;      /* 미리보기로 보여 줄 최대 행 */
+  var PREV_COLS = 26;       /* 한 화면에 보여 줄 최대 열 */
+
+  function prevHost() { return document.getElementById('xlsPrev'); }
+
+  function toBuffer(blob) {
+    if (!blob) return Promise.reject(new Error('빈 파일'));
+    if (blob.arrayBuffer) return blob.arrayBuffer();
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(new Error('read fail')); };
+      fr.readAsArrayBuffer(blob);
+    });
+  }
+
+  /* CSV 는 UTF-8 → 안 되면 euc-kr 로 한 번 더 */
+  function parseBook(buf, name) {
+    var X = window.XLSX;
+    var ext = (String(name || '').split('.').pop() || '').toLowerCase();
+    if (ext === 'csv') {
+      var u8 = new Uint8Array(buf);
+      var text;
+      try {
+        text = new TextDecoder('utf-8').decode(u8);
+        if (text.indexOf('\uFFFD') >= 0) throw new Error('euc-kr');
+      } catch (e1) {
+        text = new TextDecoder('euc-kr').decode(u8);
+      }
+      return X.read(text, { type: 'string', cellDates: false });
+    }
+    return X.read(new Uint8Array(buf), { type: 'array', cellDates: false });
+  }
+
+  function readSheets(wb) {
+    var X = window.XLSX;
+    var out = [];
+    (wb && wb.SheetNames ? wb.SheetNames : []).forEach(function (name) {
+      var ws = wb.Sheets[name];
+      if (!ws) return;
+      var aoa = X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: false });
+      out.push({ name: name, aoa: aoa || [] });
+    });
+    return out;
+  }
+
+  function cellText(v, num) {
+    if (v == null || v === '') return '';
+    if (v instanceof Date) return U.isoDate(v);
+    if (num) return U.num(Math.round(v * 1000) / 1000);
+    return String(v);
+  }
+  /* 첫줄이 머리글처럼 보이면(숫자가 없고 칸이 둘 이상) 머리글로 그립니다 */
+  function looksHeader(row) {
+    var ne = (row || []).filter(function (c) { return String(c == null ? '' : c).trim() !== ''; });
+    if (ne.length < 2) return false;
+    return !ne.some(function (c) { return typeof c === 'number' && isFinite(c); });
+  }
+  function sheetTableHtml(aoa) {
+    var rows = (aoa || []).slice(0, PREV_ROWS);
+    var width = 0;
+    rows.forEach(function (r) { width = Math.max(width, Math.min((r || []).length, PREV_COLS)); });
+    if (!width) return '<div class="notice" style="margin:0">이 시트에는 보여 줄 내용이 없습니다.</div>';
+    var head = rows.length && looksHeader(rows[0]) ? rows[0] : null;
+    var body = head ? rows.slice(1) : rows;
+    function line(row, tag) {
+      var s = '';
+      for (var c = 0; c < width; c++) {
+        var v = row ? row[c] : '';
+        var isNum = typeof v === 'number' && isFinite(v);
+        var t = cellText(v, isNum);
+        s += '<' + tag + (isNum ? ' class="num"' : '') + '>' + (t === '' ? '' : U.esc(t)) + '</' + tag + '>';
+      }
+      return s;
+    }
+    var html = '<div class="tbl-wrap"><table class="rpt-tbl xls-tbl">';
+    if (head) html += '<thead><tr>' + line(head, 'th') + '</tr></thead>';
+    html += '<tbody>';
+    body.forEach(function (r) { html += '<tr>' + line(r, 'td') + '</tr>'; });
+    html += '</tbody></table></div>';
+    return html;
+  }
+
+  function xlsPreviewHtml() {
+    var st = APP.xlsPrev;
+    var html = '<div class="xls-card">';
+    html += '<div class="xls-head"><span class="xls-name">📄 ' + U.esc(st.name || '첨부파일') + '</span>';
+    html += '<button type="button" class="xls-close" data-action="xls-close" aria-label="미리보기 접기">접기 ✕</button></div>';
+    if (st.loading) {
+      return html + '<div class="notice" style="margin:0">표를 여는 중입니다…</div></div>';
+    }
+    if (st.err) {
+      return html + '<div class="notice" style="margin:0">' + U.esc(st.err) + '</div></div>';
+    }
+    if (!st.sheets || !st.sheets.length) {
+      return html + '<div class="notice" style="margin:0">읽을 수 있는 시트가 없습니다.</div></div>';
+    }
+    if (st.sheets.length > 1) {
+      html += '<div class="chips xls-tabs">';
+      st.sheets.forEach(function (s, i) {
+        html += '<button type="button" class="chip ' + (i === st.si ? 'on' : '') + '" data-action="xls-sheet" data-si="' + i + '">' + U.esc(s.name) + '</button>';
+      });
+      html += '</div>';
+    }
+    var cur = st.sheets[st.si] || st.sheets[0];
+    html += '<div class="xls-meta">' + U.esc(cur.name) + ' · ' + U.num((cur.aoa || []).length) + '행</div>';
+    html += sheetTableHtml(cur.aoa);
+    if ((cur.aoa || []).length > PREV_ROWS) {
+      html += '<div class="rpt-more">앞 ' + PREV_ROWS + '행만 보여 줍니다. 전체 내용은 ↓ 내려받아 확인해 주세요.</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* 모달 안 #xlsPrev 에 그리기 (없는데 그러면 아무 것도 하지 않음) */
+  function paintXlsPreview() {
+    var host = prevHost();
+    if (!host) return;
+    if (!APP.xlsPrev) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = xlsPreviewHtml();
+  }
+  window.paintXlsPreview = paintXlsPreview;
+
+  function openXlsPreview(path, name) {
+    if (!path) { APP.toast('서버 업로드 적용 전에 등록된 파일입니다.'); return; }
+    if (!window.XLSX) { APP.toast('엑셀 라이브러리를 불러오지 못했습니다.'); return; }
+    if (!window.BLN || !BLN.downloadFile) {
+      if (APP.toastErr) APP.toastErr('파일 저장소에 연결하지 못했습니다.');
+      return;
+    }
+    APP.xlsPrev = { path: path, name: name || '첨부파일', loading: true, err: '', si: 0, sheets: [] };
+    paintXlsPreview();
+    BLN.downloadFile(path).then(function (r) {
+      if (!r || !r.ok) {
+        APP.xlsPrev.loading = false;
+        APP.xlsPrev.err = (r && r.msg) || '파일을 열지 못했습니다.';
+        paintXlsPreview();
+        return;
+      }
+      toBuffer(r.blob).then(function (buf) {
+        try {
+          APP.xlsPrev.sheets = readSheets(parseBook(buf, APP.xlsPrev.name));
+          APP.xlsPrev.si = 0;
+          APP.xlsPrev.loading = false;
+        } catch (e) {
+          APP.xlsPrev.loading = false;
+          APP.xlsPrev.err = '파일을 읽지 못했습니다: ' + (e && e.message ? e.message : '형식 확인');
+        }
+        paintXlsPreview();
+        var host = prevHost();
+        if (host && host.scrollIntoView) {
+          try { host.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e2) { /* 무시 */ }
+        }
+      }, function () {
+        APP.xlsPrev.loading = false;
+        APP.xlsPrev.err = '파일을 열지 못했습니다.';
+        paintXlsPreview();
+      });
+    });
+  }
+  APP.xlsPreviewOpen = openXlsPreview;
+  APP.xlsPreviewHtml = xlsPreviewHtml;
+  APP.isSheetFile = isSheetFile;
 
   /* 등록 전 첨부 목록(아직 서버에 안 올라간 파일) */
   function draftFilesHtml(list, listKey) {
@@ -3840,9 +4062,39 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     });
     html += '</ul>';
 
+    /* 첨부 엑셀·CSV 표로 보기 — 누른 자리 아래(이력 끝)에 펼쳐집니다 */
+    html += '<div id="xlsPrev" class="xls-prev" hidden></div>';
+
     html += '<div class="submit-row" style="margin-top:6px"><button type="button" class="btn ghost wide" data-action="close-modal">닫기</button></div>';
     return html;
   };
+
+  /* 첨부 파일 미리보기 — 내려받기 버튼 옆 '표 보기' */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!t) return;
+    var action = t.getAttribute('data-action');
+    if (action === 'preview-file') {
+      e.preventDefault();
+      openXlsPreview(t.getAttribute('data-path'), t.getAttribute('data-name'));
+      return;
+    }
+    if (action === 'xls-sheet') {
+      e.preventDefault();
+      if (!APP.xlsPrev || !APP.xlsPrev.sheets) return;
+      var i = Number(t.getAttribute('data-si'));
+      if (isNaN(i) || i < 0 || i >= APP.xlsPrev.sheets.length) return;
+      APP.xlsPrev.si = i;
+      paintXlsPreview();
+      return;
+    }
+    if (action === 'xls-close') {
+      e.preventDefault();
+      APP.xlsPrev = null;
+      paintXlsPreview();
+      return;
+    }
+  });
 
   /* ---------- 업무 수정 모달 (지시자·작성자 또는 팀장·대표) ---------- */
   window.TaskEditModal = function (id) {
@@ -4913,6 +5165,107 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return Math.round((r.actual || 0) / r.target * 1000) / 10;
   }
 
+  /* =========================================================
+     A-2. 보고서 삭제 (대표·팀장) — DB에서 지웁니다
+     - monthly_reports 에 그 달·그 종류로 저장된 줄을 모두 지웁니다(같은 달 재업로드분 포함).
+       실적·수금은 예전 한 줄 저장본('monthly')·외상매출은 예전 'ar' 저장본도 함께.
+     - 앱 안 직접 입력본(report_entries)도 같이 지웁니다.
+     - 실수 방지는 확인창(confirm) 한 번으로 가볍게 둡니다.
+     ========================================================= */
+  var DB_KINDS = {
+    perf: ['perf', 'monthly'],
+    collect: ['collect', 'monthly'],
+    salesAr: ['salesAr', 'ar'],
+    purchaseAp: ['purchaseAp'],
+    discount: ['discount'],
+    disposal: ['disposal']
+  };
+  var KIND_TITLE = {
+    perf: '실적보고서', collect: '수금보고서', salesAr: '외상매출',
+    purchaseAp: '외상매입', discount: '매입할인', disposal: '폐기·반품'
+  };
+  function kindTitle(kind) { return KIND_TITLE[kind] || '보고서'; }
+  function isMonthlyKind(kind) { return kind === 'perf' || kind === 'collect'; }
+
+  function confirmDelete(text) {
+    if (typeof window.confirm !== 'function') return true;
+    try { return window.confirm(text); } catch (e) { return false; }
+  }
+
+  /* 삭제된 달을 화면 기억에서 거칩니다 — 다시 나타나지 않게 */
+  function forgetMonth(kind, month) {
+    if (!month) return;
+    if (APP.monthlyByKind && APP.monthlyByKind[kind]) delete APP.monthlyByKind[kind][month];
+    if (APP.bookMonths && APP.bookMonths[kind]) delete APP.bookMonths[kind][month];
+    if (APP.entryStore) delete APP.entryStore[kind + '|' + month];
+    if (APP.entryDraft && APP.entryDraft.kind === kind && APP.entryDraft.month === month) APP.entryDraft = null;
+    APP.reportHistory = (APP.reportHistory || []).filter(function (h) {
+      if (!h) return false;
+      var same = h.kind === kind || (kind === 'salesAr' && h.kind === 'ar');
+      return !(same && h.month === month);
+    });
+    if (APP.reportBooks && Object.prototype.hasOwnProperty.call(APP.reportBooks, kind)) APP.reportBooks[kind] = null;
+    if (APP.reportKindOfState === kind && APP.reportMonth === month) {
+      APP.reportState = { source: '', fileName: '', data: null, at: '' };
+      APP.reportKindOfState = '';
+    }
+  }
+  APP.reportForgetMonth = forgetMonth;
+
+  function deleteMonth(kind, month) {
+    kind = kind || tabKind();
+    month = month || (APP.reportMonthBy || {})[kind] || ((APP.bookMonth && APP.bookMonth[kind]) || '') || APP.defaultReportMonth();
+    if (!U.canReview()) { APP.toast('보고서 삭제는 대표·팀장만 할 수 있습니다.'); return; }
+    if (APP.busy) return;
+    if (!window.BLN || !BLN.deleteReport) {
+      if (APP.toastErr) APP.toastErr('보고서 삭제 기능을 불러오지 못했습니다. 화면을 새로 고쳐 주세요.');
+      return;
+    }
+    if (!confirmDelete(U.monthText(month) + ' ' + kindTitle(kind) + '를 회사 DB에서 삭제할까요?\n삭제한 보고서는 되돌릴 수 없습니다.')) return;
+
+    APP.busy = true;
+    function finish(n) {
+      forgetMonth(kind, month);
+      APP.busy = false;
+      APP.render();
+      APP.toast(n > 0
+        ? U.monthText(month) + ' ' + kindTitle(kind) + ' ' + n + '건을 회사 DB에서 삭제했습니다.'
+        : U.monthText(month) + ' ' + kindTitle(kind) + '는 DB에 없었습니다. 화면만 정리했습니다.');
+    }
+    function stop(r) {
+      APP.busy = false;
+      if (APP.toastErr) APP.toastErr((r && r.msg) || '보고서를 삭제하지 못했습니다.');
+    }
+    BLN.deleteReport(month, DB_KINDS[kind] || [kind]).then(function (r) {
+      if (!r || !r.ok) { stop(r); return; }
+      var n = Number(r.row) || 0;
+      /* 앱 안 직접 입력본이 있는 달이면 그 줄도 함께 지웁니다 */
+      var hasEntry = !!(APP.entryStore && APP.entryStore[kind + '|' + month]);
+      if (isMonthlyKind(kind) && hasEntry && BLN.deleteReportEntry) {
+        BLN.deleteReportEntry(kind, month).then(function (e) {
+          if (!e || !e.ok) {
+            APP.busy = false;
+            if (APP.toastErr) APP.toastErr('보고서는 지웠지만 직접 입력본은 남았습니다. ' + ((e && e.msg) || ''));
+            forgetMonth(kind, month);
+            APP.render();
+            return;
+          }
+          finish(n + (Number(e.row) || 0));
+        });
+        return;
+      }
+      finish(n);
+    });
+  }
+  APP.reportDelete = deleteMonth;
+
+  /* 삭제 버튼 — 대표·팀장에게만 보입니다 */
+  function deleteBtn(kind, month) {
+    if (!U.canReview() || !month) return '';
+    return '<button type="button" class="btn line danger" data-action="rpt-delete" data-kind="' + kind +
+      '" data-month="' + U.esc(month) + '">이 달 보고서 삭제</button>';
+  }
+
 
   /* =========================================================
      B. 엑셀 파싱
@@ -5583,6 +5936,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         + U.esc(U.monthText(month)) + ' 보고서가 아직 없습니다.<br>'
         + '<span style="font-size:11px;font-weight:600">위 입력칸에 숫자를 넣고 저장하거나, 아래에서 엑셀을 올려 주세요.</span></div>';
       html += uploadCard(kind, month);
+      /* 화면을 오래 전에 열어 두었거나 지운 보고서가 DB에 남아 있을 때를 위해 */
+      if (U.canReview()) html += '<div class="rpt-quick">' + deleteBtn(kind, month) + '</div>';
       return html;
     }
 
@@ -5688,6 +6043,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     html += '<div class="notice" style="margin-top:12px">' + U.esc(U.monthText(month)) + ' 보고서는 회사 DB에 저장되어, 로그인한 직원이면 누구나 같은 달 보고서를 열 수 있습니다.</div>';
+
+    /* ---- 이 달 보고서 삭제 (대표·팀장) ---- */
+    if (U.canReview()) html += '<div class="rpt-quick">' + deleteBtn(kind, month) + '</div>';
 
     /* ---- 엑셀로 올리기 (보조) ---- */
     html += uploadCard(kind, month);
@@ -6005,6 +6363,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (action === 'rpt-month-pick') {
       APP.reportPickMonth(tabKind(), t.getAttribute('data-month'));
+      return;
+    }
+    if (action === 'rpt-delete') {
+      e.preventDefault();
+      deleteMonth(t.getAttribute('data-kind') || tabKind(), t.getAttribute('data-month') || '');
       return;
     }
     if (action === 'rpt-pick') {
@@ -6572,7 +6935,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<p class="desc" style="background:#FAF9F2;border-style:dashed;margin-top:9px">' + K.note + '<br><span style="font-size:11px;color:var(--ink3)">표에 이 열이 있으면 자동으로 잡습니다: ' + K.hint + '</span></p>';
     }
     if (st) {
-      html += '<div class="rpt-quick"><button type="button" class="btn line" data-action="book-clear" data-kind="' + kind + '">화면에서 지우기</button></div>';
+      html += '<div class="rpt-quick">';
+      if (U.canReview()) {
+        /* 대표·팀장 — 회사 DB에서 그 달 저장본을 실제로 지웁니다(확인창 한 번) */
+        html += '<button type="button" class="btn line danger" data-action="book-delete" data-kind="' + kind + '">이 달 보고서 삭제</button>';
+      } else {
+        html += '<button type="button" class="btn line" data-action="book-clear" data-kind="' + kind + '">화면에서 지우기</button>';
+      }
+      html += '</div>';
     }
     html += '<div class="rpt-privacy">🔒 올린 엑셀은 브라우저에서 읽고, 정리한 표만 <b>회사 DB(Supabase)</b>에 저장됩니다. 로그인한 직원이면 다른 기기에서도 최근 업로드를 볼 수 있습니다.</div>';
     html += '</div>';
@@ -6763,6 +7133,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       APP.bookMonth[kind] = '';
       APP.render();
       APP.toast('화면에서 지웠습니다. (DB에 저장된 보고서는 남아 있습니다)');
+      return;
+    }
+    if (action === 'book-delete') {
+      /* 대표·팀장 — 고른 달의 저장본을 회사 DB에서 삭제(확인창은 app7 쪽에서) */
+      var bk = t.getAttribute('data-kind') || APP.reportTab;
+      if (!U.canReview()) { APP.toast('보고서 삭제는 대표·팀장만 할 수 있습니다.'); return; }
+      if (APP.reportDelete) APP.reportDelete(bk, APP.bookMonth[bk] || APP.defaultReportMonth());
       return;
     }
     if (action === 'book-load') {
@@ -7824,10 +8201,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function closeModal() {
     APP.modal = null;
+    APP.xlsPrev = null;          /* 첨부 표 미리보기 접기 */
     var mo = el('modal');
     if (mo) mo.hidden = true;
     document.body.style.overflow = '';
   }
+  APP.closeModal = closeModal;
   function saveDrafts() {
     var rt = el('reportText');
     if (rt) APP.taskReportDraft = rt.value;
@@ -7891,6 +8270,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (APP.modal.type === 'password' && window.PasswordModal) html = PasswordModal();
     el('sheet').innerHTML = html;
     restoreModal();
+    /* 모달을 다시 그려도 보고 있던 첨부 표(엑셀·CSV 미리보기)는 그대로 */
+    if (window.paintXlsPreview) window.paintXlsPreview();
   }
 
   function findTask(id) {
