@@ -8213,10 +8213,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function detailHtml(editing) {
     var m = APP.loanMonth;
     var rows = APP.loanRows || [];
+    var typed = editing && !draftEmpty();          /* 빈 달이라도 직접 넣은 값이 있는지 */
     var tag, tagCls;
-    if (!rows.length) { tag = editing ? '입력 중' : '저장 전'; tagCls = editing ? ' info' : ''; }
-    else if (editing) { tag = '수정 중'; tagCls = ' info'; }
-    else { tag = rows.length + '건'; tagCls = ' ok'; }
+    if (rows.length && editing) { tag = '수정 중'; tagCls = ' info'; }
+    else if (rows.length) { tag = rows.length + '건'; tagCls = ' ok'; }
+    else if (typed) { tag = '입력 중'; tagCls = ' info'; }
+    else { tag = '저장 전'; tagCls = ''; }
     var html = '<div class="card loan-card">';
     html += '<div class="card-head"><h3>' + U.esc(monthLabel(m)) + ' 대출 내역</h3><span class="tag' + tagCls + '">' + tag + '</span></div>';
 
