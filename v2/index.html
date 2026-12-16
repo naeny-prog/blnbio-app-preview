@@ -8,10 +8,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1216a">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1216a">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1216a">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1216a">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1216b">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1216b">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1216b">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1216b">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
@@ -2604,9 +2604,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function canAssign() { return isCeo() || isManager(); }
   function canRequestWithdraw() { return APP.mode !== 'sales'; }
   function isOwnScope() { return APP.mode === 'support' || APP.mode === 'sales'; }
-  /* 모바일 출퇴근 — 영업부는 외근 중 휴대폰으로도 출근·퇴근을 기록한다.
-     지원팀·팀장·대표는 지금처럼 사무실 PC에서만 체크한다. */
-  var MOBILE_PUNCH_ROLES = { sales: true };
+  /* 모바일 출퇴근 — 영업부는 외근 중, 대표 두 명은 현장에 있어도 휴대폰으로 출근·퇴근을 기록한다.
+     팀장·지원팀은 지금처럼 사무실 PC에서만 체크한다. 대표를 이름으로 박지 않고 권한(ceo)으로 열어
+     두 계정 모두 같은 규칙을 따릅니다. */
+  var MOBILE_PUNCH_ROLES = { sales: true, ceo: true };
   function canPunchOnMobile() { return !!MOBILE_PUNCH_ROLES[APP.mode]; }
   /* 화면 전환(부서 미리보기)은 대표 계정만 */
   function canSwitchMode() { return userRole() === 'ceo'; }
@@ -3634,9 +3635,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     heroStats.forEach(function (s) { html += '<div><b>' + s[1] + '</b><span>' + s[0] + '</span></div>'; });
     html += '</div></section></div>';
 
-    /* ① 오늘 결재 */
+    /* ① 근태·연차 — 출근·퇴근 버튼이 홈 카드 중 맨 처음에 오도록 히어로 바로 아래에 둡니다 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>① 오늘 결재</h2><button type="button" class="mini-link" data-action="go" data-tab="approvals">결재 열기</button></div>';
+    html += '<div class="sec"><h2>① 근태·연차</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
+    html += '<div class="card att-top">';
+    html += '<div class="att-top-line big">🖥️ ' + (pf.in ? '출근 ' + pf.in : '아직 출근 체크 전') + (pf.out ? ' · 퇴근 ' + pf.out : '') + ' · 잔여 연차 <b>' + li.left + '일</b> / ' + li.total + '일</div>';
+    /* 홈에서 바로 출근·퇴근 — 근태 탭의 출퇴근 기능(punch)과 같은 저장을 씁니다 */
+    if (APP.punchBlocked && APP.punchBlocked()) {
+      html += '<div class="punch-lock"><span class="pl-ico">🖥️</span><span class="pl-txt"><b>출근·퇴근 체크는 사무실 PC에서만 가능합니다.</b><em>휴대폰에서는 체크할 수 없고, 오늘 출근·퇴근 시간은 위에서 확인할 수 있습니다.</em></span></div>';
+    } else {
+      html += '<div class="punch-row home-punch">';
+      html += '<button type="button" class="btn punch" data-action="punch" data-kind="in" ' + (pf.in ? 'disabled' : '') + '>출근</button>';
+      html += '<button type="button" class="btn punch out" data-action="punch" data-kind="out" ' + (!pf.in || pf.out ? 'disabled' : '') + '>퇴근</button>';
+      html += '</div>';
+    }
+    if (!U.isOwnScope()) {
+      var pb = U.punchBoard();
+      html += '<div class="att-sum" style="margin-top:9px;margin-bottom:0">';
+      html += '<span><b>오늘 출근 ' + pb.in + ' / ' + pb.total + '명</b></span>';
+      if (pb.working) html += '<span>근무중 ' + pb.working + '</span>';
+      if (pb.done) html += '<span>퇴근 완료 ' + pb.done + '</span>';
+      if (pb.leave) html += '<span>연차 ' + pb.leave + '</span>';
+      if (pb.before) html += '<span>출근 전 ' + pb.before + '</span>';
+      html += '</div>';
+    }
+    html += '<div class="att-top-line sub">연차는 매년 ' + APP.leavePolicy.reset + ' 기준 ' + APP.leavePolicy.base + '일입니다.' + (li.pending ? ' 승인 대기 ' + li.pending + '일.' : '') + '</div>';
+    html += '</div></div>';
+
+    /* ② 오늘 결재 */
+    html += '<div class="block">';
+    html += '<div class="sec"><h2>② 오늘 결재</h2><button type="button" class="mini-link" data-action="go" data-tab="approvals">결재 열기</button></div>';
     html += '<div class="card">';
     html += '<div class="card-head"><h3>하루 2회 결재</h3><span class="tag">' + U.won(as.pendingAmount) + ' 대기</span></div>';
     html += '<div class="round-strip">';
@@ -3667,9 +3695,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
     html += '</div></div>';
 
-    /* ② 업무지시·보고 */
+    /* ③ 업무지시·보고 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>② 업무지시·보고</h2><button type="button" class="mini-link" data-action="go" data-tab="tasks">전체 보기</button></div>';
+    html += '<div class="sec"><h2>③ 업무지시·보고</h2><button type="button" class="mini-link" data-action="go" data-tab="tasks">전체 보기</button></div>';
     var open = U.visibleTasks().filter(function (t) { return t.status !== '완료'; });
     if (!open.length) {
       html += emptyBox('진행 중인 업무가 없습니다.', '업무지시·보고에서 새 업무를 등록할 수 있습니다.');
@@ -3686,9 +3714,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html += '</div>';
 
-    /* ③ 실적 — 보고서 > 실적보고서로 통합 */
+    /* ④ 실적 — 보고서 > 실적보고서로 통합 */
     html += '<div class="block">';
-    html += '<div class="sec"><h2>③ 실적</h2><button type="button" class="mini-link" data-action="go" data-tab="perf">실적보고서</button></div>';
+    html += '<div class="sec"><h2>④ 실적</h2><button type="button" class="mini-link" data-action="go" data-tab="perf">실적보고서</button></div>';
     html += '<div class="card"><div class="card-head"><h3>' + U.monthShort(APP.perfMonth) + ' 매출</h3><span class="tag">' + U.monthLabel(APP.perfMonth) + '</span></div>';
     html += '<div class="tiles tiles-4">';
     (APP.perfCats || ['도매', 'CSO', '개인 비엘리엔', '요양기관']).filter(function (c) { return c !== '전체'; }).forEach(function (c) {
@@ -3700,33 +3728,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!perfCnt) {
       html += '<div class="card-foot"><span>등록된 실적이 없습니다. 실적보고서에서 입력하세요.</span></div>';
     }
-    html += '</div></div>';
-
-    /* ④ 근태·연차 */
-    html += '<div class="block">';
-    html += '<div class="sec"><h2>④ 근태·연차</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
-    html += '<div class="card att-top">';
-    html += '<div class="att-top-line big">🖥️ ' + (pf.in ? '출근 ' + pf.in : '아직 출근 체크 전') + (pf.out ? ' · 퇴근 ' + pf.out : '') + ' · 잔여 연차 <b>' + li.left + '일</b> / ' + li.total + '일</div>';
-    /* 홈에서 바로 출근·퇴근 — 근태 탭의 출퇴근 기능(punch)과 같은 저장을 씁니다 */
-    if (APP.punchBlocked && APP.punchBlocked()) {
-      html += '<div class="punch-lock"><span class="pl-ico">🖥️</span><span class="pl-txt"><b>출근·퇴근 체크는 사무실 PC에서만 가능합니다.</b><em>휴대폰에서는 체크할 수 없고, 오늘 출근·퇴근 시간은 위에서 확인할 수 있습니다.</em></span></div>';
-    } else {
-      html += '<div class="punch-row home-punch">';
-      html += '<button type="button" class="btn punch" data-action="punch" data-kind="in" ' + (pf.in ? 'disabled' : '') + '>출근</button>';
-      html += '<button type="button" class="btn punch out" data-action="punch" data-kind="out" ' + (!pf.in || pf.out ? 'disabled' : '') + '>퇴근</button>';
-      html += '</div>';
-    }
-    if (!U.isOwnScope()) {
-      var pb = U.punchBoard();
-      html += '<div class="att-sum" style="margin-top:9px;margin-bottom:0">';
-      html += '<span><b>오늘 출근 ' + pb.in + ' / ' + pb.total + '명</b></span>';
-      if (pb.working) html += '<span>근무중 ' + pb.working + '</span>';
-      if (pb.done) html += '<span>퇴근 완료 ' + pb.done + '</span>';
-      if (pb.leave) html += '<span>연차 ' + pb.leave + '</span>';
-      if (pb.before) html += '<span>출근 전 ' + pb.before + '</span>';
-      html += '</div>';
-    }
-    html += '<div class="att-top-line sub">연차는 매년 ' + APP.leavePolicy.reset + ' 기준 ' + APP.leavePolicy.base + '일입니다.' + (li.pending ? ' 승인 대기 ' + li.pending + '일.' : '') + '</div>';
     html += '</div></div>';
 
     /* ⑤ 월간 보고서 */
@@ -5141,7 +5142,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '</div>';
     }
 
-    /* 출퇴근 카드 — 영업부는 외근 중이라 모바일에서도 체크, 지원팀·팀장·대표는 사무실 PC만 */
+    /* 출퇴근 카드 — 영업부는 외근 중, 대표는 자리와 관계없이 모바일에서도 체크, 팀장·지원팀은 사무실 PC만 */
     var mobilePunch = U.canPunchOnMobile();
     html += '<div class="card clock-card' + (mobilePunch ? '' : ' only-pc') + '">';
     html += '<div class="clock-top"><span>오늘 ' + U.todayLabel() + '</span><span class="who">' + m.who + '</span></div>';
@@ -5154,7 +5155,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (mobilePunch) {
       /* PC·휴대폰 모두 버튼이 보이고, 안내 문구만 기기에 맞춰 바꿉니다 */
       html += '<div class="only-pc"><div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div></div>';
-      html += '<div class="only-mobile"><div class="pc-note">영업부는 외근 중 모바일에서도 출근·퇴근을 기록할 수 있습니다.</div></div>';
+      html += '<div class="only-mobile"><div class="pc-note">영업부는 외근 중 모바일에서도 출근·퇴근을 기록할 수 있습니다. 대표도 휴대폰에서 기록할 수 있습니다.</div></div>';
     } else {
       html += '<div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div>';
     }
