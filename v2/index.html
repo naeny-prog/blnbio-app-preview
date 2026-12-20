@@ -4,16 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#203D32">
+<meta name="app-version" content="1221a">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1216b">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1216b">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1216b">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1216b">
+<link rel="manifest" href="manifest.json?v=1221a">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1221a">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1221a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1221a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1221a">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
+<script>window.__APP_VERSION='1221a';</script>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
 <style>
 /* =========================================================
@@ -1393,6 +1399,39 @@ body:not(.is-ceo) .mode-switch{display:none !important}
   .loan-cols .loan-f.wide{grid-column:1 / -1}
 }
 
+/* =========================================================
+   2026-12-22 (?v=1221a) — 실적·수금 정리 표 · 대체근로 연차 · 새 버전 막대
+   ========================================================= */
+.sum-tiles{margin-top:12px}
+.sum-tiles .tile b{font-size:13px}
+.ps-sum-card .grp-row td{background:#F1F6F2;border-top:1px solid #DCE5DA;padding:8px 8px;text-align:left;font-weight:800}
+.ps-sum-card .grp-cnt{margin-left:6px;font-size:10.5px;color:var(--ink3);font-weight:700}
+.ps-sum-card .grp-sum{float:right;font-size:11px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ps-sum-card .ps-act{white-space:nowrap;text-align:right}
+.col-form{margin-top:2px}
+.field-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.col-table td.ps-act{white-space:nowrap;text-align:right}
+.col-empty{font-size:11.5px;font-weight:700;color:var(--ink3);text-align:center;padding:18px 0}
+.grant-card .grant-list{margin-top:10px;border-top:1px solid var(--line2)}
+.grant-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:11.5px}
+.grant-row:last-child{border-bottom:0}
+.grant-main{flex:1;min-width:0}
+.grant-main b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.2px}
+.grant-main span{display:block;font-size:10.5px;color:var(--ink3);font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grant-days{font-weight:800;color:#0B7A4C;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grant-days.neg{color:#B62B2B}
+@media (max-width:430px){
+  .ptable .grp-row{display:block;padding:7px 8px;border-radius:9px;background:#F1F6F2;margin:2px 0}
+  .ptable .grp-row td{display:block;padding:0;background:none;border:0}
+  .ptable .grp-row .grp-sum{float:none;display:block;margin-top:2px}
+  .ptable .ps-act{display:flex;justify-content:flex-end;gap:8px}
+  .ptable .ps-act:before{content:none}
+}
+@media (max-width:360px){ .field-3{grid-template-columns:1fr} }
+.ver-bar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:9px;background:#203D32;color:#fff;border-radius:999px;padding:6px 7px 6px 14px;font-size:11.5px;font-weight:700;box-shadow:0 10px 24px rgba(20,30,26,.32);white-space:nowrap}
+.ver-bar[hidden]{display:none}
+.ver-bar .btn{padding:7px 12px;font-size:11px;border-radius:999px}
+
 </style>
 </head>
 <body>
@@ -1484,7 +1523,6 @@ body:not(.is-ceo) .mode-switch{display:none !important}
     <button type="button" class="sb-foot" data-action="account">
       <b id="sbWho">대표</b>
       <span id="sbUser">내 계정 · 로그아웃</span>
-      (주)비엘리엔바이오 사내시스템 v2
     </button>
   </aside>
 
@@ -1518,7 +1556,6 @@ body:not(.is-ceo) .mode-switch{display:none !important}
     <div class="desk-bar">
       <div>
         <h1 id="deskTitle">홈</h1>
-        <div class="sub" id="deskSub"></div>
       </div>
       <div class="desk-right">
         <button type="button" class="btn ghost sm pw-desk" data-action="change-password">비밀번호 변경</button>
@@ -1559,6 +1596,7 @@ body:not(.is-ceo) .mode-switch{display:none !important}
   <div class="modal-back" data-action="close-modal"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
+<div class="ver-bar" id="verBar" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>/* SheetJS 0.18.5 (Apache-2.0) — 로컬 번들 */
@@ -1614,6 +1652,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DB_NOT_READY = 'Supabase에 아직 테이블이 없습니다. 전달받은 supabase_schema.sql을 SQL Editor에서 실행해 주세요.';
   var NET_DOWN = 'Supabase 서버에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
   var DELETE_SQL = '비엘리엔바이오_보고서_삭제권한_1214.sql';
+  var GRANT_SQL = '비엘리엔바이오_대체근로_연차_1221.sql';
 
   var S = {
     client: null,
@@ -1659,6 +1698,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     m = String(m || '').trim();
     if (isMissing(e)) return DB_NOT_READY;
     if (/PGRST202|Could not find the function|function .*does not exist/i.test(m)) {
+      if (/add_leave_grant|delete_leave_grant/i.test(m)) {
+        return '대체근로 연차 SQL이 아직 적용되지 않았습니다. 전달받은 ' + GRANT_SQL + '을 SQL Editor에서 한 번 실행해 주세요.';
+      }
       if (/delete_monthly_report|delete_report_entry/i.test(m)) {
         return '보고서 삭제 SQL이 아직 적용되지 않았습니다. 전달받은 ' + DELETE_SQL + '을 SQL Editor에서 한 번 실행해 주세요.';
       }
@@ -2007,6 +2049,31 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
   }
 
+  /* ---------------- 대체근로 연차 (대표 전용 · leave_grants) ----------------
+     기존 날짜·시각 · 테이블이 없으면(신규 SQL 미실행) 조용히 빈 목록으로 돌려
+     앱은 그대로 동작합니다. */
+  async function loadLeaveGrants() {
+    try {
+      var r = await init().from('leave_grants')
+        .select('id,user_id,user_name,days,reason,grant_date,created_by,created_at')
+        .order('created_at', { ascending: false }).limit(500);
+      if (r.error) return { ok: false, missing: isMissing(r.error), msg: msg(r.error), rows: [] };
+      return { ok: true, rows: r.data || [] };
+    } catch (e) {
+      return { ok: false, missing: isMissing(e), msg: msg(e), rows: [] };
+    }
+  }
+  /* 대체근로 연차 부여·조정 — 대표만(SQL 함수가 한 번 더 확인) */
+  function addLeaveGrant(p) {
+    p = p || {};
+    return rpc('add_leave_grant', {
+      p_user: p.userId || null, p_days: p.days, p_reason: p.reason || null, p_date: p.date || null
+    });
+  }
+  function deleteLeaveGrant(id) {
+    return rpc('delete_leave_grant', { p_id: id });
+  }
+
   /* 입금 기록 수정·삭제 — 팀장·대표 (입금일 포함) */
   function editDeposit(id, p) {
     p = p || {};
@@ -2174,6 +2241,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     decideLeave: decideLeave,
     editLeave: editLeave,
     deleteLeave: deleteLeave,
+    loadLeaveGrants: loadLeaveGrants,
+    addLeaveGrant: addLeaveGrant,
+    deleteLeaveGrant: deleteLeaveGrant,
     addPerf: addPerf,
     decidePerf: decidePerf,
     punch: punch,
@@ -2190,6 +2260,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     deleteReport: deleteReport,
     deleteReportEntry: deleteReportEntry,
     DELETE_SQL: DELETE_SQL,
+    GRANT_SQL: GRANT_SQL,
     errMsg: msg,
     isMissing: isMissing,
     DB_NOT_READY: DB_NOT_READY
@@ -2551,6 +2622,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   var DEPOSITS = [];    /* { id, vendor, amount, method, rxMonth, memo, at, by } */
   var TASKS = [];       /* { id, kind, title, desc, assignee, assigneeRole, assigner, due, priority, status, timeline[] } */
   var LEAVES = [];      /* { id, name, role, type, from, to, startDate, endDate, days, reason, status, by, at } */
+  var LEAVE_GRANTS = [];/* 대체근로 연차 부여·조정 — { id, userId, name, days, reason, date, by, createdAt } (대표가 +1일 등으로 부여) */
   var PERF_ROWS = [];   /* { id, cat, name, owner, status, month, amount, recv, submittedBy, managerBy, ceoBy, rejectReason, createdAt } */
   /* 실적 승인 단계 */
   var PERF_STATUS = {
@@ -2789,19 +2861,23 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     for (var i = 0; i < DEPOSITS.length; i++) s.amount += DEPOSITS[i].amount;
     return s;
   }
-  /* 사용일수 = 승인된 연차 합계, 부여일수 = profiles.annual_leave_total */
+  /* 사용일수 = 승인된 연차 합계, 부여일수 = profiles.annual_leave_total
+     대체근로 연차(leave_grants)는 granted 로 더해 잔여 = 부여 + 대체근로 − 사용 */
   function leaveInfo(name) {
     name = name || userName();
     var total = LEAVE_POLICY.base;
     var row = staffByName(name);
     if (row) total = Number(row.total) || LEAVE_POLICY.base;
-    var used = 0, pending = 0;
+    var used = 0, pending = 0, granted = 0;
     LEAVES.forEach(function (l) {
       if (l.name !== name) return;
       if (l.status === '승인') used += Number(l.days) || 0;
       if (l.status === '대기') pending += Number(l.days) || 0;
     });
-    return { total: total, used: used, left: total - used, pending: pending };
+    LEAVE_GRANTS.forEach(function (g) {
+      if (g.name === name) granted += Number(g.days) || 0;
+    });
+    return { total: total, used: used, granted: granted, left: total + granted - used, pending: pending };
   }
   function punchFor(name) {
     name = name || userName();
@@ -3052,6 +3128,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       requestedAt: seoulDate(r.created_at) || ''   /* 신청일 — 연차를 올린 날 (YYYY-MM-DD) */
     };
   }
+  /* DB leave_grants 행 → 화면 객체 (대체근로 연차 부여·조정) */
+  function mapGrant(r) {
+    return {
+      id: r.id, userId: r.user_id || '', name: r.user_name || '',
+      days: Number(r.days) || 0, reason: r.reason || '',
+      date: r.grant_date || (r.created_at ? seoulDate(r.created_at) : ''),
+      by: r.created_by || '', createdAt: r.created_at || ''
+    };
+  }
+  /* 대체근로 연차 목록을 화면 상태에 반영 */
+  APP.hydrateGrants = function (list) {
+    LEAVE_GRANTS.length = 0;
+    (list || []).forEach(function (r) { LEAVE_GRANTS.push(mapGrant(r)); });
+    LEAVE_GRANTS.sort(function (a, b) {
+      var da = String(a.date || ''), db = String(b.date || '');
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+    });
+  };
 
   /* 입력란 선택지 — 표준 제약사 이름 + 회사에서 이미 쓴 거래처(DB) */
   function vendorList() {
@@ -3071,20 +3166,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     PERF_ROWS.forEach(function (r) { add(r.name); });
     return out;
   }
-  /* 수금(입금) 거래처 선택지 — 병원·약국 이름(입금 기록·실적에서 모음) */
+  /* 수금(입금) 거래처 선택지 — 표준 거래처 207곳 + 회사에서 이미 쓴 거래처(입금·실적) */
   function entryVendorList() {
-    var seen = {}, out = [];
-    function add(v) {
-      var t = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
-      if (!t) return;
-      var k = vendorKey(t);
-      if (seen[k]) return;
-      seen[k] = 1;
-      out.push(t);
-    }
-    DEPOSITS.forEach(function (d) { add(d.vendor); });
-    PERF_ROWS.forEach(function (r) { add(r.name); });
-    return out;
+    return vendorList();
   }
 
   function staffKey(name) { return String(name || '').trim(); }
@@ -3473,12 +3557,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   APP.deposits = DEPOSITS;
   APP.perfRowsAll = PERF_ROWS;
   APP.leaves = LEAVES;
+  APP.leaveGrants = LEAVE_GRANTS;
   APP.rounds = ROUNDS;
   APP.leavePolicy = LEAVE_POLICY;
   APP.perfCats = PERF_CATS;
   APP.map = {
     approval: mapApproval, deposit: mapDeposit, task: mapTask, leave: mapLeave,
-    perf: mapPerf, staffKey: staffKey
+    grant: mapGrant, perf: mapPerf, staffKey: staffKey
   };
   APP.util = {
     num: num, won: won, man: man, wonShort: wonShort, esc: esc, pct: pct,
@@ -3639,7 +3724,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="block">';
     html += '<div class="sec"><h2>① 근태·연차</h2><button type="button" class="mini-link" data-action="go" data-tab="attendance">근태·연차</button></div>';
     html += '<div class="card att-top">';
-    html += '<div class="att-top-line big">🖥️ ' + (pf.in ? '출근 ' + pf.in : '아직 출근 체크 전') + (pf.out ? ' · 퇴근 ' + pf.out : '') + ' · 잔여 연차 <b>' + li.left + '일</b> / ' + li.total + '일</div>';
+    html += '<div class="att-top-line big">🖥️ ' + (pf.in ? '출근 ' + pf.in : '아직 출근 체크 전') + (pf.out ? ' · 퇴근 ' + pf.out : '') + ' · 잔여 연차 <b>' + li.left + '일</b> / ' + (li.total + li.granted) + '일</div>';
     /* 홈에서 바로 출근·퇴근 — 근태 탭의 출퇴근 기능(punch)과 같은 저장을 씁니다 */
     if (APP.punchBlocked && APP.punchBlocked()) {
       html += '<div class="punch-lock"><span class="pl-ico">🖥️</span><span class="pl-txt"><b>출근·퇴근 체크는 사무실 PC에서만 가능합니다.</b><em>휴대폰에서는 체크할 수 없고, 오늘 출근·퇴근 시간은 위에서 확인할 수 있습니다.</em></span></div>';
@@ -3659,7 +3744,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (pb.before) html += '<span>출근 전 ' + pb.before + '</span>';
       html += '</div>';
     }
-    html += '<div class="att-top-line sub">연차는 매년 ' + APP.leavePolicy.reset + ' 기준 ' + APP.leavePolicy.base + '일입니다.' + (li.pending ? ' 승인 대기 ' + li.pending + '일.' : '') + '</div>';
     html += '</div></div>';
 
     /* ② 오늘 결재 */
@@ -3730,24 +3814,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     html += '</div></div>';
 
-    /* ⑤ 월간 보고서 */
+    /* ⑤ 보고서 */
     html += '<div class="block span-2">';
     html += '<div class="sec"><h2>⑤ 보고서</h2><button type="button" class="mini-link" data-action="go" data-tab="report">열기</button></div>';
     html += '<div class="card">';
-    if (rptLoaded) {
-      var rs = APP.reportSummary ? APP.reportSummary() : null;
-      html += '<div class="rpt-file-row"><span class="fico" style="width:22px;height:22px;border-radius:7px">📄</span><span class="rpt-file-name">' + U.esc(rptName) + '</span><span class="tag ok">변환 완료</span></div>';
-      if (rs) {
-        html += '<div class="tiles tiles-3" style="margin-top:9px">';
-        html += '<div class="tile"><span class="lab">매출</span><b>' + U.man(rs.sales || 0) + '원</b></div>';
-        html += '<div class="tile"><span class="lab">수금</span><b>' + U.man(rs.collected || 0) + '원</b></div>';
-        html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(rs.balance || 0) + '원</b></div>';
-        html += '</div>';
-      }
-    } else {
-      html += '<p class="desc" style="background:#FAF9F2;border-style:dashed">스카이젯에서 내려받은 <b>엑셀(.xlsx/.xls/.csv)</b>을 올리면 수금·채권·실적 보고서로 바로 변환합니다.</p>';
-      html += '<div style="margin-top:10px"><button type="button" class="btn primary sm" data-action="go" data-tab="report">엑셀 업로드</button></div>';
-    }
+    html += '<div style="display:flex;justify-content:flex-end"><button type="button" class="btn primary sm" data-action="go" data-tab="report">보고서 열기</button></div>';
     html += '</div></div>';
 
     return html;
@@ -4286,10 +4357,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       : '<button type="button" class="btn primary sm" data-action="new-report">＋ 업무 보고</button>';
     html += '</div></div>';
 
-    if (U.isOwnScope()) {
-      html += '<div class="lock-note" style="margin:0 0 10px">👤 <b>' + U.esc(U.userName()) + '</b>님 화면에는 <b>본인 업무와 본인 보고</b>만 표시됩니다.</div>';
-    }
-
     html += '<div class="chips" style="margin-bottom:8px">';
     [['all', '전체'], ['open', '미완료'], ['doing', '진행중'], ['review', '검토요청'], ['late', '지연'], ['done', '완료']].forEach(function (c) {
       html += '<button type="button" class="chip ' + (APP.taskFilter === c[0] ? 'on' : '') + '" data-action="task-filter" data-filter="' + c[0] + '">' + c[1] + '</button>';
@@ -4637,17 +4704,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return -1;
   }
 
-  /* ---------- 거래처별 실적 카드 ---------- */
+  /* ---------- 거래처별 실적 입력 카드 (구분 선택 · 입력 폼만) ---------- */
   window.PerfSalesCard = function (month) {
     month = month || monthNow();
     var cat = APP.perfCat || '전체';
     var cats = (APP.perfCats || ['전체', '도매', 'CSO', '개인 비엘리엔', '요양기관']);
-    var rows = U.perfVendorRows(month, cat);
-    var sum = U.perfVendorSummary(month, cat);
     var html = '';
 
     html += '<div class="card ps-card">';
-    html += '<div class="card-head"><h3>거래처별 실적 <span class="tag info">입력 즉시 반영</span></h3>';
+    html += '<div class="card-head"><h3>실적 입력 <span class="tag info">거래처별</span></h3>';
     html += '<span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
 
     /* 구분(채널) 필터 · 합계 */
@@ -4674,45 +4739,80 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</select></label>';
     html += '<label class="field"><span>담당</span><input id="psOwner" type="text" autocomplete="off" value="' + U.esc(U.userName()) + '"></label>';
     html += '</div>';
-    html += '<label class="field"><span>거래처명</span><input id="psVendor" type="text" list="psVendorList" autocomplete="off" placeholder="거래처 검색 · 목록에 없으면 직접 입력"></label>';
+    html += '<label class="field"><span>거래처명</span><input id="psVendor" type="text" list="psVendorList" autocomplete="off" placeholder="거래처명"></label>';
     html += '<div class="field-2">';
-    html += '<label class="field"><span>매출 (원)</span><input id="psAmount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 12,500,000"></label>';
-    html += '<label class="field"><span>미수금 (원)</span><input id="psRecv" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="없으면 비워 두세요"></label>';
+    html += '<label class="field"><span>매출 (원)</span><input id="psAmount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
+    html += '<label class="field"><span>미수금 (원)</span><input id="psRecv" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
     html += '</div>';
     html += '<button type="button" class="btn primary wide" data-action="ps-submit">실적 등록</button>';
-    html += '<p class="entry-note">등록하면 바로 위 합계·구분별 집계에 반영됩니다. 등록 후 입력칸은 비워지고 이 화면에 그대로 남습니다.</p>';
     html += '</div>';
     html += '<datalist id="psVendorList">' + (U.vendorList ? U.vendorList().map(function (v) {
       return '<option value="' + U.esc(v) + '"></option>';
     }).join('') : '') + '</datalist>';
+    html += '</div>';
+    return html;
+  };
 
-    /* 이 달 내역 — 하단에서 바로 확인 */
-    html += '<div class="tbl-wrap"><table class="ptable perf-table ps-table"><thead><tr>';
+  /* ---------- 실적 정리 — 직접 입력한 거래처별 실적을 구분별로 자동 정리 ---------- */
+  function grpLabel(c) { return c || '기타'; }
+  window.PerfSummaryCard = function (month) {
+    month = month || monthNow();
+    var cat = APP.perfCat || '전체';
+    var rows = U.perfVendorRows(month, cat);
+    var sum = U.perfVendorSummary(month, cat);
+    var order = saleCats();
+    var groups = {}, keys = [];
+    rows.forEach(function (r) {
+      var k = grpLabel(r.cat);
+      if (!groups[k]) { groups[k] = []; keys.push(k); }
+      groups[k].push(r);
+    });
+    keys.sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia < 0) ia = 99; if (ib < 0) ib = 99;
+      return ia - ib || (a < b ? -1 : (a > b ? 1 : 0));
+    });
+    keys.forEach(function (k) {
+      groups[k].sort(function (a, b) { return (Number(b.amount) || 0) - (Number(a.amount) || 0) || String(a.name).localeCompare(String(b.name)); });
+    });
+
+    var html = '<div class="card ps-card ps-sum-card">';
+    html += '<div class="card-head"><h3>실적 정리 <span class="tag ok">자동 집계</span></h3>';
+    html += '<span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
+    html += '<div class="tbl-wrap"><table class="ptable perf-table ps-table ps-summary"><thead><tr>';
     html += '<th>거래처</th><th>구분</th><th>담당</th><th class="num">매출</th><th class="num">미수금</th><th></th>';
     html += '</tr></thead><tbody>';
     if (!rows.length) {
       html += '<tr><td colspan="6" class="ps-empty">' + U.esc(U.monthText(month)) + (cat !== '전체' ? ' ' + U.esc(cat) : '') +
-        ' 거래처별 실적이 없습니다. 위에서 바로 등록하세요.</td></tr>';
+        ' 거래처별 실적이 없습니다.</td></tr>';
     }
-    rows.forEach(function (r) {
-      html += '<tr>';
-      html += '<td data-label="거래처">' + U.esc(r.name) + (r.src === 'perf' ? ' <span class="tag ps-old">기존</span>' : '') + '</td>';
-      html += '<td data-label="구분">' + catPill(r.cat) + '</td>';
-      html += '<td data-label="담당" class="owner">' + U.esc(r.owner || '-') + '</td>';
-      html += '<td data-label="매출" class="num">' + (r.amount ? U.num(r.amount) : '—') + '</td>';
-      html += '<td data-label="미수금" class="num">' + (r.recv ? U.num(r.recv) : '—') + '</td>';
-      html += '<td class="ps-act">';
-      if (r.src === 'perf') {
-        if (U.canEditPerf && U.canEditPerf(r)) {
-          html += '<button type="button" class="mini-link" data-action="edit-perf" data-id="' + U.esc(r.id) + '">수정</button>';
-          html += '<button type="button" class="mini-link plain" data-action="delete-perf" data-id="' + U.esc(r.id) + '">삭제</button>';
+    keys.forEach(function (k) {
+      var g = groups[k];
+      var gAmt = 0, gRecv = 0, gNames = {};
+      g.forEach(function (r) { gAmt += Number(r.amount) || 0; gRecv += Number(r.recv) || 0; gNames[r.name] = 1; });
+      html += '<tr class="grp-row"><td colspan="6"><span class="cat-pill ' + (k === '도매' ? 'cat-wh' : (k === 'CSO' ? 'cat-cso' : (k === '개인 비엘리엔' ? 'cat-personal' : 'cat-car'))) + '">' + U.esc(k) + '</span>';
+      html += ' <span class="grp-cnt">' + Object.keys(gNames).length + '개처</span>';
+      html += '<span class="grp-sum">매출 ' + U.num(gAmt) + ' · 미수금 ' + U.num(gRecv) + '</span></td></tr>';
+      g.forEach(function (r) {
+        html += '<tr>';
+        html += '<td data-label="거래처">' + U.esc(r.name) + (r.src === 'perf' ? ' <span class="tag ps-old">기존</span>' : '') + '</td>';
+        html += '<td data-label="구분">' + catPill(r.cat) + '</td>';
+        html += '<td data-label="담당" class="owner">' + U.esc(r.owner || '-') + '</td>';
+        html += '<td data-label="매출" class="num">' + (r.amount ? U.num(r.amount) : '—') + '</td>';
+        html += '<td data-label="미수금" class="num">' + (r.recv ? U.num(r.recv) : '—') + '</td>';
+        html += '<td class="ps-act">';
+        if (r.src === 'perf') {
+          if (U.canEditPerf && U.canEditPerf(r)) {
+            html += '<button type="button" class="mini-link" data-action="edit-perf" data-id="' + U.esc(r.id) + '">수정</button>';
+            html += '<button type="button" class="mini-link plain" data-action="delete-perf" data-id="' + U.esc(r.id) + '">삭제</button>';
+          }
+        } else {
+          var key = r.vid || r.idx;
+          html += '<button type="button" class="mini-link" data-action="edit-ps" data-vid="' + U.esc(key) + '">수정</button>';
+          html += '<button type="button" class="mini-link plain" data-action="delete-ps" data-vid="' + U.esc(key) + '">삭제</button>';
         }
-      } else {
-        var key = r.vid || r.idx;
-        html += '<button type="button" class="mini-link" data-action="edit-ps" data-vid="' + U.esc(key) + '">수정</button>';
-        html += '<button type="button" class="mini-link plain" data-action="delete-ps" data-vid="' + U.esc(key) + '">삭제</button>';
-      }
-      html += '</td></tr>';
+        html += '</td></tr>';
+      });
     });
     if (rows.length) {
       html += '<tr class="tot-row"><td>합계</td><td>' + sum.count + '개처 · ' + rows.length + '건</td><td></td>';
@@ -4720,7 +4820,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += '<td data-label="미수금" class="num">' + U.num(sum.recv) + '</td><td></td></tr>';
     }
     html += '</tbody></table></div>';
-    html += '<div class="card-foot"><span>예전 [실적관리]에 입력해 둔 실적도 함께 보이고, 여기서 수정·삭제할 수 있습니다.</span></div>';
     html += '</div>';
     return html;
   };
@@ -5152,13 +5251,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<button type="button" class="btn punch" data-action="punch" data-kind="in" ' + (pf.in ? 'disabled' : '') + '>출근 체크</button>';
     html += '<button type="button" class="btn punch out" data-action="punch" data-kind="out" ' + (!pf.in || pf.out ? 'disabled' : '') + '>퇴근 체크</button>';
     html += '</div>';
-    if (mobilePunch) {
-      /* PC·휴대폰 모두 버튼이 보이고, 안내 문구만 기기에 맞춰 바꿉니다 */
-      html += '<div class="only-pc"><div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div></div>';
-      html += '<div class="only-mobile"><div class="pc-note">영업부는 외근 중 모바일에서도 출근·퇴근을 기록할 수 있습니다. 대표도 휴대폰에서 기록할 수 있습니다.</div></div>';
-    } else {
-      html += '<div class="pc-note">사무실 PC에서 출근·퇴근을 체크합니다. 기록은 이 화면에서 바로 반영됩니다.</div>';
-    }
     html += '</div>';
 
     if (!mobilePunch) {
@@ -5172,11 +5264,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
 
     /* 연차 기준 */
+    var totalAll = li.total + li.granted;
     html += '<div class="card policy-card">';
     html += '<div class="card-head"><h3>연차 기준</h3><span class="tag">' + APP.leavePolicy.reset + ' 기준</span></div>';
-    html += '<div class="pc-title">매년 ' + APP.leavePolicy.reset + '에 ' + APP.leavePolicy.base + '일이 부여됩니다.</div>';
     html += '<div class="tiles tiles-3" style="margin-top:10px">';
-    html += '<div class="tile"><span class="lab">부여</span><b>' + li.total + '<small>일</small></b></div>';
+    html += '<div class="tile"><span class="lab">부여</span><b>' + totalAll + '<small>일</small></b>' + (li.granted ? '<span class="dlt">기본 ' + li.total + ' · 대체근로 ' + (li.granted > 0 ? '+' : '') + li.granted + '</span>' : '') + '</div>';
     html += '<div class="tile"><span class="lab">사용</span><b>' + li.used + '<small>일</small></b></div>';
     html += '<div class="tile"><span class="lab">잔여</span><b class="' + (li.left <= 0 ? 'red' : '') + '">' + li.left + '<small>일</small></b><span class="dlt' + (li.pending ? ' down' : '') + '">' + (li.pending ? '승인 대기 ' + li.pending + '일' : '대기 없음') + '</span></div>';
     html += '</div></div>';
@@ -5188,7 +5280,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       APP.staff.forEach(function (s) {
         var info = U.leaveInfo(s.name);
         html += '<div class="att-row"><span class="pav in">' + U.esc(String(s.name).charAt(0)) + '</span>';
-        html += '<span class="att-main"><b>' + U.esc(s.name) + (s.name === U.userName() ? ' (나)' : '') + '</b><span>' + U.esc(U.roleLabel(s.role)) + ' · 사용 ' + info.used + '일 · 승인 대기 ' + info.pending + '일</span></span>';
+        html += '<span class="att-main"><b>' + U.esc(s.name) + (s.name === U.userName() ? ' (나)' : '') + '</b><span>' + U.esc(U.roleLabel(s.role)) + ' · 사용 ' + info.used + '일'
+          + (info.granted ? ' · 대체근로 ' + (info.granted > 0 ? '+' : '') + info.granted + '일' : '') + ' · 승인 대기 ' + info.pending + '일</span></span>';
         html += '<span class="att-right"><span class="num-badge ' + (info.left <= 0 ? 'zero' : '') + '">잔여 ' + info.left + '일</span></span></div>';
       });
       if (!APP.staff.length) {
@@ -5196,6 +5289,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
       html += '</div>';
     }
+
+    /* 대체근로 연차 — 대표(ceo)만. 빨간 날 근무 등으로 연차 +1일 부여·조정 */
+    if (U.isCeo()) html += grantCardHtml();
 
     html += '</div>'; /* /col A */
 
@@ -5223,9 +5319,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     /* 신청 내역 */
     html += '<div class="card">';
     html += '<div class="card-head"><h3>연차 신청 내역</h3><span class="tag ' + (pending.length ? 'warn' : 'ok') + '">대기 ' + pending.length + '건</span></div>';
-    if (U.isCeo()) {
-      html += '<div class="notice" style="margin:0 0 8px">대표는 승인·반려된 연차 신청도 <b>삭제</b>할 수 있습니다. 삭제하면 그 직원의 사용 일수에서 빠져 잔여 연차가 다시 늘어납니다.</div>';
-    }
     if (!mineList.length) {
       html += '<div style="text-align:center;padding:22px 8px;font-size:12px;font-weight:700;color:var(--ink3)">신청 내역이 없습니다.</div>';
     }
@@ -5259,6 +5352,50 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '</div>';
 
     return html;
+  };
+
+  /* 대체근로 연차 부여·조정 카드 — 대표 전용 */
+  function grantCardHtml() {
+    var list = APP.leaveGrants || [];
+    var html = '<div class="card grant-card">';
+    html += '<div class="card-head"><h3>대체근로 연차 <span class="tag info">대표</span></h3><span class="tag">' + list.length + '건</span></div>';
+    html += '<div class="form">';
+    html += '<div class="field-2">';
+    html += '<label class="field"><span>직원</span><select id="cgUser">';
+    APP.staff.forEach(function (s) {
+      html += '<option value="' + U.esc(s.id) + '">' + U.esc(s.name) + ' · ' + U.esc(U.roleLabel(s.role)) + '</option>';
+    });
+    html += '</select></label>';
+    html += '<label class="field"><span>일수</span><input id="cgDays" type="number" inputmode="decimal" step="0.5" value="1" autocomplete="off"></label>';
+    html += '</div>';
+    html += '<div class="field-2">';
+    html += '<label class="field"><span>근무일</span><input id="cgDate" type="date" value="' + APP.today + '"></label>';
+    html += '<label class="field"><span>사유</span><input id="cgReason" type="text" value="대체근로" placeholder="대체근로"></label>';
+    html += '</div>';
+    html += '<button type="button" class="btn primary wide" data-action="grant-leave">연차 부여</button>';
+    html += '</div>';
+    if (!APP.staff.length) html += '<div class="notice">직원 프로필이 없습니다. profiles 테이블을 확인해 주세요.</div>';
+    if (list.length) {
+      html += '<div class="grant-list">';
+      list.forEach(function (g) {
+        html += '<div class="grant-row"><span class="grant-main"><b>' + U.esc(g.name) + '</b><span>' + U.esc(g.reason || '대체근로') + (g.date ? ' · ' + U.esc(g.date) : '') + '</span></span>';
+        html += '<span class="grant-days' + (g.days < 0 ? ' neg' : '') + '">' + (g.days > 0 ? '+' : '') + g.days + '일</span>';
+        html += '<button type="button" class="mini-link plain" data-action="grant-del" data-id="' + U.esc(g.id) + '">취소</button></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* 대체근로 연차 목록 불러오기 — 표가 없으면(SQL 미실행) 조용히 넘어갑니다 */
+  APP.loadGrants = function () {
+    if (!window.BLN || !BLN.loadLeaveGrants || !APP.user) return;
+    BLN.loadLeaveGrants().then(function (r) {
+      if (!r || !r.ok) return;
+      APP.hydrateGrants(r.rows);
+      if (APP.view === 'attendance' || APP.view === 'home') { try { APP.render(); } catch (e) { /* 무시 */ } }
+    }).catch(function () { /* SQL 미실행 등 — 무시 */ });
   };
 
   /* 거래처 입력 선택지 — 표준 제약사 이름 + 회사에서 이미 쓴 거래처 */
@@ -6343,153 +6480,48 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return html + (window.ReportBooksView ? window.ReportBooksView(tab) : '');
   };
 
+  function sumTile(lab, val, sub, cls) {
+    return '<div class="tile"><span class="lab">' + U.esc(lab) + '</span><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b>'
+      + (sub ? '<span class="dlt">' + U.esc(sub) + '</span>' : '') + '</div>';
+  }
+
+  /* 실적보고서 · 수금보고서 — 직접 입력(거래처별 실적 / 수금)만 깔끔하게 보여 줍니다.
+     예전 엑셀 변환 표·주는 항목·업로드 칸은 빼고, 입력한 내용이 아래 표로 자동 정리됩니다. */
   function monthlyView(kind) {
     var isCollect = kind === 'collect';
-    var st = state();
-    var rep = st.data;
-    var v = viewReport(rep);
-    var vrep = v.rep;
     var month = (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
     var html = '';
 
-    /* ---- 기준월 ---- */
-    html += monthBar(kind, rep);
+    html += monthBar(kind, null);
 
-    var ts = rep ? tabSummary(vrep, kind) : null;
-    var warns = rep ? warningsOf(vrep).filter(function (w) {
-      return coreKinds(kind).indexOf(w.kind) >= 0 || (w.kind === 'hr' && !isCollect);
-    }) : [];
-
-    /* ---- 요약 ---- */
-    if (rep) {
-      if (isCollect) {
-        html += '<div class="tiles tiles-3" style="margin-top:12px">';
-        html += '<div class="tile"><span class="lab">수금</span><b>' + U.man(ts.collected) + '원</b><span class="dlt">이번 달 수금 합계</span></div>';
-        html += '<div class="tile"><span class="lab">할인액</span><b>' + U.man(ts.discount) + '원</b><span class="dlt">매입할인</span></div>';
-        html += '<div class="tile"><span class="lab">채권잔액</span><b>' + U.man(ts.balance) + '원</b><span class="dlt' + (ts.balance > 0 ? ' down' : '') + '">회수 관리 대상</span></div>';
-        html += '</div>';
-      } else {
-        html += '<div class="tiles" style="margin-top:12px">';
-        html += '<div class="tile"><span class="lab">매출</span><b>' + (ts.sales ? U.man(ts.sales) + '원' : '—') + '</b><span class="dlt">이번 달 매출 합계</span></div>';
-        html += '<div class="tile"><span class="lab">목표</span><b>' + (ts.target ? U.man(ts.target) + '원' : '—') + '</b><span class="dlt">'
-          + (ts.target ? (ts.rate == null ? '달성률 —' : '달성률 ' + ts.rate + '%') : '목표 미입력') + '</span></div>';
-        html += '</div>';
-      }
-    }
-
-    /* ---- 주의 항목 — 대표 화면 전용 ---- */
-    if (rep && U.isCeo()) {
-      html += '<div class="card" style="margin-top:12px">';
-      html += '<div class="card-head"><h3>⚠️ ' + (isCollect ? '수금에서' : '실적에서') + ' 찾은 주의 항목</h3><span class="tag ' + (warns.length ? 'bad' : 'ok') + '">' + warns.length + '건</span></div>';
-      if (!warns.length) {
-        html += '<div class="notice" style="margin-top:0">' + (isCollect
-          ? '회전일 지연·부동채권·미입금 수수료 항목이 없습니다.'
-          : '목표 미달 항목이 없습니다.') + '</div>';
-      } else {
-        html += '<div class="rpt-warn-list">';
-        warns.slice(0, 10).forEach(function (w) {
-          html += '<button type="button" class="rpt-warn-item ' + w.level + '" data-action="rpt-jump" data-target="' + w.target + '">';
-          html += '<span class="wi-dot"></span><span class="wi-txt">' + U.esc(w.text) + '</span><span class="chev">›</span>';
-          html += '</button>';
-        });
-        if (warns.length > 10) html += '<div class="rpt-more">외 ' + (warns.length - 10) + '건</div>';
-        html += '</div>';
-      }
-      html += '<div class="card-foot"><span>회전일 60일 초과 · 미입금 수수료 · 부동채권 · 목표 미달 · 잔여 연차 0일을 자동 표시</span></div>';
+    if (isCollect) {
+      var cs = APP.collectSummary ? APP.collectSummary(month) : { base: 0, collected: 0, discount: 0, balance: 0 };
+      html += '<div class="tiles tiles-4 sum-tiles" style="margin-top:12px">';
+      html += sumTile('수금 기준', U.man(cs.base) + '원', '기준 금액');
+      html += sumTile('수금 금액', U.man(cs.collected) + '원', '이번 달 수금');
+      html += sumTile('할인 금액', U.man(cs.discount) + '원', '할인');
+      html += sumTile('잔액', U.man(cs.balance) + '원', '기준 − 수금 − 할인', cs.balance > 0 ? 'down' : '');
       html += '</div>';
-    }
-
-    /* ---- 앱 안 직접 입력 — 매달 숫자만 넣어 저장합니다 ---- */
-    if (window.ReportEntryCard) html += window.ReportEntryCard(kind, month);
-
-    /* ---- 거래처별 실적 — 예전 실적관리를 실적보고서 안으로 합침 (도매·CSO·개인 비엘리엔·요양기관) ---- */
-    if (!isCollect && window.PerfSalesCard) html += window.PerfSalesCard(month);
-
-    if (!rep) {
-      html += '<div class="card" style="text-align:center;color:var(--ink3);font-size:12px;font-weight:700;padding:22px;line-height:1.6">'
-        + U.esc(U.monthText(month)) + ' 보고서가 아직 없습니다.<br>'
-        + '<span style="font-size:11px;font-weight:600">위 입력칸에 숫자를 넣고 저장하거나, 아래에서 엑셀을 올려 주세요.</span></div>';
-      html += uploadCard(kind, month);
-      /* 화면을 오래 전에 열어 두었거나 지운 보고서가 DB에 남아 있을 때를 위해 */
+      if (window.ReportEntryCard) html += window.ReportEntryCard('collect', month);
       if (U.canReview()) html += '<div class="rpt-quick">' + deleteBtn(kind, month) + '</div>';
       return html;
     }
 
-    /* ---- 섹션 바로가기 (화면에 보이는 표만) ---- */
-    var plan = sectionPlan(vrep, v.undated, kind);
-    var openExtra = !!APP.reportExtraOpen;
-    var navItems = plan.core.concat(openExtra ? plan.extra : []);
-    if (navItems.length) {
-      var usedLab = {};
-      html += '<div class="chips rpt-nav">';
-      navItems.forEach(function (it) {
-        var lab = shortTitle(it.sec);
-        if (usedLab[lab]) { usedLab[lab]++; lab = lab + ' ' + usedLab[lab]; }
-        else usedLab[lab] = 1;
-        html += '<button type="button" class="chip" data-action="rpt-jump" data-target="rptsec-' + it.idx + '">' + U.esc(lab) + '</button>';
-      });
-      html += '</div>';
-    }
+    var ps = U.perfVendorSummary(month, '전체');
+    var gs = APP.perfGoalSummary ? APP.perfGoalSummary(month) : { target: 0, actual: 0, rate: null };
+    html += '<div class="tiles tiles-4 sum-tiles" style="margin-top:12px">';
+    html += sumTile('매출', ps.rev ? U.man(ps.rev) + '원' : '—', '거래처별 합계');
+    html += sumTile('미수금', ps.recv ? U.man(ps.recv) + '원' : '—', '거래처별 합계');
+    html += sumTile('목표', gs.target ? U.man(gs.target) + '원' : '—', gs.target ? '종별 합계' : '목표 미입력');
+    html += sumTile('달성률', gs.rate == null ? '—' : gs.rate + '%', gs.target ? '목표 실적 ' + U.man(gs.actual) + '원' : '');
+    html += '</div>';
 
-    /* ---- 핵심 표 — 서브 메뉴에 맞는 표부터 (직접 입력 → 엑셀 순) ---- */
-    if (!vrep.sections.length) {
-      html += '<div class="card" style="text-align:center;padding:26px;color:var(--ink3);font-size:12px;font-weight:700">표를 찾지 못했습니다. 첫 행에 열 이름(거래처명·매출액·수금액 등)이 있는지 확인해 주세요.</div>';
-    }
-    var fileHead = false;
-    plan.core.forEach(function (it) {
-      if (rep.merged && !it.sec.entry && !fileHead) {
-        html += '<div class="sh-sec">엑셀로 올린 표</div>';
-        fileHead = true;
-      }
-      html += renderSection(it.sec, it.idx);
-    });
+    /* 입력(위) → 자동 정리 표(아래) */
+    if (window.PerfSalesCard) html += window.PerfSalesCard(month);
+    if (window.PerfSummaryCard) html += window.PerfSummaryCard(month);
+    if (window.ReportEntryCard) html += window.ReportEntryCard('perf', month);
 
-    /* ---- 세부 표·읽은 시트는 접어 둠 ---- */
-    var hasSheets = !!(rep.sheets && rep.sheets.length);
-    if (plan.extra.length || hasSheets) {
-      var exLabel = openExtra ? '세부 표 접기'
-        : (plan.extra.length ? '세부 표 ' + plan.extra.length + '개 펼쳐보기' : '읽은 시트 보기');
-      html += '<button type="button" class="btn ghost wide rpt-extra-btn" data-action="rpt-extra-toggle">' + exLabel + (openExtra ? ' ▴' : ' ▾') + '</button>';
-    }
-    if (openExtra) {
-      plan.extra.forEach(function (it) { html += renderSection(it.sec, it.idx); });
-
-      /* ---- 원본 시트 안내 ---- */
-      if (hasSheets) {
-        html += '<div class="card" style="margin-top:12px"><div class="card-head"><h3>읽은 시트</h3></div>';
-        html += '<div class="rpt-sheets">';
-        rep.sheets.forEach(function (s) {
-          html += '<span class="rpt-sheet"><b>' + U.esc(s.name) + '</b><span>' + s.rows + '행</span></span>';
-        });
-        html += '</div>';
-        if (rep.raw && rep.raw.length) {
-          html += '<div class="notice">열 이름을 알아보지 못한 표 ' + rep.raw.length + '개는 변환에서 제외했습니다. 아래 <b>원본 표 보기</b>에서 확인할 수 있습니다.</div>';
-          html += '<button type="button" class="btn ghost wide" style="margin-top:8px" data-action="rpt-raw">원본 표 보기</button>';
-          if (APP.reportRawOpen) {
-            rep.raw.forEach(function (b) {
-              html += '<div class="sh-sec">' + U.esc(b.title || b.sheet) + '</div>';
-              html += '<div class="tbl-wrap"><table class="rpt-tbl"><tbody>';
-              b.rows.forEach(function (row) {
-                html += '<tr>';
-                row.forEach(function (c) { html += '<td>' + U.esc(c) + '</td>'; });
-                html += '</tr>';
-              });
-              html += '</tbody></table></div>';
-            });
-          }
-        }
-        html += '</div>';
-      }
-    }
-
-    html += '<div class="notice" style="margin-top:12px">' + U.esc(U.monthText(month)) + ' 보고서는 회사 DB에 저장되어, 로그인한 직원이면 누구나 같은 달 보고서를 열 수 있습니다.</div>';
-
-    /* ---- 이 달 보고서 삭제 (대표·팀장) ---- */
     if (U.canReview()) html += '<div class="rpt-quick">' + deleteBtn(kind, month) + '</div>';
-
-    /* ---- 엑셀로 올리기 (보조) ---- */
-    html += uploadCard(kind, month);
-
     return html;
   }
 
@@ -7640,9 +7672,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 /* =========================================================
    13) 보고서 — 실적보고서 · 수금보고서 앱 안 직접 입력
-   - 스카이젯에서 받은 엑셀을 올리는 대신, 담당자가 확인한 숫자를
-     화면에서 바로 넣고 달마다 저장합니다.
-   - 기본값(분야·거래처)은 그대로 두고 그 달 숫자만 바꿔 저장합니다.
+   - 스카이젯 엑셀 업로드 대신 담당자가 화면에서 바로 숫자를 넣고 달마다 저장합니다.
+   - 실적보고서: 거래처별 실적(구분·담당·거래처·매출·미수금) → 아래 '실적 정리' 표로 자동 정리
+                + 종별 목표·실적(목표/실적/달성률)
+   - 수금보고서: 거래처(표준 207곳) 선택 + 수금 기준·수금 금액·할인 금액 숫자만 입력
+                → 아래 '수금 정리' 표로 자동 정리·집계
    - 저장: report_entries(표) → SQL 실행 전이면 monthly_reports 에 보관.
    ========================================================= */
 (function () {
@@ -7679,7 +7713,14 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (isVRow(r)) return { t: 'v', vid: text(r.vid), vendor: text(r.vendor), cat: text(r.cat) || '도매', amount: num(r.amount), recv: num(r.recv), owner: text(r.owner) };
         return { cat: text(r.cat), target: num(r.target), actual: num(r.actual) };
       }
-      return { vendor: text(r.vendor), collected: num(r.collected), discount: num(r.discount), balance: num(r.balance) };
+      /* 수금 — 예전 저장본의 채권잔액(balance)은 '수금 기준(balance + 수금 + 할인)'으로 옮겨 읽습니다 */
+      var c = num(r.collected), d = num(r.discount);
+      var hasBase = r.base != null && r.base !== '';
+      return {
+        vendor: text(r.vendor),
+        base: hasBase ? num(r.base) : (c + d + num(r.balance)),
+        collected: c, discount: d
+      };
     });
   }
 
@@ -7744,23 +7785,25 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         note: ''
       }];
     }
-    var cRows = [], tC = 0, tD = 0, tB = 0;
+    var cRows = [], tB = 0, tC = 0, tD = 0, tL = 0;
     (rows || []).forEach(function (r) {
-      var v = text(r.vendor), c = num(r.collected), d = num(r.discount), b = num(r.balance);
-      if (!v && !c && !d && !b) return;
-      tC += c; tD += d; tB += b;
-      cRows.push({ name: v || '-', collected: c, discount: d, balance: b });
+      var v = text(r.vendor), b = num(r.base), c = num(r.collected), d = num(r.discount);
+      if (!v && !b && !c && !d) return;
+      var bal = b - c - d;
+      tB += b; tC += c; tD += d; tL += bal;
+      cRows.push({ name: v || '-', base: b, collected: c, discount: d, balance: bal });
     });
     return [{
       kind: 'collection', title: '수금 현황',
       cols: [
         { key: 'name', label: '거래처', num: 0 },
-        { key: 'collected', label: '수금액', num: 1 },
-        { key: 'discount', label: '할인액', num: 1 },
-        { key: 'balance', label: '채권잔액', num: 1 }
+        { key: 'base', label: '수금 기준', num: 1 },
+        { key: 'collected', label: '수금 금액', num: 1 },
+        { key: 'discount', label: '할인 금액', num: 1 },
+        { key: 'balance', label: '잔액', num: 1 }
       ],
       rows: cRows,
-      totals: { name: '합계', collected: tC, discount: tD, balance: tB },
+      totals: { name: '합계', base: tB, collected: tC, discount: tD, balance: tL },
       note: ''
     }];
   }
@@ -7781,7 +7824,36 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return rec ? makeReport(kind, month, rec) : null;
   };
 
-  /* ---------- 기본 입력값 ---------- */
+  /* ---------- 합계 ---------- */
+  function sumsOf(kind, rows) {
+    var s = { target: 0, actual: 0, base: 0, collected: 0, discount: 0, balance: 0 };
+    (rows || []).forEach(function (r) {
+      if (kind === 'perf') { if (isVRow(r)) return; s.target += num(r.target); s.actual += num(r.actual); }
+      else {
+        var b = num(r.base), c = num(r.collected), d = num(r.discount);
+        s.base += b; s.collected += c; s.discount += d; s.balance += (b - c - d);
+      }
+    });
+    return s;
+  }
+  APP.collectRows = function (month) {
+    var rec = get('collect', month);
+    return rec ? rec.rows.slice() : [];
+  };
+  APP.collectSummary = function (month) {
+    return sumsOf('collect', APP.collectRows(month));
+  };
+  APP.perfGoalSummary = function (month) {
+    var rec = get('perf', month);
+    var t = 0, a = 0;
+    ((rec && rec.rows) || []).forEach(function (r) {
+      if (isVRow(r)) return;
+      t += num(r.target); a += num(r.actual);
+    });
+    return { target: t, actual: a, rate: rateOf(a, t) };
+  };
+
+  /* ---------- 기본 입력값 (실적 목표 줄) ---------- */
   function carry(kind, month) {
     var months = APP.entryMonthList(kind).filter(function (k) { return k < month; });
     for (var i = months.length - 1; i >= 0; i--) {
@@ -7796,7 +7868,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (base && base.length) {
       return base.map(function (r) {
         if (kind === 'perf') return { cat: r.cat, target: 0, actual: 0 };
-        return { vendor: r.vendor, collected: 0, discount: 0, balance: 0 };
+        return { vendor: r.vendor, base: 0, collected: 0, discount: 0 };
       });
     }
     if (kind === 'perf') {
@@ -7804,14 +7876,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         .filter(function (c) { return c !== '전체'; })
         .map(function (c) { return { cat: c, target: 0, actual: 0 }; });
     }
-    var names = U.entryVendorList ? U.entryVendorList() : [];
-    if (!names.length) return [blankRow(kind)];
-    return names.map(function (v) { return { vendor: v, collected: 0, discount: 0, balance: 0 }; });
+    return [blankRow(kind)];
   }
   function blankRow(kind) {
     return kind === 'perf'
       ? { cat: '', target: 0, actual: 0 }
-      : { vendor: '', collected: 0, discount: 0, balance: 0 };
+      : { vendor: '', base: 0, collected: 0, discount: 0 };
   }
   function draft(kind, month) {
     var d = APP.entryDraft;
@@ -7827,16 +7897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     return d;
   }
 
-  function sumsOf(kind, rows) {
-    var s = { target: 0, actual: 0, collected: 0, discount: 0, balance: 0 };
-    (rows || []).forEach(function (r) {
-      if (kind === 'perf') { if (isVRow(r)) return; s.target += num(r.target); s.actual += num(r.actual); }
-      else { s.collected += num(r.collected); s.discount += num(r.discount); s.balance += num(r.balance); }
-    });
-    return s;
-  }
-
-  /* ---------- 화면 ---------- */
+  /* ---------- 화면 (실적 목표 줄) ---------- */
   function fieldNum(kind, f, i, v, label) {
     var n = num(v);
     return '<input class="ent-num comma-in" id="ent-' + f + '-' + i + '" data-ent="' + f + '" data-i="' + i + '" data-comma="1"'
@@ -7845,84 +7906,204 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   }
   function rowHtml(kind, r, i) {
     var html = '<tr class="ent-row">';
-    if (kind === 'perf') {
-      html += '<td><input class="ent-txt" id="ent-cat-' + i + '" data-ent="cat" data-i="' + i + '"'
-        + ' type="text" value="' + U.esc(r.cat) + '" placeholder="예: 도매" list="entCatList" aria-label="종별"></td>';
-      html += '<td class="num">' + fieldNum(kind, 'target', i, r.target, '목표') + '</td>';
-      html += '<td class="num">' + fieldNum(kind, 'actual', i, r.actual, '실적') + '</td>';
-      html += '<td class="num ent-rate" id="ent-rate-' + i + '">' + rateText(num(r.actual), num(r.target)) + '</td>';
-    } else {
-      html += '<td><input class="ent-txt" id="ent-vendor-' + i + '" data-ent="vendor" data-i="' + i + '"'
-        + ' type="text" value="' + U.esc(r.vendor) + '" placeholder="예: ○○의원" list="entVendorList" aria-label="거래처"></td>';
-      html += '<td class="num">' + fieldNum(kind, 'collected', i, r.collected, '수금액') + '</td>';
-      html += '<td class="num">' + fieldNum(kind, 'discount', i, r.discount, '할인액') + '</td>';
-      html += '<td class="num">' + fieldNum(kind, 'balance', i, r.balance, '채권잔액') + '</td>';
-    }
+    html += '<td><input class="ent-txt" id="ent-cat-' + i + '" data-ent="cat" data-i="' + i + '"'
+      + ' type="text" value="' + U.esc(r.cat) + '" placeholder="종별" list="entCatList" aria-label="종별"></td>';
+    html += '<td class="num">' + fieldNum(kind, 'target', i, r.target, '목표') + '</td>';
+    html += '<td class="num">' + fieldNum(kind, 'actual', i, r.actual, '실적') + '</td>';
+    html += '<td class="num ent-rate" id="ent-rate-' + i + '">' + rateText(num(r.actual), num(r.target)) + '</td>';
     html += '<td><button type="button" class="ent-del" data-action="ent-del" data-i="' + i + '" aria-label="이 줄 지우기">✕</button></td>';
     html += '</tr>';
     return html;
   }
   function footHtml(kind, rows) {
     var s = sumsOf(kind, rows);
-    if (kind === 'perf') {
-      return '<td class="num" id="ent-sumTarget">' + U.num(s.target) + '</td>'
-        + '<td class="num" id="ent-sumActual">' + U.num(s.actual) + '</td>'
-        + '<td class="num ent-rate" id="ent-sumRate">' + rateText(s.actual, s.target) + '</td>';
-    }
-    return '<td class="num" id="ent-sumCollected">' + U.num(s.collected) + '</td>'
-      + '<td class="num" id="ent-sumDiscount">' + U.num(s.discount) + '</td>'
-      + '<td class="num" id="ent-sumBalance">' + U.num(s.balance) + '</td>';
+    return '<td class="num" id="ent-sumTarget">' + U.num(s.target) + '</td>'
+      + '<td class="num" id="ent-sumActual">' + U.num(s.actual) + '</td>'
+      + '<td class="num ent-rate" id="ent-sumRate">' + rateText(s.actual, s.target) + '</td>';
   }
   function optionsHtml(list) {
     return (list || []).map(function (v) { return '<option value="' + U.esc(v) + '"></option>'; }).join('');
   }
 
-  window.ReportEntryCard = function (kind, month) {
-    kind = kind === 'collect' ? 'collect' : 'perf';
-    month = month || (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
-    var d = draft(kind, month);
-    var rec = get(kind, month);
-    var perf = kind === 'perf';
+  /* ---------- 화면: 실적 — 종별 목표/실적 ---------- */
+  function perfEntryCard(month) {
+    var d = draft('perf', month);
+    var rec = get('perf', month);
     var html = '<div class="card rpt-entry">';
-    html += '<div class="card-head"><h3>' + (perf ? '실적 입력' : '수금 입력') + ' <span class="tag info">직접 입력</span></h3>';
+    html += '<div class="card-head"><h3>목표·실적 입력 <span class="tag info">직접 입력</span></h3>';
     html += '<span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
     html += '<div class="tbl-wrap"><table class="entry-tbl"><thead><tr>';
-    if (perf) html += '<th>종별</th><th class="num">목표</th><th class="num">실적</th><th class="num">달성률</th><th></th>';
-    else html += '<th>거래처</th><th class="num">수금액</th><th class="num">할인액</th><th class="num">채권잔액</th><th></th>';
+    html += '<th>종별</th><th class="num">목표</th><th class="num">실적</th><th class="num">달성률</th><th></th>';
     html += '</tr></thead><tbody>';
     var shown = 0;
     d.rows.forEach(function (r, i) {
-      if (kind === 'perf' && isVRow(r)) return;   /* 거래처별 실적은 아래 거래처별 카드에서 */
-      html += rowHtml(kind, r, i); shown++;
+      if (isVRow(r)) return;   /* 거래처별 실적은 실적 입력·실적 정리 카드에서 */
+      html += rowHtml('perf', r, i); shown++;
     });
-    if (!shown) html += '<tr><td colspan="5" class="ent-empty">입력한 목표·실적 줄이 없습니다. ＋ 행 추가로 줄을 넣어 주세요.</td></tr>';
-    html += '</tbody><tfoot><tr><td>합계</td>' + footHtml(kind, d.rows) + '<td></td></tr></tfoot></table></div>';
+    if (!shown) html += '<tr><td colspan="5" class="ent-empty">입력한 목표·실적 줄이 없습니다.</td></tr>';
+    html += '</tbody><tfoot><tr><td>합계</td>' + footHtml('perf', d.rows) + '<td></td></tr></tfoot></table></div>';
 
-    if (perf) {
-      var cats = (APP.perfCats || []).filter(function (c) { return c !== '전체'; });
-      d.rows.forEach(function (r) { if (r.cat && cats.indexOf(r.cat) < 0) cats.push(r.cat); });
-      html += '<datalist id="entCatList">' + optionsHtml(cats) + '</datalist>';
-    } else {
-      var vs = U.entryVendorList ? U.entryVendorList() : [];
-      d.rows.forEach(function (r) { if (r.vendor && vs.indexOf(r.vendor) < 0) vs.push(r.vendor); });
-      html += '<datalist id="entVendorList">' + optionsHtml(vs) + '</datalist>';
-    }
+    var cats = (APP.perfCats || []).filter(function (c) { return c !== '전체'; });
+    d.rows.forEach(function (r) { if (r.cat && cats.indexOf(r.cat) < 0) cats.push(r.cat); });
+    html += '<datalist id="entCatList">' + optionsHtml(cats) + '</datalist>';
 
-    html += '<p class="entry-note">' + (perf
-      ? '목표·실적을 넣으면 달성률은 자동으로 계산됩니다.'
-      : '지난달 거래처를 그대로 불러왔습니다. 이번 달 수금액·할인액·채권잔액만 넣어 주세요.') + '</p>';
     html += '<div class="entry-act">';
-    html += '<button type="button" class="btn ghost sm" data-action="ent-add" data-kind="' + kind + '">＋ 행 추가</button>';
-    html += '<button type="button" class="btn primary sm" data-action="ent-save" data-kind="' + kind + '">저장</button>';
+    html += '<button type="button" class="btn ghost sm" data-action="ent-add" data-kind="perf">＋ 행 추가</button>';
+    html += '<button type="button" class="btn primary sm" data-action="ent-save" data-kind="perf">저장</button>';
     html += '</div>';
-    html += '<div class="entry-foot">' + (rec
-      ? '저장됨 · ' + U.esc(rec.by || '') + ' ' + U.esc(rec.savedAt || rec.at || '')
-      : '아직 저장하지 않았습니다.') + '</div>';
+    if (rec) html += '<div class="entry-foot">' + U.esc(rec.by || '') + ' ' + U.esc(rec.savedAt || rec.at || '') + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- 화면: 수금 — 입력 + 정리 표 ---------- */
+  function collectMonth() {
+    return (APP.reportMonthBy || {}).collect || APP.defaultReportMonth();
+  }
+  function collectTableHtml(rows) {
+    if (!rows.length) return '<div class="col-empty">등록된 수금 내역이 없습니다.</div>';
+    var s = sumsOf('collect', rows);
+    var html = '<div class="tbl-wrap"><table class="ptable col-table"><thead><tr>';
+    html += '<th>거래처</th><th class="num">수금 기준</th><th class="num">수금 금액</th><th class="num">할인 금액</th><th class="num">잔액</th><th></th>';
+    html += '</tr></thead><tbody>';
+    rows.forEach(function (r, i) {
+      var bal = num(r.base) - num(r.collected) - num(r.discount);
+      html += '<tr>';
+      html += '<td data-label="거래처"><b>' + U.esc(r.vendor || '-') + '</b></td>';
+      html += '<td data-label="수금 기준" class="num">' + (num(r.base) ? U.num(num(r.base)) : '—') + '</td>';
+      html += '<td data-label="수금 금액" class="num">' + (num(r.collected) ? U.num(num(r.collected)) : '—') + '</td>';
+      html += '<td data-label="할인 금액" class="num">' + (num(r.discount) ? U.num(num(r.discount)) : '—') + '</td>';
+      html += '<td data-label="잔액" class="num">' + (bal ? U.num(bal) : '—') + '</td>';
+      html += '<td class="ps-act">';
+      html += '<button type="button" class="mini-link" data-action="col-edit" data-i="' + i + '">수정</button>';
+      html += '<button type="button" class="mini-link plain" data-action="col-del" data-i="' + i + '">삭제</button>';
+      html += '</td></tr>';
+    });
+    html += '<tr class="tot-row"><td>합계</td>';
+    html += '<td data-label="수금 기준" class="num">' + U.num(s.base) + '</td>';
+    html += '<td data-label="수금 금액" class="num">' + U.num(s.collected) + '</td>';
+    html += '<td data-label="할인 금액" class="num">' + U.num(s.discount) + '</td>';
+    html += '<td data-label="잔액" class="num">' + U.num(s.balance) + '</td><td></td></tr>';
+    html += '</tbody></table></div>';
+    return html;
+  }
+  function collectCard(month) {
+    var all = APP.collectRows(month);
+    var rows = all.filter(function (r) { return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount); });
+    var rec = get('collect', month);
+    var vs = U.vendorList ? U.vendorList() : [];
+    var html = '';
+    html += '<div class="card rpt-entry col-entry">';
+    html += '<div class="card-head"><h3>수금 입력</h3><span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
+    html += '<div class="form col-form">';
+    html += '<label class="field"><span>거래처</span><input id="colVendor" type="text" list="colVendorList" autocomplete="off" placeholder="거래처명"></label>';
+    html += '<div class="field-3">';
+    html += '<label class="field"><span>수금 기준</span><input id="colBase" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
+    html += '<label class="field"><span>수금 금액</span><input id="colCollected" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
+    html += '<label class="field"><span>할인 금액</span><input id="colDiscount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
+    html += '</div>';
+    html += '<button type="button" class="btn primary wide" data-action="col-add">수금 등록</button>';
+    html += '</div>';
+    html += '<datalist id="colVendorList">' + optionsHtml(vs) + '</datalist>';
+    html += '</div>';
+
+    html += '<div class="card col-sum-card">';
+    html += '<div class="card-head"><h3>수금 정리 <span class="tag ok">자동 집계</span></h3><span class="tag">' + rows.length + '건</span></div>';
+    html += collectTableHtml(rows);
+    if (rec) html += '<div class="entry-foot">' + U.esc(rec.by || '') + ' ' + U.esc(rec.savedAt || rec.at || '') + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 월간 보고서 화면이 부르는 입구 — 실적은 목표 줄, 수금은 입력·정리 카드 */
+  window.ReportEntryCard = function (kind, month) {
+    kind = kind === 'collect' ? 'collect' : 'perf';
+    month = month || (APP.reportMonthBy || {})[kind] || APP.defaultReportMonth();
+    return kind === 'collect' ? collectCard(month) : perfEntryCard(month);
+  };
+
+  /* ---------- 수금 등록·수정·삭제 ---------- */
+  function fieldVal(id) { var e = document.getElementById(id); return e ? e.value : ''; }
+
+  async function addCollect() {
+    var month = collectMonth();
+    var vendor = U.stdVendor ? U.stdVendor(text(fieldVal('colVendor'))) : text(fieldVal('colVendor'));
+    var base = num(fieldVal('colBase'));
+    var collected = num(fieldVal('colCollected'));
+    var discount = num(fieldVal('colDiscount'));
+    if (!vendor) { APP.toast('거래처를 입력해 주세요.'); var ve = document.getElementById('colVendor'); if (ve && ve.focus) ve.focus(); return; }
+    if (!base && !collected && !discount) { APP.toast('금액을 입력해 주세요.'); return; }
+    var rows = APP.collectRows(month).filter(function (r) {
+      return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount);
+    });
+    rows.push({ vendor: vendor, base: base, collected: collected, discount: discount });
+    var res = await APP.entrySaveRows('collect', month, rows);
+    if (res && res.ok) APP.toast(vendor + ' 수금을 등록했습니다.');
+  }
+  APP.collectAdd = addCollect;
+
+  window.ColEditModal = function (idx) {
+    idx = Number(idx);
+    var month = collectMonth();
+    var rows = APP.collectRows(month);
+    var r = rows[idx];
+    var html = '<div class="sheet-grab"></div>';
+    html += '<div class="sh-kicker">수금 수정 · ' + U.esc(U.userName()) + '</div>';
+    html += '<h3 class="sh-title">' + U.esc(r ? (r.vendor || '수금') : '수금') + ' <span class="pill round">' + U.esc(U.monthText(month)) + '</span></h3>';
+    if (!r) {
+      html += '<p class="notice" style="margin:0">이미 삭제되었거나 찾을 수 없는 내역입니다.</p>';
+      html += '<div class="submit-row"><button type="button" class="btn ghost wide" data-action="close-modal">닫기</button></div>';
+      return html;
+    }
+    html += '<div class="form">';
+    html += '<label class="field"><span>거래처</span><input id="colEditVendor" type="text" list="colVendorList2" autocomplete="off" value="' + U.esc(r.vendor || '') + '"></label>';
+    html += '<datalist id="colVendorList2">' + optionsHtml(U.vendorList ? U.vendorList() : []) + '</datalist>';
+    html += '<div class="field-3">';
+    html += '<label class="field"><span>수금 기준</span><input id="colEditBase" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.base) ? U.num(num(r.base)) : '') + '" placeholder="0"></label>';
+    html += '<label class="field"><span>수금 금액</span><input id="colEditCollected" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.collected) ? U.num(num(r.collected)) : '') + '" placeholder="0"></label>';
+    html += '<label class="field"><span>할인 금액</span><input id="colEditDiscount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.discount) ? U.num(num(r.discount)) : '') + '" placeholder="0"></label>';
+    html += '</div>';
+    html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
+    html += '<button type="button" class="btn primary" data-action="col-edit-save" data-i="' + idx + '">수정 저장</button></div>';
     html += '</div>';
     return html;
   };
 
-  /* ---------- 입력값 읽기·미리보기 ---------- */
+  async function saveCollectEdit(idx) {
+    idx = Number(idx);
+    var month = collectMonth();
+    var rows = APP.collectRows(month).slice();
+    if (!rows[idx]) { APP.toast('수금 내역을 찾을 수 없습니다.'); APP.closeModal(); return; }
+    var vendor = U.stdVendor ? U.stdVendor(text(fieldVal('colEditVendor'))) : text(fieldVal('colEditVendor'));
+    var base = num(fieldVal('colEditBase'));
+    var collected = num(fieldVal('colEditCollected'));
+    var discount = num(fieldVal('colEditDiscount'));
+    if (!vendor) { APP.toast('거래처를 입력해 주세요.'); return; }
+    if (!base && !collected && !discount) { APP.toast('금액을 입력해 주세요.'); return; }
+    rows[idx] = { vendor: vendor, base: base, collected: collected, discount: discount };
+    APP.closeModal();
+    var res = await APP.entrySaveRows('collect', month, rows);
+    if (res && res.ok) APP.toast('수금 내역을 수정했습니다.');
+  }
+
+  async function delCollect(idx) {
+    idx = Number(idx);
+    var month = collectMonth();
+    var rows = APP.collectRows(month).slice();
+    var r = rows[idx];
+    if (!r) return;
+    if (typeof window.confirm === 'function') {
+      try { if (!window.confirm((r.vendor || '수금') + ' 수금 내역을 삭제할까요?')) return; } catch (e) { /* 무시 */ }
+    }
+    rows.splice(idx, 1);
+    var blank = blankRow('collect');
+    var hasAny = rows.some(function (x) { return text(x.vendor) || num(x.base) || num(x.collected) || num(x.discount); });
+    if (!hasAny) rows = [blank];
+    var res = await APP.entrySaveRows('collect', month, rows);
+    if (res && res.ok) APP.toast('수금 내역을 삭제했습니다.');
+  }
+
+  /* ---------- 입력값 읽기·미리보기 (실적 목표 줄) ---------- */
   function readInputs() {
     var d = APP.entryDraft;
     if (!d) return;
@@ -7949,10 +8130,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       setText('ent-sumTarget', U.num(s.target));
       setText('ent-sumActual', U.num(s.actual));
       setText('ent-sumRate', rateText(s.actual, s.target));
-    } else {
-      setText('ent-sumCollected', U.num(s.collected));
-      setText('ent-sumDiscount', U.num(s.discount));
-      setText('ent-sumBalance', U.num(s.balance));
     }
   }
 
@@ -8021,11 +8198,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       if (!res.ok) { if (APP.toastErr) APP.toastErr(res.msg || '저장하지 못했습니다.'); return; }
       d.rows = rows;
       d.saved = true;
-      /* 직접 입력은 엑셀 저장본 자리를 건드리지 않습니다.
-         (같은 자리에 쓰면 아래 '엑셀로 올리기(보조)'로 읽은 표가 지워집니다) */
+      /* 직접 입력은 엑셀 저장본 자리를 건드리지 않습니다. */
       if (APP.reportSelectMonth) APP.reportSelectMonth(kind, month);
       APP.render();
-      APP.toast(U.monthText(month) + ' ' + (kind === 'perf' ? '실적' : '수금') + '을 저장했습니다.');
+      APP.toast(U.monthText(month) + ' ' + (kind === 'perf' ? '목표·실적' : '수금') + '을 저장했습니다.');
     } catch (e) {
       if (APP.toastErr) APP.toastErr(BLN.errMsg ? BLN.errMsg(e) : '저장하지 못했습니다.');
     } finally {
@@ -8111,7 +8287,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = e.target.closest('[data-action]');
     if (!t) return;
     var action = t.getAttribute('data-action');
-    if (!action || action.indexOf('ent-') !== 0) return;
+    if (!action) return;
+    if (action === 'col-add') { addCollect(); return; }
+    if (action === 'col-edit') { APP.openModal('col-edit', t.getAttribute('data-i')); return; }
+    if (action === 'col-edit-save') { saveCollectEdit(t.getAttribute('data-i')); return; }
+    if (action === 'col-del') { delCollect(t.getAttribute('data-i')); return; }
+    if (action.indexOf('ent-') !== 0) return;
     var d = APP.entryDraft;
     if (action === 'ent-add') {
       if (!d) return;
@@ -9346,7 +9527,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var t = TITLES[APP.view] || TITLES.home;
     var dt = el('deskTitle'), ds = el('deskSub');
     if (dt) dt.textContent = t.title;
-    if (ds) ds.textContent = t.sub;
+    if (ds) ds.textContent = '';
 
     var dm = el('deskMode');
     if (dm) dm.textContent = m.who;
@@ -9520,6 +9701,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     else if (APP.modal.type === 'perf-edit' && window.PerfEditModal) html = PerfEditModal(APP.modal.id);
     else if (APP.modal.type === 'perf-delete' && window.PerfDeleteModal) html = PerfDeleteModal(APP.modal.id);
     else if (APP.modal.type === 'ps-edit' && window.PerfSaleEditModal) html = PerfSaleEditModal(APP.modal.id);
+    else if (APP.modal.type === 'col-edit' && window.ColEditModal) html = ColEditModal(APP.modal.id);
     else if (APP.modal.type === 'account' && window.AccountModal) html = AccountModal();
     else if (APP.modal.type === 'password' && window.PasswordModal) html = PasswordModal();
     el('sheet').innerHTML = html;
@@ -10339,6 +10521,64 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     } finally { unlock(); }
   }
 
+  /* ---------------- 대체근로 연차 +1일 (대표 전용 · leave_grants) ---------------- */
+  async function grantLeave() {
+    if (!U.isCeo()) { toast('대체근로 연차 부여는 대표만 할 수 있습니다.'); return; }
+    var sel = el('cgUser');
+    var uid = sel ? sel.value : '';
+    var staff = null;
+    APP.staff.forEach(function (s) { if (String(s.id) === String(uid)) staff = s; });
+    var daysEl = el('cgDays');
+    var days = daysEl ? Number(String(daysEl.value).replace(/[,\s]/g, '')) : 0;
+    if (!staff) { toast('직원을 선택해 주세요.'); return; }
+    if (!isFinite(days) || !days) { toast('일수를 입력해 주세요.'); return; }
+    var reasonEl = el('cgReason');
+    var reason = reasonEl && String(reasonEl.value || '').trim() ? String(reasonEl.value).trim() : '대체근로';
+    var dateEl = el('cgDate');
+    var date = dateEl && dateEl.value ? dateEl.value : APP.today;
+    if (!dbReady()) return;
+    if (!lock()) return;
+    try {
+      var r = await BLN.addLeaveGrant({ userId: staff.id, days: days, reason: reason, date: date });
+      if (!r.ok) { handleFail(r); return; }
+      if (r.row && r.row.id) {
+        APP.leaveGrants.push(APP.map.grant(r.row));
+        APP.leaveGrants.sort(function (a, b) {
+          var da = String(a.date || ''), dbb = String(b.date || '');
+          if (da !== dbb) return da < dbb ? 1 : -1;
+          return String(a.createdAt) < String(b.createdAt) ? 1 : -1;
+        });
+      }
+      render();
+      toast(staff.name + ' 님 대체근로 연차 ' + (days > 0 ? '+' : '') + days + '일을 반영했습니다.');
+    } catch (e) {
+      handleFail({ msg: BLN.errMsg ? BLN.errMsg(e) : String(e) });
+    } finally { unlock(); }
+  }
+
+  async function removeGrant(id) {
+    if (!U.isCeo()) { toast('대체근로 연차는 대표만 조정할 수 있습니다.'); return; }
+    var g = null;
+    APP.leaveGrants.forEach(function (x) { if (String(x.id) === String(id)) g = x; });
+    if (!g) return;
+    if (typeof window.confirm === 'function') {
+      try { if (!window.confirm(g.name + ' 님 대체근로 연차 ' + (g.days > 0 ? '+' : '') + g.days + '일(' + (g.reason || '대체근로') + ')을 취소할까요?')) return; } catch (e) { /* 무시 */ }
+    }
+    if (!dbReady()) return;
+    if (!lock()) return;
+    try {
+      var r = await BLN.deleteLeaveGrant(id);
+      if (!r.ok) { handleFail(r); return; }
+      var i = -1;
+      APP.leaveGrants.forEach(function (x, k) { if (String(x.id) === String(id)) i = k; });
+      if (i >= 0) APP.leaveGrants.splice(i, 1);
+      render();
+      toast('대체근로 연차를 취소했습니다.');
+    } catch (e) {
+      handleFail({ msg: BLN.errMsg ? BLN.errMsg(e) : String(e) });
+    } finally { unlock(); }
+  }
+
   /* ---------------- 클릭 이벤트 ---------------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-action]');
@@ -10498,6 +10738,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     if (action === 'submit-leave-edit') { saveLeaveEdit(id); return; }
     if (action === 'submit-leave-delete') { removeLeave(id); return; }
+    if (action === 'grant-leave') { grantLeave(); return; }
+    if (action === 'grant-del') { removeGrant(id); return; }
   });
 
   /* 거래처 이름은 입력란을 벗어날 때 표준 이름으로 맞춰 보입니다(삼진 → 삼진제약) */
@@ -10797,6 +11039,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (APP.loadEntries) APP.loadEntries();
     /* 대출이자 — 대표·팀장 계정에서만 따로 불러옵니다 */
     if (APP.loadLoan) APP.loadLoan();
+    /* 대체근로 연차(대표 부여) — 테이블이 없으면(SQL 미실행) 조용히 넘어갑니다 */
+    if (APP.loadGrants) APP.loadGrants();
     if (APP.dbMissing) {
       APP.toastErr('Supabase 테이블이 아직 없습니다. 전달받은 SQL을 SQL Editor에서 실행해 주세요.');
     }
@@ -10899,6 +11143,62 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       }
     });
   }
+
+  /* ---------- 새 버전 확인 — iOS 홈 화면(PWA)에 옛 화면이 남지 않게 ----------
+     배포할 때마다 v2/version.json 이 바뀝니다. 지금 화면 버전(window.__APP_VERSION)과 다르면
+     위에 '새 버전 · 새로 고침' 막대를 띄워 한 번 누르면 캐시를 건너뛰고 새로 엽니다. */
+  var CURRENT_VER = window.__APP_VERSION || '';
+  APP.version = CURRENT_VER;
+  function showVerBar(v) {
+    var bar = el('verBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'verBar';
+      bar.className = 'ver-bar';
+      document.body.appendChild(bar);
+    }
+    var txt = String(v).replace(/[<>&"']/g, '');
+    bar.innerHTML = '<span>새 버전 <b>' + txt + '</b></span><button type="button" class="btn primary sm" data-action="ver-reload">새로 고침</button>';
+    bar.hidden = false;
+  }
+  function reloadFresh(v) {
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('v', v || String(Date.now()));
+      u.searchParams.set('_', String(Date.now()));
+      window.location.replace(u.toString());
+    } catch (e) {
+      try { window.location.reload(); } catch (e2) { /* 무시 */ }
+    }
+  }
+  function checkVersion(force) {
+    if (!CURRENT_VER || typeof fetch !== 'function') return;
+    var proto = String((window.location && window.location.protocol) || '');
+    if (!force && proto !== 'http:' && proto !== 'https:') return;   /* 파일로 열었을 때는 건너뜀 */
+    try {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return (r && r.ok) ? r.json() : null; })
+        .then(function (j) {
+          var v = j && (j.version || j.v);
+          if (!v || String(v) === String(CURRENT_VER)) return;
+          showVerBar(v);
+        })
+        .catch(function () { /* 오프라인·파일 열기 — 무시 */ });
+    } catch (e) { /* 무시 */ }
+  }
+  APP.checkVersion = checkVersion;
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-action="ver-reload"]') : null;
+    if (!t) return;
+    var bar = el('verBar');
+    var b = bar && bar.querySelector ? bar.querySelector('b') : null;
+    reloadFresh(b ? b.textContent : '');
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') checkVersion();
+  });
+  try { setInterval(checkVersion, 5 * 60 * 1000); } catch (e) { /* 무시 */ }
+  try { setTimeout(checkVersion, 1500); } catch (e) { /* 무시 */ }
 
   start();
 })();
