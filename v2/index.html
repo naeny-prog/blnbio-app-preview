@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#203D32">
-<meta name="app-version" content="1221a">
+<meta name="app-version" content="1222a">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -12,14 +12,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bieli N Bio">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.json?v=1221a">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1221a">
-<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1221a">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1221a">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1221a">
+<link rel="manifest" href="manifest.json?v=1222a">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1222a">
+<link rel="icon" type="image/png" href="apple-touch-icon.png?v=1222a">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=1222a">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1222a">
 <meta name="robots" content="noindex">
 <title>Bieli N Bio 사내시스템 v2</title>
-<script>window.__APP_VERSION='1221a';</script>
+<script>window.__APP_VERSION='1222a';</script>
 <script>window.__errs=[];window.addEventListener('error',function(e){window.__errs.push((e.message||'error')+' @'+((e.filename||'').split('/').pop())+':'+e.lineno)});window.addEventListener('unhandledrejection',function(e){window.__errs.push('promise: '+(e.reason&&e.reason.message||e.reason))});</script>
 <style>
 /* =========================================================
@@ -1431,6 +1431,13 @@ body:not(.is-ceo) .mode-switch{display:none !important}
 .ver-bar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:200;display:flex;align-items:center;gap:9px;background:#203D32;color:#fff;border-radius:999px;padding:6px 7px 6px 14px;font-size:11.5px;font-weight:700;box-shadow:0 10px 24px rgba(20,30,26,.32);white-space:nowrap}
 .ver-bar[hidden]{display:none}
 .ver-bar .btn{padding:7px 12px;font-size:11px;border-radius:999px}
+
+/* =========================================================
+   2026-12-22 (?v=1222a) — 수금 채권잔액 입력 칸
+   ========================================================= */
+.field-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:600px){ .field-4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:360px){ .field-4{grid-template-columns:1fr} }
 
 </style>
 </head>
@@ -6500,7 +6507,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
       html += sumTile('수금 기준', U.man(cs.base) + '원', '기준 금액');
       html += sumTile('수금 금액', U.man(cs.collected) + '원', '이번 달 수금');
       html += sumTile('할인 금액', U.man(cs.discount) + '원', '할인');
-      html += sumTile('잔액', U.man(cs.balance) + '원', '기준 − 수금 − 할인', cs.balance > 0 ? 'down' : '');
+      html += sumTile('채권잔액', U.man(cs.balance) + '원', '입력값 합계', cs.balance > 0 ? 'down' : '');
       html += '</div>';
       if (window.ReportEntryCard) html += window.ReportEntryCard('collect', month);
       if (U.canReview()) html += '<div class="rpt-quick">' + deleteBtn(kind, month) + '</div>';
@@ -7675,7 +7682,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
    - 스카이젯 엑셀 업로드 대신 담당자가 화면에서 바로 숫자를 넣고 달마다 저장합니다.
    - 실적보고서: 거래처별 실적(구분·담당·거래처·매출·미수금) → 아래 '실적 정리' 표로 자동 정리
                 + 종별 목표·실적(목표/실적/달성률)
-   - 수금보고서: 거래처(표준 207곳) 선택 + 수금 기준·수금 금액·할인 금액 숫자만 입력
+   - 수금보고서: 거래처(표준 207곳) 선택 + 수금 기준·수금 금액·할인 금액·채권잔액 숫자만 입력
                 → 아래 '수금 정리' 표로 자동 정리·집계
    - 저장: report_entries(표) → SQL 실행 전이면 monthly_reports 에 보관.
    ========================================================= */
@@ -7713,15 +7720,24 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (isVRow(r)) return { t: 'v', vid: text(r.vid), vendor: text(r.vendor), cat: text(r.cat) || '도매', amount: num(r.amount), recv: num(r.recv), owner: text(r.owner) };
         return { cat: text(r.cat), target: num(r.target), actual: num(r.actual) };
       }
-      /* 수금 — 예전 저장본의 채권잔액(balance)은 '수금 기준(balance + 수금 + 할인)'으로 옮겨 읽습니다 */
+      /* 수금 — base가 없는 예전 저장본은 '수금 기준 = 수금 + 할인 + 채권잔액'으로 옮겨 읽습니다.
+         1221a 저장본처럼 채권잔액(balance)이 없는 줄은 null로 두어 화면에서만 '기준 − 수금 − 할인'으로 계산합니다. */
       var c = num(r.collected), d = num(r.discount);
       var hasBase = r.base != null && r.base !== '';
+      var hasBal = r.balance != null && r.balance !== '';
       return {
         vendor: text(r.vendor),
         base: hasBase ? num(r.base) : (c + d + num(r.balance)),
-        collected: c, discount: d
+        collected: c, discount: d,
+        balance: hasBal ? num(r.balance) : null
       };
     });
+  }
+
+  /* 채권잔액 — 직접 입력한 값이 있으면 그대로, 값이 없는 1221a 저장본만 '기준 − 수금 − 할인'으로 계산 */
+  function balanceOf(r) {
+    if (r && r.balance != null && r.balance !== '') return num(r.balance);
+    return num(r.base) - num(r.collected) - num(r.discount);
   }
 
   /* 그 달 직접 입력본 — 메모리 → 보고서 저장소(예전 방식 저장본) 순서 */
@@ -7788,8 +7804,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var cRows = [], tB = 0, tC = 0, tD = 0, tL = 0;
     (rows || []).forEach(function (r) {
       var v = text(r.vendor), b = num(r.base), c = num(r.collected), d = num(r.discount);
-      if (!v && !b && !c && !d) return;
-      var bal = b - c - d;
+      if (!v && !b && !c && !d && !num(r.balance)) return;
+      var bal = balanceOf(r);
       tB += b; tC += c; tD += d; tL += bal;
       cRows.push({ name: v || '-', base: b, collected: c, discount: d, balance: bal });
     });
@@ -7800,7 +7816,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         { key: 'base', label: '수금 기준', num: 1 },
         { key: 'collected', label: '수금 금액', num: 1 },
         { key: 'discount', label: '할인 금액', num: 1 },
-        { key: 'balance', label: '잔액', num: 1 }
+        { key: 'balance', label: '채권잔액', num: 1 }
       ],
       rows: cRows,
       totals: { name: '합계', base: tB, collected: tC, discount: tD, balance: tL },
@@ -7830,8 +7846,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     (rows || []).forEach(function (r) {
       if (kind === 'perf') { if (isVRow(r)) return; s.target += num(r.target); s.actual += num(r.actual); }
       else {
-        var b = num(r.base), c = num(r.collected), d = num(r.discount);
-        s.base += b; s.collected += c; s.discount += d; s.balance += (b - c - d);
+        s.base += num(r.base); s.collected += num(r.collected); s.discount += num(r.discount);
+        s.balance += balanceOf(r);
       }
     });
     return s;
@@ -7868,7 +7884,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (base && base.length) {
       return base.map(function (r) {
         if (kind === 'perf') return { cat: r.cat, target: 0, actual: 0 };
-        return { vendor: r.vendor, base: 0, collected: 0, discount: 0 };
+        return { vendor: r.vendor, base: 0, collected: 0, discount: 0, balance: 0 };
       });
     }
     if (kind === 'perf') {
@@ -7881,7 +7897,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function blankRow(kind) {
     return kind === 'perf'
       ? { cat: '', target: 0, actual: 0 }
-      : { vendor: '', base: 0, collected: 0, discount: 0 };
+      : { vendor: '', base: 0, collected: 0, discount: 0, balance: 0 };
   }
   function draft(kind, month) {
     var d = APP.entryDraft;
@@ -7964,16 +7980,16 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     if (!rows.length) return '<div class="col-empty">등록된 수금 내역이 없습니다.</div>';
     var s = sumsOf('collect', rows);
     var html = '<div class="tbl-wrap"><table class="ptable col-table"><thead><tr>';
-    html += '<th>거래처</th><th class="num">수금 기준</th><th class="num">수금 금액</th><th class="num">할인 금액</th><th class="num">잔액</th><th></th>';
+    html += '<th>거래처</th><th class="num">수금 기준</th><th class="num">수금 금액</th><th class="num">할인 금액</th><th class="num">채권잔액</th><th></th>';
     html += '</tr></thead><tbody>';
     rows.forEach(function (r, i) {
-      var bal = num(r.base) - num(r.collected) - num(r.discount);
+      var bal = balanceOf(r);
       html += '<tr>';
       html += '<td data-label="거래처"><b>' + U.esc(r.vendor || '-') + '</b></td>';
       html += '<td data-label="수금 기준" class="num">' + (num(r.base) ? U.num(num(r.base)) : '—') + '</td>';
       html += '<td data-label="수금 금액" class="num">' + (num(r.collected) ? U.num(num(r.collected)) : '—') + '</td>';
       html += '<td data-label="할인 금액" class="num">' + (num(r.discount) ? U.num(num(r.discount)) : '—') + '</td>';
-      html += '<td data-label="잔액" class="num">' + (bal ? U.num(bal) : '—') + '</td>';
+      html += '<td data-label="채권잔액" class="num">' + (bal ? U.num(bal) : '—') + '</td>';
       html += '<td class="ps-act">';
       html += '<button type="button" class="mini-link" data-action="col-edit" data-i="' + i + '">수정</button>';
       html += '<button type="button" class="mini-link plain" data-action="col-del" data-i="' + i + '">삭제</button>';
@@ -7983,13 +7999,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<td data-label="수금 기준" class="num">' + U.num(s.base) + '</td>';
     html += '<td data-label="수금 금액" class="num">' + U.num(s.collected) + '</td>';
     html += '<td data-label="할인 금액" class="num">' + U.num(s.discount) + '</td>';
-    html += '<td data-label="잔액" class="num">' + U.num(s.balance) + '</td><td></td></tr>';
+    html += '<td data-label="채권잔액" class="num">' + U.num(s.balance) + '</td><td></td></tr>';
     html += '</tbody></table></div>';
     return html;
   }
   function collectCard(month) {
     var all = APP.collectRows(month);
-    var rows = all.filter(function (r) { return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount); });
+    var rows = all.filter(function (r) { return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount) || num(r.balance); });
     var rec = get('collect', month);
     var vs = U.vendorList ? U.vendorList() : [];
     var html = '';
@@ -7997,10 +8013,11 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="card-head"><h3>수금 입력</h3><span class="tag">' + U.esc(U.monthText(month)) + '</span></div>';
     html += '<div class="form col-form">';
     html += '<label class="field"><span>거래처</span><input id="colVendor" type="text" list="colVendorList" autocomplete="off" placeholder="거래처명"></label>';
-    html += '<div class="field-3">';
+    html += '<div class="field-4">';
     html += '<label class="field"><span>수금 기준</span><input id="colBase" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
     html += '<label class="field"><span>수금 금액</span><input id="colCollected" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
     html += '<label class="field"><span>할인 금액</span><input id="colDiscount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
+    html += '<label class="field"><span>채권잔액</span><input id="colBalance" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></label>';
     html += '</div>';
     html += '<button type="button" class="btn primary wide" data-action="col-add">수금 등록</button>';
     html += '</div>';
@@ -8031,12 +8048,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var base = num(fieldVal('colBase'));
     var collected = num(fieldVal('colCollected'));
     var discount = num(fieldVal('colDiscount'));
+    var balance = num(fieldVal('colBalance'));
     if (!vendor) { APP.toast('거래처를 입력해 주세요.'); var ve = document.getElementById('colVendor'); if (ve && ve.focus) ve.focus(); return; }
-    if (!base && !collected && !discount) { APP.toast('금액을 입력해 주세요.'); return; }
+    if (!base && !collected && !discount && !balance) { APP.toast('금액을 입력해 주세요.'); return; }
     var rows = APP.collectRows(month).filter(function (r) {
-      return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount);
+      return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount) || num(r.balance);
     });
-    rows.push({ vendor: vendor, base: base, collected: collected, discount: discount });
+    rows.push({ vendor: vendor, base: base, collected: collected, discount: discount, balance: balance });
     var res = await APP.entrySaveRows('collect', month, rows);
     if (res && res.ok) APP.toast(vendor + ' 수금을 등록했습니다.');
   }
@@ -8058,10 +8076,12 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     html += '<div class="form">';
     html += '<label class="field"><span>거래처</span><input id="colEditVendor" type="text" list="colVendorList2" autocomplete="off" value="' + U.esc(r.vendor || '') + '"></label>';
     html += '<datalist id="colVendorList2">' + optionsHtml(U.vendorList ? U.vendorList() : []) + '</datalist>';
-    html += '<div class="field-3">';
+    var ebal = balanceOf(r);
+    html += '<div class="field-4">';
     html += '<label class="field"><span>수금 기준</span><input id="colEditBase" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.base) ? U.num(num(r.base)) : '') + '" placeholder="0"></label>';
     html += '<label class="field"><span>수금 금액</span><input id="colEditCollected" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.collected) ? U.num(num(r.collected)) : '') + '" placeholder="0"></label>';
     html += '<label class="field"><span>할인 금액</span><input id="colEditDiscount" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (num(r.discount) ? U.num(num(r.discount)) : '') + '" placeholder="0"></label>';
+    html += '<label class="field"><span>채권잔액</span><input id="colEditBalance" class="comma-in" data-comma="1" type="text" inputmode="numeric" autocomplete="off" value="' + (ebal ? U.num(ebal) : '') + '" placeholder="0"></label>';
     html += '</div>';
     html += '<div class="submit-row"><button type="button" class="btn ghost" data-action="close-modal">취소</button>';
     html += '<button type="button" class="btn primary" data-action="col-edit-save" data-i="' + idx + '">수정 저장</button></div>';
@@ -8078,9 +8098,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     var base = num(fieldVal('colEditBase'));
     var collected = num(fieldVal('colEditCollected'));
     var discount = num(fieldVal('colEditDiscount'));
+    var balance = num(fieldVal('colEditBalance'));
     if (!vendor) { APP.toast('거래처를 입력해 주세요.'); return; }
-    if (!base && !collected && !discount) { APP.toast('금액을 입력해 주세요.'); return; }
-    rows[idx] = { vendor: vendor, base: base, collected: collected, discount: discount };
+    if (!base && !collected && !discount && !balance) { APP.toast('금액을 입력해 주세요.'); return; }
+    rows[idx] = { vendor: vendor, base: base, collected: collected, discount: discount, balance: balance };
     APP.closeModal();
     var res = await APP.entrySaveRows('collect', month, rows);
     if (res && res.ok) APP.toast('수금 내역을 수정했습니다.');
@@ -8097,7 +8118,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
     }
     rows.splice(idx, 1);
     var blank = blankRow('collect');
-    var hasAny = rows.some(function (x) { return text(x.vendor) || num(x.base) || num(x.collected) || num(x.discount); });
+    var hasAny = rows.some(function (x) { return text(x.vendor) || num(x.base) || num(x.collected) || num(x.discount) || num(x.balance); });
     if (!hasAny) rows = [blank];
     var res = await APP.entrySaveRows('collect', month, rows);
     if (res && res.ok) APP.toast('수금 내역을 삭제했습니다.');
@@ -8107,7 +8128,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
   function readInputs() {
     var d = APP.entryDraft;
     if (!d) return;
-    var fields = d.kind === 'perf' ? ['cat', 'target', 'actual'] : ['vendor', 'collected', 'discount', 'balance'];
+    var fields = d.kind === 'perf' ? ['cat', 'target', 'actual'] : ['vendor', 'base', 'collected', 'discount', 'balance'];
     d.rows.forEach(function (r, i) {
       if (d.kind === 'perf' && isVRow(r)) return;
       fields.forEach(function (f) {
@@ -8167,7 +8188,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         if (isVRow(r)) return text(r.vendor) || num(r.amount) || num(r.recv);
         return text(r.cat) || num(r.target) || num(r.actual);
       }
-      return text(r.vendor) || num(r.collected) || num(r.discount) || num(r.balance);
+      return text(r.vendor) || num(r.base) || num(r.collected) || num(r.discount) || num(r.balance);
     });
     if (!rows.length) { APP.toast('입력한 내용이 없습니다.'); return; }
     for (var i = 0; i < rows.length; i++) {
@@ -8184,7 +8205,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         APP.toast((i + 1) + '번째 줄의 종별을 입력해 주세요.');
         return;
       }
-      if (kind === 'collect' && (num(rows[i].collected) || num(rows[i].discount) || num(rows[i].balance)) && !text(rows[i].vendor)) {
+      if (kind === 'collect' && (num(rows[i].base) || num(rows[i].collected) || num(rows[i].discount) || num(rows[i].balance)) && !text(rows[i].vendor)) {
         APP.toast((i + 1) + '번째 줄의 거래처를 입력해 주세요.');
         return;
       }
